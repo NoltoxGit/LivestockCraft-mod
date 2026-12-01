@@ -35,43 +35,6 @@
 					]
 				},
 				{
-					"name": "head_look",
-					"parent": "body",
-					"pivot": [0, 30, 0]
-				},
-				{
-					"name": "head",
-					"parent": "head_look",
-					"pivot": [0, 30, 0],
-					"rotation": [-90, 0, 0],
-					"cubes": [
-						{"origin": [-4, 26, -6], "size": [8, 8, 6], "uv": [50, 0]},
-						{"origin": [-8, 31, -5], "size": [4, 2, 2], "uv": [44, 40]},
-						{"origin": [-8, 33, -5], "size": [2, 4, 2], "uv": [0, 70]},
-						{"origin": [-8, 35, -8], "size": [2, 2, 3], "uv": [66, 14]},
-						{"origin": [6, 33, -5], "size": [2, 4, 2], "uv": [70, 19]},
-						{"origin": [4, 31, -5], "size": [4, 2, 2], "uv": [10, 63]},
-						{"origin": [6, 35, -8], "size": [2, 2, 3], "uv": [58, 66]},
-						{"origin": [-3, 26, -8], "size": [6, 4, 2], "uv": [50, 14]}
-					]
-				},
-				{
-					"name": "left_ear",
-					"parent": "head",
-					"pivot": [4.5, 33.5, -2],
-					"cubes": [
-						{"origin": [4, 29, -2], "size": [5, 5, 0], "uv": [10, 67]}
-					]
-				},
-				{
-					"name": "right_ear",
-					"parent": "head",
-					"pivot": [-4.5, 33.5, -2],
-					"cubes": [
-						{"origin": [-9, 29, -2], "size": [5, 5, 0], "uv": [68, 66]}
-					]
-				},
-				{
 					"name": "leg_left",
 					"parent": "aurochs",
 					"pivot": [4, 12, 7],
@@ -103,6 +66,37 @@
 					"pivot": [4, 12, -8],
 					"cubes": [
 						{"origin": [2, 0, -9], "size": [4, 12, 4], "uv": [42, 56]}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "aurochs",
+					"pivot": [0, 20, -11],
+					"cubes": [
+						{"origin": [-4, 16, -17], "size": [8, 8, 6], "uv": [50, 0]},
+						{"origin": [-8, 21, -16], "size": [4, 2, 2], "uv": [44, 40]},
+						{"origin": [-8, 23, -16], "size": [2, 4, 2], "uv": [0, 70]},
+						{"origin": [-8, 25, -19], "size": [2, 2, 3], "uv": [66, 14]},
+						{"origin": [6, 23, -16], "size": [2, 4, 2], "uv": [70, 19]},
+						{"origin": [4, 21, -16], "size": [4, 2, 2], "uv": [10, 63]},
+						{"origin": [6, 25, -19], "size": [2, 2, 3], "uv": [58, 66]},
+						{"origin": [-3, 16, -19], "size": [6, 4, 2], "uv": [50, 14]}
+					]
+				},
+				{
+					"name": "left_ear",
+					"parent": "head",
+					"pivot": [4.5, 23.5, -13],
+					"cubes": [
+						{"origin": [4, 19, -13], "size": [5, 5, 0], "uv": [10, 67]}
+					]
+				},
+				{
+					"name": "right_ear",
+					"parent": "head",
+					"pivot": [-4.5, 23.5, -13],
+					"cubes": [
+						{"origin": [-9, 19, -13], "size": [5, 5, 0], "uv": [68, 66]}
 					]
 				}
 			]
