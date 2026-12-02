@@ -19,6 +19,7 @@ on:
       - '.idea/**'
       - '.vscode/**'
       - '.github/dependabot.yml'
+      - '.github/CODEOWNERS'
       - '.github/ISSUE_TEMPLATE/**'
   pull_request:
 
@@ -56,7 +57,7 @@ jobs:
           is_ignored() {
             case "$1" in
               *.md | docs/* | LICENSE | .editorconfig | .gitattributes | .idea/* | .vscode/* \
-                | .github/dependabot.yml | .github/ISSUE_TEMPLATE/*) return 0 ;;
+                | .github/dependabot.yml | .github/CODEOWNERS | .github/ISSUE_TEMPLATE/*) return 0 ;;
               *) return 1 ;;
             esac
           }
