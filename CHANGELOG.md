@@ -12,6 +12,13 @@ Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 ### ✨ Features
 
 - Add creative tab support for livestock items ([7506d9b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7506d9b4db69a69deb2d9de13d0a88f0149df893))
+- Add in-game config screen for Mod Menu and NeoForge ([ce157fc](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ce157fcaa9e8293e240668180b28c6d44c035b94))
+- Play run, graze and strike animations on bovines ([c8e9303](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c8e9303aa5b548ddcc37a4fbb72b906687fe9cb9))
+
+### 🐛 Bug fixes
+
+- Fix bovines never spawning naturally ([fb14b6d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/fb14b6d679e6725c81c9e55c7c4398e266e59930))
+- Fix missing fabric.mod.json in the Fabric jar ([5428eb1](https://github.com/NoltoxGit/LivestockCraft-mod/commit/5428eb1ab7da8c78e2ef1f454c41034f96a77066))
 
 ### 🎨 Models, textures and assets
 
@@ -20,10 +27,19 @@ Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 - Update aurochs model and animations ([ea99c6e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ea99c6e2ccf9e57ddb95dc0707413cd2a85ef688))
 - Update aurochs model and animations ([f99e0cb](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f99e0cb6bd438f487886eb9060873693fd4b85c8))
 - Smooth walk and idle transition for BovineEntity ([b70e76c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b70e76c3ea1bef1ac60e3cae054fd79b8c629214))
+- Add eat, run and strike animations to the aurochs ([e75feba](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e75feba74fd0817c566486009a5cfe6d13483815))
 
 ### 🔥 Removals
 
 - Remove unused Platform methods and template leftovers ([4b77a49](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4b77a49587aae31e149abd4c09148a5df4e95d0e))
+
+### 🔧 Configuration
+
+- Explain every option in the generated config file ([fa3cea1](https://github.com/NoltoxGit/LivestockCraft-mod/commit/fa3cea1172ae64210c586855873714d727ea9819))
+
+### 🪛 Build and dependencies
+
+- Add explicit if/elif keywords to Stonecutter conditions ([c377f54](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c377f5410b33f26e0a924001ab3b9825a67771ef))
 ## [26.48.3-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.48.2-alpha...v26.48.3-alpha) - 2026-11-27
 
 ### ✨ Features
