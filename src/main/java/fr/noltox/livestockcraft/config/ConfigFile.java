@@ -150,6 +150,11 @@ public final class ConfigFile {
 		);
 	}
 
+	/** Writes {@code config} to {@code livestockcraft.toml} in {@code configDir}, with the comments. */
+	public static void save(Path configDir, LivestockCraftConfig config) throws IOException {
+		write(configDir.resolve(FILE_NAME), config);
+	}
+
 	private static void write(Path file, LivestockCraftConfig config) throws IOException {
 		Files.createDirectories(file.getParent());
 		Path temp = file.resolveSibling(FILE_NAME + ".tmp");

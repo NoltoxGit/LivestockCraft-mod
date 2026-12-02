@@ -1,5 +1,17 @@
 {
   "itemGroup.livestockcraft": "LivestockCraft",
   "entity.livestockcraft.bovine": "Aurochs",
-  "item.livestockcraft.aurochs_spawn_egg": "Aurochs Spawn Egg"
+  "item.livestockcraft.aurochs_spawn_egg": "Aurochs Spawn Egg",
+  "livestockcraft.config.title": "LivestockCraft Config",
+  "livestockcraft.config.restart": "Changes apply after restarting the game",
+  "livestockcraft.config.stageThresholds": "Stage thresholds (%)",
+  "livestockcraft.config.stageThresholds.tooltip": "Domestication rate at which each of the 5 stages starts, from the wild Aurochs to the final breed. Exactly 5 values: 0 first, then increasing multiples of 5, up to 100. Default: 0, 20, 40, 60, 80",
+  "livestockcraft.config.stepsGainedPerBirth": "Steps gained per birth",
+  "livestockcraft.config.stepsGainedPerBirth.tooltip": "How many 5% steps a calf gains over the average rate of its parents. 0 to 20. Default: 1. Not used yet: breeding comes in a later version.",
+  "livestockcraft.config.cooldownSeconds": "Milking cooldown (s)",
+  "livestockcraft.config.cooldownSeconds.tooltip": "Seconds before the same bovine can be milked again. 0 to 86400. Default: 60. Not used yet: milking comes in a later version.",
+  "livestockcraft.config.bovineSpawnWeightMultiplier": "Bovine spawn rate",
+  "livestockcraft.config.bovineSpawnWeightMultiplier.tooltip": "How often bovines spawn compared to vanilla cows: 1.0 = as often, 0.5 = half as often, 0 = never. 0 to 10. Default: 1.0",
+  "livestockcraft.config.reduceVanillaCowWeight": "Fewer vanilla cows",
+  "livestockcraft.config.reduceVanillaCowWeight.tooltip": "ON: vanilla cows spawn half as often where bovines spawn, so there are not more cattle overall. Default: OFF"
 }

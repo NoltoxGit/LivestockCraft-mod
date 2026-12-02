@@ -1,5 +1,17 @@
 {
   "itemGroup.livestockcraft": "LivestockCraft",
   "entity.livestockcraft.bovine": "Aurochs",
-  "item.livestockcraft.aurochs_spawn_egg": "Œuf d'apparition d'aurochs"
+  "item.livestockcraft.aurochs_spawn_egg": "Œuf d'apparition d'aurochs",
+  "livestockcraft.config.title": "Configuration de LivestockCraft",
+  "livestockcraft.config.restart": "Les changements s'appliquent après un redémarrage du jeu",
+  "livestockcraft.config.stageThresholds": "Paliers des stades (%)",
+  "livestockcraft.config.stageThresholds.tooltip": "Taux de domestication auquel commence chacun des 5 stades, de l'aurochs sauvage à la race finale. Exactement 5 valeurs : 0 d'abord, puis des multiples de 5 croissants, jusqu'à 100. Par défaut : 0, 20, 40, 60, 80",
+  "livestockcraft.config.stepsGainedPerBirth": "Paliers gagnés par naissance",
+  "livestockcraft.config.stepsGainedPerBirth.tooltip": "Nombre de paliers de 5 % qu'un veau gagne sur la moyenne de ses parents. 0 à 20. Par défaut : 1. Pas encore utilisé : la reproduction arrive dans une prochaine version.",
+  "livestockcraft.config.cooldownSeconds": "Délai de traite (s)",
+  "livestockcraft.config.cooldownSeconds.tooltip": "Secondes avant de pouvoir traire à nouveau le même bovin. 0 à 86400. Par défaut : 60. Pas encore utilisé : la traite arrive dans une prochaine version.",
+  "livestockcraft.config.bovineSpawnWeightMultiplier": "Fréquence des bovins",
+  "livestockcraft.config.bovineSpawnWeightMultiplier.tooltip": "Fréquence d'apparition des bovins par rapport aux vaches vanilla : 1.0 = autant, 0.5 = moitié moins, 0 = jamais. 0 à 10. Par défaut : 1.0",
+  "livestockcraft.config.reduceVanillaCowWeight": "Moins de vaches vanilla",
+  "livestockcraft.config.reduceVanillaCowWeight.tooltip": "ON : les vaches vanilla apparaissent deux fois moins là où apparaissent les bovins, pour ne pas avoir plus de bétail au total. Par défaut : OFF"
 }
