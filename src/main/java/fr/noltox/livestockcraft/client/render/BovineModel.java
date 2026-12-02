@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.client.render;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -10,13 +11,27 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * One aurochs model and texture for every bovine. The head bone follows the look direction, except while
- * grazing (the graze animation then drives the head alone) and during a strike (the look is added on top of it).
+ * Bovine model: the wild aurochs, or the tamed aurochs once fed. Both share the aurochs animations. The head bone
+ * follows the look direction, except while grazing (the graze animation then drives the head alone) and during a
+ * strike (the look is added on top of it).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
+	private final ResourceLocation tamedModel = buildFormattedModelPath(LivestockCraft.id("aurochs_tame"));
+	private final ResourceLocation tamedTexture = buildFormattedTexturePath(LivestockCraft.id("aurochs_tame"));
+
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
+	}
+
+	@Override
+	public ResourceLocation getModelResource(BovineEntity animatable) {
+		return animatable.isTamed() ? tamedModel : super.getModelResource(animatable);
+	}
+
+	@Override
+	public ResourceLocation getTextureResource(BovineEntity animatable) {
+		return animatable.isTamed() ? tamedTexture : super.getTextureResource(animatable);
 	}
 
 	@Override

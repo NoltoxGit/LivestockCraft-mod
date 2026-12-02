@@ -7,7 +7,9 @@ import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.domestication.PathRegistry;
+import fr.noltox.livestockcraft.registry.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -18,9 +20,12 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -227,6 +232,43 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	public boolean isRunning() {
 		return entityData.get(DATA_RUNNING);
+	}
+
+	// --- Taming ---
+
+	/** Palier 0 to palier 1: one taming food item tames a wild bovine. It does not start love mode. */
+	@Override
+	public InteractionResult mobInteract(Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		if (isWild() && stack.is(ModTags.BOVINE_TAMING_FOOD)) {
+			if (!level().isClientSide) {
+				usePlayerItem(player, hand, stack);
+				tame();
+			}
+			return InteractionResult.sidedSuccess(level().isClientSide);
+		}
+		return super.mobInteract(player, hand);
+	}
+
+	/** Makes this bovine tamed and passive: it stops any charge in progress. Server side only. */
+	private void tame() {
+		setTamed(true);
+		setTarget(null);
+		navigation.stop();
+		playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
+		level().broadcastEntityEvent(this, EntityEvent.TAMING_SUCCEEDED);
+	}
+
+	@Override
+	public void handleEntityEvent(byte id) {
+		if (id == EntityEvent.TAMING_SUCCEEDED) {
+			for (int i = 0; i < 7; i++) {
+				level().addParticle(ParticleTypes.HEART, getRandomX(1.0), getRandomY() + 0.5, getRandomZ(1.0),
+					random.nextGaussian() * 0.02, random.nextGaussian() * 0.02, random.nextGaussian() * 0.02);
+			}
+		} else {
+			super.handleEntityEvent(id);
+		}
 	}
 
 	// Breeding is not enabled yet: no food starts love mode and no offspring is created.
