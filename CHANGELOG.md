@@ -7,6 +7,25 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.49.3-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.2-alpha...v26.49.3-alpha) - 2026-12-02
+
+### ✨ Features
+
+- Add night sleep for bovines, woken up by feeding ([b252abb](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b252abb56629f244b00bfc613d9a3dbc5fdbf0e1))
+- Add bovine passport, excellence pouch and bovine horn items ([03aeaca](https://github.com/NoltoxGit/LivestockCraft-mod/commit/03aeaca3be42d7c6c124bab2e3ec4de180a7def9))
+- Add adult bovine loot table with leather, beef and horns ([bea2dbc](https://github.com/NoltoxGit/LivestockCraft-mod/commit/bea2dbc7f37606a60684e8f3b8a6ae575be0d6bb))
+
+### ⚡ Performance
+
+- Avoid per-tick goal scan for bovine panic state ([46d213d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/46d213de9b3c7a1dc3bb8a656d3b4bfe7874e08a))
+
+### 🪛 Build and dependencies
+
+- Realize Fabric tasks at configuration to avoid Gradle 10 deprecation ([d706bf4](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d706bf47e5e7dc2bdb827dc6171d3fb3a72df11f))
+
+### 📝 Documentation
+
+- Add missing Javadoc summary to ConfigFile.Result ([0aebe96](https://github.com/NoltoxGit/LivestockCraft-mod/commit/0aebe96d924375c5663b34052493a9e9a74620f8))
 ## [26.49.2-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.1-alpha...v26.49.2-alpha) - 2026-12-02
 
 ### ✨ Features
