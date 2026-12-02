@@ -26,6 +26,12 @@ class ConfigFileTest {
 	Path dir;
 
 	@Test
+	void headerLinksTheDiscordServer() {
+		assertTrue(ConfigFile.render(CUSTOM).contains("# Questions and help on Discord: https://discord.gg/"),
+			"The config file header should link the Discord server");
+	}
+
+	@Test
 	void missingFileIsCreatedWithDefaultsAndComments() throws IOException {
 		ConfigFile.Result result = ConfigFile.load(dir);
 		assertEquals(LivestockCraftConfig.DEFAULT, result.config());

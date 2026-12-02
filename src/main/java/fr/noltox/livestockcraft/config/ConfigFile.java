@@ -1,5 +1,6 @@
 package fr.noltox.livestockcraft.config;
 
+import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.domestication.DomesticationConfig;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,6 +97,7 @@ public final class ConfigFile {
 		DomesticationConfig domestication = config.domestication();
 		return """
 			# LivestockCraft configuration
+			# Questions and help on Discord: %s
 			#
 			# How to use this file:
 			# - Change a value after the "=" sign, save the file, then restart the game or the server.
@@ -140,6 +142,7 @@ public final class ConfigFile {
 			# false = vanilla cows spawn as usual, next to the bovines. Default: false
 			reduceVanillaCowWeight = %s
 			""".formatted(
+			LivestockCraft.DISCORD_URL,
 			domestication.stageThresholds().toString(),
 			DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH,
 			domestication.stepsGainedPerBirth(),
