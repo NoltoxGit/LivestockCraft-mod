@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -130,7 +131,7 @@ public class LivestockCraftConfigScreen extends Screen {
 	}
 
 	/** The config built from the fields, or {@code null} if a field is invalid. Ranges are checked by the records. */
-	private LivestockCraftConfig parse() {
+	private @Nullable LivestockCraftConfig parse() {
 		try {
 			return new LivestockCraftConfig(
 				new DomesticationConfig(parseThresholds(thresholds.getValue()), Integer.parseInt(steps.getValue().strip())),
