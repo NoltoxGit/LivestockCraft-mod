@@ -7,6 +7,7 @@ import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.domestication.PathRegistry;
+import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -98,6 +99,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final EntityDataAccessor<Boolean> DATA_GRAZING =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 
+	/**
+	 * Calf scale, against 0.5 for vanilla babies. Scales the hitbox (0.5 x 0.77) and, through GeckoLib, the calf model
+	 * (21.6 px, so 0.74 block): a little larger than a vanilla calf.
+	 */
+	private static final float BABY_SCALE = 0.55F;
 	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
 	private static final float VOICE_PITCH = 0.75F;
 	/** How long a bovine flees after being hurt: 8 s, against 5 s for a vanilla cow. */
@@ -246,6 +252,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return entityData.get(DATA_RUNNING);
 	}
 
+	@Override
+	public float getAgeScale() {
+		return isBaby() ? BABY_SCALE : 1.0F;
+	}
+
 	/**
 	 * Kicks up the vanilla sprint particles (bits of the block under the feet) while running, like a sprinting
 	 * player or horse. Checked on the client, where the particles are spawned, from the synced running flag.
@@ -271,9 +282,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return super.mobInteract(player, hand);
 	}
 
-	/** Makes this bovine tamed and passive: it stops any charge in progress. Server side only. */
+	/** Makes this bovine tamed and passive, at one step (5%): it stops any charge in progress. Server side only. */
 	private void tame() {
 		setTamed(true);
+		setRate(DomesticationMath.STEP);
 		setTarget(null);
 		navigation.stop();
 		playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
@@ -292,16 +304,27 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 	}
 
-	// Breeding is not enabled yet: no food starts love mode and no offspring is created.
+	/** Only tamed bovines breed, with the vanilla cow food. Wild ones are tamed by it first, see {@link #mobInteract}. */
 	@Override
 	public boolean isFood(ItemStack stack) {
-		return false;
+		return isTamed() && stack.is(ItemTags.COW_FOOD);
 	}
 
+	/**
+	 * Calf of two tamed parents: tamed, with a rate inherited from both (two 5% parents give a 10% calf). Also called
+	 * by vanilla with this bovine as both parents when a spawn egg is used on it: a wild bovine then gives a wild calf.
+	 */
 	@Nullable
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-		return null;
+		BovineEntity child = ModEntities.BOVINE.get().create(level);
+		if (child != null && otherParent instanceof BovineEntity other && isTamed() && other.isTamed()) {
+			OptionalInt lock = DomesticationMath.inheritLock(getLock(), other.getLock());
+			child.setTamed(true);
+			child.setLock(lock);
+			child.setRate(DomesticationMath.childRate(getRate(), other.getRate(), lock, LivestockCraft.config().domestication()));
+		}
+		return child;
 	}
 
 	// --- Domestication data ---

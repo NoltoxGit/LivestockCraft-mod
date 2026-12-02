@@ -11,7 +11,8 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Bovine model: the wild aurochs, or the tamed aurochs once fed. Both share the aurochs animations. The head bone
+ * Bovine model: the calf, the wild aurochs, or the tamed aurochs once fed. Adults share the aurochs animations, the
+ * calf has its own. The head bone
  * follows the look direction, except while grazing (the graze animation then drives the head alone) and during a
  * strike (the look is added on top of it).
  */
@@ -19,6 +20,9 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
 	private final ResourceLocation tamedModel = buildFormattedModelPath(LivestockCraft.id("aurochs_tame"));
 	private final ResourceLocation tamedTexture = buildFormattedTexturePath(LivestockCraft.id("aurochs_tame"));
+	private final ResourceLocation babyModel = buildFormattedModelPath(LivestockCraft.id("aurochs_baby"));
+	private final ResourceLocation babyTexture = buildFormattedTexturePath(LivestockCraft.id("aurochs_baby"));
+	private final ResourceLocation babyAnimation = buildFormattedAnimationPath(LivestockCraft.id("aurochs_baby"));
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
@@ -26,12 +30,23 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
 	@Override
 	public ResourceLocation getModelResource(BovineEntity animatable) {
+		if (animatable.isBaby()) {
+			return babyModel;
+		}
 		return animatable.isTamed() ? tamedModel : super.getModelResource(animatable);
 	}
 
 	@Override
 	public ResourceLocation getTextureResource(BovineEntity animatable) {
+		if (animatable.isBaby()) {
+			return babyTexture;
+		}
 		return animatable.isTamed() ? tamedTexture : super.getTextureResource(animatable);
+	}
+
+	@Override
+	public ResourceLocation getAnimationResource(BovineEntity animatable) {
+		return animatable.isBaby() ? babyAnimation : super.getAnimationResource(animatable);
 	}
 
 	@Override

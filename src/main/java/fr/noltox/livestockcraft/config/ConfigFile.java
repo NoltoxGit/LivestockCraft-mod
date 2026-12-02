@@ -121,7 +121,6 @@ public final class ConfigFile {
 			# How much a calf gains at birth, in steps of 5%%, over the average rate of its two parents.
 			# Example with 1: parents at 20%% and 30%% (average 25%%) give a calf at 30%%.
 			# 0 means breeding never raises the rate. Range: 0 to %d. Default: 1
-			# Not used yet: breeding comes in a later version.
 			stepsGainedPerBirth = %d
 
 			[milking]
