@@ -12,4 +12,28 @@
 	<Match>
 		<Package name="~fr\.noltox\.livestockcraft\.mixin(\..*)?"/>
 	</Match>
+
+	<!--
+		Minecraft code shares mutable game objects (entities, screens, registries, records of
+		lists) by design; defensive copies would only cost allocations.
+	-->
+	<Match>
+		<Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP"/>
+	</Match>
+
+	<!-- The config file is written with LF line endings on purpose (.editorconfig), not %n. -->
+	<Match>
+		<Class name="fr.noltox.livestockcraft.config.ConfigFile"/>
+		<Method name="render"/>
+		<Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+	</Match>
+
+	<!--
+		Linear patterns with no nested or overlapping quantifiers, matched against one line of the
+		local config file: no catastrophic backtracking.
+	-->
+	<Match>
+		<Class name="fr.noltox.livestockcraft.config.SimpleToml"/>
+		<Bug pattern="REDOS"/>
+	</Match>
 </FindBugsFilter>

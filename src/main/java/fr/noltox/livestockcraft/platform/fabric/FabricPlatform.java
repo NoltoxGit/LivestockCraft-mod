@@ -58,7 +58,9 @@ public class FabricPlatform implements Platform {
 		SpawnPlacements.register(type.get(), placement, heightmap, predicate);
 	}
 
+	// Entity types and resource keys are registry singletons: identity is the intended comparison.
 	@Override
+	@SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
 	public void replaceCreatureSpawns(EntityType<?> anchor, Function<SpawnerData, List<SpawnerData>> replacement) {
 		// Fabric API applies this to every biome when the world loads. REPLACEMENTS runs after the ADDITIONS and
 		// REMOVALS phases, so a mod that removes cows from a biome also keeps bovines out of it.

@@ -18,6 +18,8 @@
 		<!-- Test style: assertion messages and assert counts are a matter of taste. -->
 		<exclude name="UnitTestAssertionsShouldIncludeMessage"/>
 		<exclude name="UnitTestContainsTooManyAsserts"/>
+		<!-- Design choice: single-method interfaces are not always meant as lambdas (PathRegistry...). -->
+		<exclude name="ImplicitFunctionalInterface"/>
 	</rule>
 
 	<rule ref="category/java/errorprone.xml">
@@ -26,6 +28,18 @@
 		<exclude name="AvoidDuplicateLiterals"/>
 		<!-- Record-like accessors share the field name by design. -->
 		<exclude name="AvoidFieldNameMatchingMethodName"/>
+		<exclude name="AvoidFieldNameMatchingTypeName"/>
+		<!-- Compact layout code advances the row position inline (y += ROW_HEIGHT). -->
+		<exclude name="AssignmentInOperand"/>
+		<!-- Configured below: Minecraft levels are AutoCloseable but owned by the game. -->
+		<exclude name="CloseResource"/>
+	</rule>
+
+	<rule ref="category/java/errorprone.xml/CloseResource">
+		<properties>
+			<!-- PMD defaults, plus the Minecraft level types: a mod must never close the world. -->
+			<property name="allowedResourceTypes" value="java.io.ByteArrayOutputStream,java.io.ByteArrayInputStream,java.io.StringWriter,java.io.CharArrayWriter,java.util.stream.Stream,java.util.stream.IntStream,java.util.stream.LongStream,java.util.stream.DoubleStream,net.minecraft.world.level.Level,net.minecraft.server.level.ServerLevel,net.minecraft.client.multiplayer.ClientLevel"/>
+		</properties>
 	</rule>
 
 	<rule ref="category/java/performance.xml">

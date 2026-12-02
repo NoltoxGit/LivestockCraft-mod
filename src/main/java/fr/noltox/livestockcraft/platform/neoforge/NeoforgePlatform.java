@@ -128,7 +128,9 @@ public final class NeoforgePlatform implements Platform {
 			RegisterSpawnPlacementsEvent.Operation.REPLACE));
 	}
 
+	// Entity types and resource keys are registry singletons: identity is the intended comparison.
 	@Override
+	@SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
 	public void replaceCreatureSpawns(EntityType<?> anchor, Function<SpawnerData, List<SpawnerData>> replacement) {
 		checkNotBound();
 		// Same logic as on Fabric: swap each anchor entry for the entries the replacement returns.
@@ -149,7 +151,9 @@ public final class NeoforgePlatform implements Platform {
 		return CreativeModeTab.builder();
 	}
 
+	// Entity types and resource keys are registry singletons: identity is the intended comparison.
 	@Override
+	@SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
 	public void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item) {
 		checkNotBound();
 		creativeTabListeners.add(event -> {
