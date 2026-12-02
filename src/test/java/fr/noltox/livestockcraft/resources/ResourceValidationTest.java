@@ -1,0 +1,217 @@
+package fr.noltox.livestockcraft.resources;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Checks the mod's resource files without starting Minecraft: valid JSON, complete translations,
+ * and GeckoLib and item assets that exist and are all used.
+ * <p>
+ * The folders come from system properties set by build-logic (configureTests): the real
+ * {@code src/main/resources} and the datagen output, not a loader's processed copy.
+ */
+class ResourceValidationTest {
+
+	private static final String NAMESPACE = "livestockcraft";
+	private static final Gson GSON = new Gson();
+
+	private static final Path RESOURCES = folder("livestockcraft.resources");
+	private static final Path GENERATED = folder("livestockcraft.generatedResources");
+	private static final Path ASSETS = RESOURCES.resolve("assets").resolve(NAMESPACE);
+
+	private static Path folder(String property) {
+		String value = Objects.requireNonNull(System.getProperty(property),
+			"System property " + property + " is not set: run the tests through Gradle");
+		return Path.of(value);
+	}
+
+	@Test
+	void resourceFoldersAreFound() throws IOException {
+		assertFalse(files(ASSETS, ".json").isEmpty(), "No JSON file found under " + ASSETS);
+	}
+
+	@Test
+	void everyJsonFileIsStrictlyValid() throws IOException {
+		assertEquals(List.of(), invalidJsonFiles());
+	}
+
+	@Test
+	void everyLanguageHasTheEnglishKeys() throws IOException {
+		assertEquals(List.of(), languageKeyErrors());
+	}
+
+	/**
+	 * GeckoLib's DefaultedEntityGeoModel resolves {@code geo/entity/<name>.geo.json},
+	 * {@code textures/entity/<name>.png} and {@code animations/entity/<name>.animation.json}.
+	 * A variant such as {@code aurochs_tame} has its own model and texture and may reuse the
+	 * animations of its base name ({@code aurochs}).
+	 */
+	@Test
+	void entityModelsHaveTheirTextureAndAnimationsAndNothingIsOrphaned() throws IOException {
+		assertEquals(List.of(), entityAssetErrors());
+	}
+
+	@Test
+	void itemModelTexturesExistAndEveryItemTextureIsUsed() throws IOException {
+		assertEquals(List.of(), itemModelErrors());
+	}
+
+	private static List<String> invalidJsonFiles() throws IOException {
+		List<String> errors = new ArrayList<>();
+		for (Path root : List.of(RESOURCES, GENERATED)) {
+			for (Path file : files(root, ".json")) {
+				try (JsonReader reader = new JsonReader(Files.newBufferedReader(file, UTF_8))) {
+					reader.setLenient(false);
+					GSON.getAdapter(JsonElement.class).read(reader);
+					if (reader.peek() != JsonToken.END_DOCUMENT) {
+						errors.add(relative(root, file) + ": unexpected content after the JSON value");
+					}
+				} catch (IOException | JsonParseException | IllegalStateException e) {
+					errors.add(relative(root, file) + ": " + e.getMessage());
+				}
+			}
+		}
+		return errors;
+	}
+
+	private static List<String> languageKeyErrors() throws IOException {
+		Path lang = ASSETS.resolve("lang");
+		Set<String> english = jsonObject(lang.resolve("en_us.json")).keySet();
+		List<String> errors = new ArrayList<>();
+		for (Path file : files(lang, ".json")) {
+			Set<String> keys = jsonObject(file).keySet();
+			Set<String> missing = new TreeSet<>(english);
+			missing.removeAll(keys);
+			Set<String> extra = new TreeSet<>(keys);
+			extra.removeAll(english);
+			if (!missing.isEmpty()) {
+				errors.add(file.getFileName() + " is missing " + missing);
+			}
+			if (!extra.isEmpty()) {
+				errors.add(file.getFileName() + " has keys that en_us.json does not have: " + extra);
+			}
+		}
+		return errors;
+	}
+
+	private static List<String> entityAssetErrors() throws IOException {
+		Set<String> models = names(ASSETS.resolve("geo/entity"), ".geo.json");
+		Set<String> textures = names(ASSETS.resolve("textures/entity"), ".png");
+		Set<String> animations = names(ASSETS.resolve("animations/entity"), ".animation.json");
+		List<String> errors = new ArrayList<>();
+		for (String model : models) {
+			if (!textures.contains(model)) {
+				errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + model + ".png");
+			}
+			if (baseNames(model).stream().noneMatch(animations::contains)) {
+				errors.add("geo/entity/" + model + ".geo.json has no animations/entity/<name>.animation.json for "
+					+ baseNames(model));
+			}
+		}
+		for (String texture : textures) {
+			if (!models.contains(texture)) {
+				errors.add("textures/entity/" + texture + ".png is not used by any geo/entity model");
+			}
+		}
+		for (String animation : animations) {
+			if (models.stream().noneMatch(model -> baseNames(model).contains(animation))) {
+				errors.add("animations/entity/" + animation + ".animation.json is not used by any geo/entity model");
+			}
+		}
+		return errors;
+	}
+
+	private static List<String> itemModelErrors() throws IOException {
+		Set<String> referenced = new TreeSet<>();
+		List<String> errors = new ArrayList<>();
+		for (Path model : files(ASSETS.resolve("models/item"), ".json")) {
+			JsonObject json = jsonObject(model);
+			if (!json.has("textures")) {
+				continue;
+			}
+			for (Map.Entry<String, JsonElement> layer : json.getAsJsonObject("textures").entrySet()) {
+				String id = layer.getValue().getAsString();
+				if (!id.startsWith(NAMESPACE + ":")) {
+					continue; // vanilla or another mod's texture
+				}
+				String path = id.substring(NAMESPACE.length() + 1);
+				referenced.add(path);
+				if (!Files.isRegularFile(ASSETS.resolve("textures").resolve(path + ".png"))) {
+					errors.add("models/item/" + model.getFileName() + " uses missing texture " + id);
+				}
+			}
+		}
+		for (String texture : names(ASSETS.resolve("textures/item"), ".png")) {
+			if (!referenced.contains("item/" + texture)) {
+				errors.add("textures/item/" + texture + ".png is not used by any item model");
+			}
+		}
+		return errors;
+	}
+
+	/** {@code aurochs_tame} -> [aurochs_tame, aurochs]. */
+	private static List<String> baseNames(String name) {
+		List<String> names = new ArrayList<>();
+		String current = name;
+		names.add(current);
+		while (current.lastIndexOf('_') > 0) {
+			current = current.substring(0, current.lastIndexOf('_'));
+			names.add(current);
+		}
+		return names;
+	}
+
+	private static JsonObject jsonObject(Path file) throws IOException {
+		try (Reader reader = Files.newBufferedReader(file, UTF_8)) {
+			return GSON.fromJson(reader, JsonObject.class);
+		}
+	}
+
+	/** {@code file} relative to {@code root}, with '/' separators on every OS. */
+	private static String relative(Path root, Path file) {
+		return root.relativize(file).toString().replace('\\', '/');
+	}
+
+	/** File names in {@code folder} ending with {@code suffix}, without the suffix. */
+	private static Set<String> names(Path folder, String suffix) throws IOException {
+		Set<String> names = new TreeSet<>();
+		for (Path file : files(folder, suffix)) {
+			String name = file.getFileName().toString();
+			names.add(name.substring(0, name.length() - suffix.length()));
+		}
+		return names;
+	}
+
+	/** Regular files under {@code root} (recursively) whose name ends with {@code suffix}, sorted. */
+	private static List<Path> files(Path root, String suffix) throws IOException {
+		if (!Files.isDirectory(root)) {
+			return List.of();
+		}
+		try (Stream<Path> walk = Files.walk(root)) {
+			return walk.filter(Files::isRegularFile)
+				.filter(file -> file.getFileName().toString().endsWith(suffix))
+				.sorted()
+				.toList();
+		}
+	}
+}
