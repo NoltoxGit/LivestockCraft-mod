@@ -236,6 +236,15 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return entityData.get(DATA_RUNNING);
 	}
 
+	/**
+	 * Kicks up the vanilla sprint particles (bits of the block under the feet) while running, like a sprinting
+	 * player or horse. Checked on the client, where the particles are spawned, from the synced running flag.
+	 */
+	@Override
+	public boolean canSpawnSprintParticle() {
+		return isRunning() && walkAnimation.isMoving() && onGround() && !isInWater() && !isInLava() && isAlive();
+	}
+
 	// --- Taming ---
 
 	/** Palier 0 to palier 1: one taming food item tames a wild bovine. It does not start love mode. */
