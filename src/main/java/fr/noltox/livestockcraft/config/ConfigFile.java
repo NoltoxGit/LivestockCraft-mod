@@ -41,6 +41,8 @@ public final class ConfigFile {
 	}
 
 	/**
+	 * What {@link #load} found.
+	 *
 	 * @param config   the values in effect
 	 * @param warnings human-readable problems found in the file, to be logged
 	 * @param written  whether the file was created or rewritten
