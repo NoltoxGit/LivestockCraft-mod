@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /** Breeding goal chosen by the food used for breeding. */
 public enum Family {
-	/** Quality: show cattle, selected with the Exception Pouch. */
+	/** Quality: show cattle, selected with the Excellence Pouch. */
 	BEEF,
 	/** Quantity: selected with plain wheat. */
 	YIELD;

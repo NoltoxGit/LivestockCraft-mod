@@ -1,13 +1,9 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.item.BovinePassportItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -23,21 +19,20 @@ public final class ModItems {
 		() -> LivestockCraft.xplat().createSpawnEgg(ModEntities.BOVINE, 0xFFFFFF, 0xFFFFFF, new Item.Properties())
 	);
 
-	/** Test tool: right-click a bovine to print its domestication rate in the chat. */
-	public static final Supplier<Item> DOMESTICATION_STICK = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "domestication_stick",
-		() -> new Item(new Item.Properties().stacksTo(1)) {
-			@Override
-			public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-				if (!(target instanceof BovineEntity bovine)) {
-					return InteractionResult.PASS;
-				}
-				if (!player.level().isClientSide) {
-					player.displayClientMessage(Component.translatable("item.livestockcraft.domestication_stick.rate", bovine.getRate()), false);
-				}
-				return InteractionResult.sidedSuccess(player.level().isClientSide);
-			}
-		}
+	/** Right-click a bovine to read its passport. */
+	public static final Supplier<Item> BOVINE_PASSPORT = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "bovine_passport",
+		() -> new BovinePassportItem(new Item.Properties().stacksTo(1))
+	);
+
+	/** Big bag of selected grain. No use yet: it will steer breeding towards the beef family. */
+	public static final Supplier<Item> EXCELLENCE_POUCH = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "excellence_pouch", () -> new Item(new Item.Properties())
+	);
+
+	/** Dropped by adult bovines. No use yet. */
+	public static final Supplier<Item> BOVINE_HORN = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "bovine_horn", () -> new Item(new Item.Properties())
 	);
 
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
@@ -47,7 +42,9 @@ public final class ModItems {
 			.icon(() -> new ItemStack(AUROCHS_SPAWN_EGG.get()))
 			.displayItems((parameters, output) -> {
 				output.accept(AUROCHS_SPAWN_EGG.get());
-				output.accept(DOMESTICATION_STICK.get());
+				output.accept(BOVINE_PASSPORT.get());
+				output.accept(EXCELLENCE_POUCH.get());
+				output.accept(BOVINE_HORN.get());
 			})
 			.build()
 	);

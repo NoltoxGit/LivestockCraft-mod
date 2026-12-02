@@ -2,8 +2,9 @@
   "itemGroup.livestockcraft": "LivestockCraft",
   "entity.livestockcraft.bovine": "Aurochs",
   "item.livestockcraft.aurochs_spawn_egg": "Œuf d'apparition d'aurochs",
-  "item.livestockcraft.domestication_stick": "Bâton de domestication",
-  "item.livestockcraft.domestication_stick.rate": "Domestication : %s %%",
+  "item.livestockcraft.bovine_passport": "Passeport du bovin",
+  "item.livestockcraft.excellence_pouch": "Sachet d'excellence",
+  "item.livestockcraft.bovine_horn": "Corne de bovin",
   "livestockcraft.config.title": "Configuration de LivestockCraft",
   "livestockcraft.config.restart": "Les changements s'appliquent après un redémarrage du jeu",
   "livestockcraft.config.stageThresholds": "Paliers des stades (%)",
@@ -15,5 +16,10 @@
   "livestockcraft.config.bovineSpawnWeightMultiplier": "Fréquence des bovins",
   "livestockcraft.config.bovineSpawnWeightMultiplier.tooltip": "Fréquence d'apparition des bovins par rapport aux vaches vanilla : 1.0 = autant, 0.5 = moitié moins, 0 = jamais. 0 à 10. Par défaut : 1.0",
   "livestockcraft.config.reduceVanillaCowWeight": "Moins de vaches vanilla",
-  "livestockcraft.config.reduceVanillaCowWeight.tooltip": "ON : les vaches vanilla apparaissent deux fois moins là où apparaissent les bovins, pour ne pas avoir plus de bétail au total. Par défaut : OFF"
+  "livestockcraft.config.reduceVanillaCowWeight.tooltip": "ON : les vaches vanilla apparaissent deux fois moins là où apparaissent les bovins, pour ne pas avoir plus de bétail au total. Par défaut : OFF",
+  "livestockcraft.passport.breed": "Race : %s",
+  "livestockcraft.passport.domestication": "Domestication : %s %%",
+  "livestockcraft.passport.age": "Stade : %s",
+  "livestockcraft.passport.age.adult": "Adulte",
+  "livestockcraft.passport.age.juvenile": "Juvénile"
 }

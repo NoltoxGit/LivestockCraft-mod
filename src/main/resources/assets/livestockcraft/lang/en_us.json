@@ -2,8 +2,9 @@
   "itemGroup.livestockcraft": "LivestockCraft",
   "entity.livestockcraft.bovine": "Aurochs",
   "item.livestockcraft.aurochs_spawn_egg": "Aurochs Spawn Egg",
-  "item.livestockcraft.domestication_stick": "Domestication Stick",
-  "item.livestockcraft.domestication_stick.rate": "Domestication: %s%%",
+  "item.livestockcraft.bovine_passport": "Bovine Passport",
+  "item.livestockcraft.excellence_pouch": "Excellence Pouch",
+  "item.livestockcraft.bovine_horn": "Bovine Horn",
   "livestockcraft.config.title": "LivestockCraft Config",
   "livestockcraft.config.restart": "Changes apply after restarting the game",
   "livestockcraft.config.stageThresholds": "Stage thresholds (%)",
@@ -15,5 +16,10 @@
   "livestockcraft.config.bovineSpawnWeightMultiplier": "Bovine spawn rate",
   "livestockcraft.config.bovineSpawnWeightMultiplier.tooltip": "How often bovines spawn compared to vanilla cows: 1.0 = as often, 0.5 = half as often, 0 = never. 0 to 10. Default: 1.0",
   "livestockcraft.config.reduceVanillaCowWeight": "Fewer vanilla cows",
-  "livestockcraft.config.reduceVanillaCowWeight.tooltip": "ON: vanilla cows spawn half as often where bovines spawn, so there are not more cattle overall. Default: OFF"
+  "livestockcraft.config.reduceVanillaCowWeight.tooltip": "ON: vanilla cows spawn half as often where bovines spawn, so there are not more cattle overall. Default: OFF",
+  "livestockcraft.passport.breed": "Breed: %s",
+  "livestockcraft.passport.domestication": "Domestication: %s%%",
+  "livestockcraft.passport.age": "Stage: %s",
+  "livestockcraft.passport.age.adult": "Adult",
+  "livestockcraft.passport.age.juvenile": "Juvenile"
 }

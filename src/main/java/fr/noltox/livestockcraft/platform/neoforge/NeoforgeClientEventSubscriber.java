@@ -18,6 +18,7 @@ public class NeoforgeClientEventSubscriber {
 	@SubscribeEvent
 	public static void onClientSetup(final FMLClientSetupEvent event) {
 		LivestockCraft.onInitializeClient();
+		LivestockCraftClient.init();
 		// Adds the "Config" button to this mod in NeoForge's built-in Mods screen.
 		ModList.get().getModContainerById(LivestockCraft.MOD_ID).ifPresent(container -> container.registerExtensionPoint(
 			IConfigScreenFactory.class, (mod, parent) -> new LivestockCraftConfigScreen(parent)));
