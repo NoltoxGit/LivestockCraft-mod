@@ -1,0 +1,80 @@
+name: dependency-review
+
+# Blocks pull requests that add dependencies with known high or critical
+# vulnerabilities. The license check only warns for now: Minecraft and loader
+# dependencies use licenses that are not on a simple allowlist.
+#
+# GitHub cannot read Gradle dependencies from the sources, so the PR's Gradle
+# dependency graph is generated and submitted first (gradle/actions docs:
+# "Integrating the dependency-review-action"). Submitting needs `contents: write`,
+# which fork pull requests never get: for them only the static manifests
+# (GitHub Actions) are reviewed. The privileged `workflow_run` workaround is not
+# used on purpose; Dependabot alerts still cover main after the merge.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: Submit Gradle dependency graph
+    # Same-repository pull requests only (see above).
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # dependency submission API
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 25
+          distribution: 'microsoft'
+
+      - name: Generate and submit dependency graph
+        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: wrapper
+          cache-read-only: true
+
+  review:
+    name: Dependency review
+    needs: submit
+    # Also runs when `submit` was skipped (fork pull request).
+    if: ${{ !cancelled() && needs.submit.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - name: Check vulnerabilities
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          license-check: false
+          show-patched-versions: true
+          # Wait for the snapshot submitted above to be processed.
+          retry-on-snapshot-warnings: ${{ env.SAME_REPO }}
+          retry-on-snapshot-warnings-timeout: 300
+
+      - name: Check licenses (warn only)
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          vulnerability-check: false
+          license-check: true
+          warn-only: true
+          allow-licenses: >-
+            MIT, MIT-0, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Zlib,
+            CC0-1.0, Unlicense, MPL-2.0, EPL-2.0, LGPL-2.1-only, LGPL-2.1-or-later,
+            LGPL-3.0-only, LGPL-3.0-or-later, CDDL-1.0, CDDL-1.1, BlueOak-1.0.0
