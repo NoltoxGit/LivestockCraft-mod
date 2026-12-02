@@ -54,6 +54,9 @@ def check_fabric(checker, names, archive, props):
         "java": ">=21",
     }
     checker.expect("depends", meta.get("depends"), expected_depends)
+    if mod.get("discord_url"):
+        links = meta.get("custom", {}).get("modmenu", {}).get("links", {})
+        checker.expect("Mod Menu Discord link", links.get("modmenu.discord"), mod["discord_url"])
 
     for kind, entries in meta.get("entrypoints", {}).items():
         for entry in entries:
@@ -77,6 +80,8 @@ def check_neoforge(checker, names, archive, props):
     if mods:
         checker.expect("modId", mods[0].get("modId"), mod["id"])
         checker.expect("version", mods[0].get("version"), mod["version"] + mod["channel_tag"])
+        # The mod list shows one link: the Discord server when there is one.
+        checker.expect("displayURL", mods[0].get("displayURL"), mod.get("discord_url") or mod["homepage_url"])
         if "logoFile" in mods[0]:
             checker.expect_file("logoFile", names, mods[0]["logoFile"])
 
