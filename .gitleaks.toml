@@ -1,0 +1,10 @@
+# gitleaks configuration: https://github.com/gitleaks/gitleaks#configuration
+# Default rules, plus an allowlist for the publishing template, which only holds
+# placeholder values ("your_..._here"). Real tokens go in .env, which is git-ignored.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Publishing template with placeholder values"
+paths = ['''^\.env\.template$''']
