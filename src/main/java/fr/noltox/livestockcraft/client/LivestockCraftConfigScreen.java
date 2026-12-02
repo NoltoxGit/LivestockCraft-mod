@@ -127,7 +127,10 @@ public class LivestockCraftConfigScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		minecraft.setScreen(parent);
+		// Only null before init(), when the screen was never opened.
+		if (minecraft != null) {
+			minecraft.setScreen(parent);
+		}
 	}
 
 	/** The config built from the fields, or {@code null} if a field is invalid. Ranges are checked by the records. */
