@@ -1,0 +1,58 @@
+name: Bug report
+description: Something does not work as expected, or the game crashes.
+labels: [ "bug" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! Please check that the bug still happens with the latest LivestockCraft version.
+  - type: input
+    id: mod-version
+    attributes:
+      label: LivestockCraft version
+      description: The version in the jar name, e.g. 26.49.1-alpha.
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Loader
+      options:
+        - NeoForge
+        - Fabric
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft, loader and GeckoLib versions
+      placeholder: Minecraft 1.21.1, NeoForge 21.1.267, GeckoLib 4.9.4
+    validations:
+      required: true
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other mods
+      description: Other installed mods, or "none". Please check if the bug still happens with LivestockCraft and its dependencies only.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Find a wild aurochs in a plains biome
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or crash report
+      description: Attach `logs/latest.log` or the crash report, or paste a link to it (e.g. mclo.gs).
+      render: shell
