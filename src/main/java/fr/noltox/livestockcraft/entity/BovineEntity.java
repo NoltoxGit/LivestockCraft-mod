@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -98,10 +99,15 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final int GRAZE_COOLDOWN_TICKS = 20;
 	/** One chance in this many, per tick, to start grazing while standing: about once every 30 s. */
 	private static final int GRAZE_CHANCE = 600;
+	/** Transition length of the movement controller, also used to fade the head look in and out of a graze. */
+	private static final int MOVEMENT_TRANSITION_TICKS = 10;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 	/** Client only: game time at which the current graze ends. */
 	private long grazingUntil;
+	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
+	private float grazeBlend;
+	private float grazeBlendO;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -196,10 +202,21 @@ public class BovineEntity extends Animal implements GeoEntity {
 		} else if (now >= grazingUntil + GRAZE_COOLDOWN_TICKS && random.nextInt(GRAZE_CHANCE) == 0) {
 			grazingUntil = now + GRAZE_TICKS;
 		}
+		grazeBlendO = grazeBlend;
+		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
+		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() ? step : -step), 0.0F, 1.0F);
 	}
 
 	private boolean isGrazing() {
 		return level().getGameTime() < grazingUntil;
+	}
+
+	/**
+	 * Client only: how much the head look direction is disabled by grazing, from 0 (follows the look) to 1
+	 * (follows the graze animation only). Fades with the movement controller's transition.
+	 */
+	public float getGrazeBlend(float partialTick) {
+		return Mth.lerp(partialTick, grazeBlendO, grazeBlend);
 	}
 
 	public boolean isRunning() {
@@ -345,7 +362,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		// Base movement: run (panic or charge), walk, graze or idle. 10 ticks blend the switches smoothly.
-		controllers.add(new AnimationController<>(this, "movement", 10, state -> {
+		controllers.add(new AnimationController<>(this, "movement", MOVEMENT_TRANSITION_TICKS, state -> {
 			if (state.isMoving()) {
 				return state.setAndContinue(isRunning() ? DefaultAnimations.RUN : DefaultAnimations.WALK);
 			}
