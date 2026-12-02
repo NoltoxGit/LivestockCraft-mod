@@ -23,8 +23,14 @@ public final class SimpleToml {
 	}
 
 	public static final class ParseException extends Exception {
+		private static final long serialVersionUID = 1L;
+
 		public ParseException(int line, String message) {
 			super("line " + line + ": " + message);
+		}
+
+		public ParseException(int line, String message, Throwable cause) {
+			super("line " + line + ": " + message, cause);
 		}
 	}
 
@@ -93,7 +99,7 @@ public final class SimpleToml {
 		if (raw.isEmpty()) {
 			throw new ParseException(lineNumber, "missing value");
 		}
-		if (raw.equals("true") || raw.equals("false")) {
+		if ("true".equals(raw) || "false".equals(raw)) {
 			return Boolean.parseBoolean(raw);
 		}
 		try {
@@ -104,7 +110,7 @@ public final class SimpleToml {
 				return Double.parseDouble(raw);
 			}
 		} catch (NumberFormatException e) {
-			throw new ParseException(lineNumber, "number out of range: " + raw);
+			throw new ParseException(lineNumber, "number out of range: " + raw, e);
 		}
 		throw new ParseException(lineNumber, "unsupported value: " + raw);
 	}
