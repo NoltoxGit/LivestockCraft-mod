@@ -11,7 +11,7 @@ import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
  * One aurochs model and texture for every bovine. The head bone follows the look direction, except while
- * grazing: the graze animation then drives the head alone.
+ * grazing (the graze animation then drives the head alone) and during a strike (the look is added on top of it).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
@@ -31,7 +31,16 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 			return;
 		}
 		EntityModelData data = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
-		head.setRotX(Mth.lerp(look, head.getRotX(), data.headPitch() * Mth.DEG_TO_RAD));
-		head.setRotY(Mth.lerp(look, head.getRotY(), data.netHeadYaw() * Mth.DEG_TO_RAD));
+		float pitch = data.headPitch() * Mth.DEG_TO_RAD;
+		float yaw = data.netHeadYaw() * Mth.DEG_TO_RAD;
+		if (animatable.isStriking()) {
+			// The strike is a head swing: add the look on top of it, so the headbutt aims at the target. The strike
+			// starts and ends at rest, so the head joins the plain look direction without a jump.
+			head.setRotX(head.getRotX() + look * pitch);
+			head.setRotY(head.getRotY() + look * yaw);
+		} else {
+			head.setRotX(Mth.lerp(look, head.getRotX(), pitch));
+			head.setRotY(Mth.lerp(look, head.getRotY(), yaw));
+		}
 	}
 }

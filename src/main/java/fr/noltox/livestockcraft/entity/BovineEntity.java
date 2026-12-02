@@ -219,6 +219,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return Mth.lerp(partialTick, grazeBlendO, grazeBlend);
 	}
 
+	/** Client only: whether the strike animation is playing. */
+	public boolean isStriking() {
+		AnimationController<?> action = geoCache.getManagerForId(getId()).getAnimationControllers().get(ACTION_CONTROLLER);
+		return action != null && action.isPlayingTriggeredAnimation();
+	}
+
 	public boolean isRunning() {
 		return entityData.get(DATA_RUNNING);
 	}
