@@ -133,6 +133,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private float grazeBlendO;
 	/** Server only: true while {@link CalfPlayGoal} runs. */
 	private boolean playing;
+	/** Server only: true while the panic goal runs. */
+	private boolean panicking;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -165,6 +167,18 @@ public class BovineEntity extends Animal implements GeoEntity {
 			protected boolean shouldPanic() {
 				int hurtAt = getLastHurtByMobTimestamp();
 				return super.shouldPanic() || (hurtAt > 0 && tickCount - hurtAt < PANIC_TICKS);
+			}
+
+			@Override
+			public void start() {
+				super.start();
+				panicking = true;
+			}
+
+			@Override
+			public void stop() {
+				super.stop();
+				panicking = false;
 			}
 		});
 		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
@@ -208,6 +222,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 		super.customServerAiStep();
 		// Goals only run on the server: tell clients when to use the run animation. Sent only when it changes.
 		entityData.set(DATA_RUNNING, isPanicking() || getTarget() != null || playing);
+	}
+
+	/** Same result as vanilla, which scans every goal on each call; this runs every tick, so a flag is cheaper. */
+	@Override
+	public boolean isPanicking() {
+		return panicking;
 	}
 
 	@Override

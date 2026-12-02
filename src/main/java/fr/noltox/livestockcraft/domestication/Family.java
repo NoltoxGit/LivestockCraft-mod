@@ -10,9 +10,11 @@ public enum Family {
 	/** Quantity: selected with plain wheat. */
 	YIELD;
 
+	private final String id = name().toLowerCase(Locale.ROOT);
+
 	/** Lowercase id used in saved data and resource names. */
 	public String id() {
-		return name().toLowerCase(Locale.ROOT);
+		return id;
 	}
 
 	public static Optional<Family> byId(String id) {
