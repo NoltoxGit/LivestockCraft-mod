@@ -13,6 +13,8 @@ vanniktech-maven-publish = "0.37.0"
 serialization-json = "1.13.0"
 serialization-toml = "0.6.1"
 junit = "6.1.3"
+# Same version as Minecraft 1.21.1; only used by the resource validation tests.
+gson = "2.10.1"
 # Code quality tools (applied by build-logic, see ModQuality.kt and ModRootPlugin.kt)
 spotless = "8.12.0"
 errorprone-plugin = "5.2.0"
@@ -38,6 +40,7 @@ serialization-toml = { module = "dev.eav.tomlkt:tomlkt", version.ref = "serializ
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 spotless-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
 errorprone-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
