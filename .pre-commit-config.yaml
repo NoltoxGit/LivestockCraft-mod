@@ -6,3 +6,9 @@ repos:
         entry: ./scripts/prevent-protected-files-change.sh
         language: script
         types: [file]
+
+  # Secret scanning of the staged changes (configuration: .gitleaks.toml).
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
