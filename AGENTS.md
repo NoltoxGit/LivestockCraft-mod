@@ -69,9 +69,16 @@ Assets (GeckoLib): `assets/livestockcraft/geo/`, `assets/livestockcraft/animatio
 ## 3. Build & run
 
 ```bash
-./gradlew build               # build everything
-./gradlew runClient           # run the active version's client
+./gradlew build                          # build everything (includes check)
+./gradlew check                          # quality checks and unit tests, both loaders
+./gradlew spotlessApply                  # fix Java formatting
+./gradlew :1.21.1-fabric:runClient       # Fabric dev client
+./gradlew :1.21.1-neoforge:runClient     # NeoForge dev client
+./gradlew :1.21.1-fabric:runDatagen      # regenerate versions/datagen, then commit it
+pre-commit run --all-files               # Git hooks (setup: pip install pre-commit && pre-commit install)
 ```
+
+`check` runs Spotless, Error Prone with NullAway, SpotBugs with find-sec-bugs, PMD, the unit tests (Fabric only, they are shared) and the coverage minimum of the `domestication` package. The setup lives in `build-logic/src/main/kotlin/ModQuality.kt` and `config/`; reports go to `versions/<version>-<loader>/build/reports/`.
 
 Use the Stonecutter active-version tasks to target a specific loader. Check `stonecutter.gradle.kts` before inventing commands. If a command fails, read the error; do not guess.
 
@@ -88,12 +95,12 @@ Use the smallest set of agents that fits the task. One agent may play several ro
 | **Explorer** | Read-only. Maps the code, finds usages, answers "how does X work today?". Reports findings, never changes files. | No |
 | **Planner** | Turns a request into small ordered steps, identifies affected files and loader-specific risks. Asks the maintainer when a decision is theirs. | No |
 | **Implementer** | Writes code, assets wiring, data. Works on one step at a time. Keeps common code loader-agnostic. | Yes |
-| **Verifier** | Builds both loaders, launches `runClient` for each, checks logs, confirms the feature really works. Reports evidence, not assumptions. | No (reports only) |
+| **Verifier** | Runs `./gradlew check` and builds both loaders, launches `runClient` for each, checks logs, confirms the feature really works. Reports evidence, not assumptions. | No (reports only) |
 | **Reviewer** | Reviews a diff against this file: architecture, vanilla feel, automation-friendliness, commit hygiene. | No (comments only) |
 
 ### Rules for all agents
 
-1. **Explore before editing.** Read the relevant code and this file first. Never assume the layout.
+1. **Explore before editing.** Read the relevant code and this file first. Never assume the layout. Agents with the Graphify tools use them before grep (see CLAUDE.md).
 2. **No scope creep.** Do only what was asked. Mention extra ideas instead of implementing them.
 3. **Ask when it is the maintainer's call** (design, naming of gameplay features, deleting files you are unsure about). Otherwise decide, and state the decision.
 4. **Never claim success without evidence.** "Builds" means `./gradlew build` passed for **both** NeoForge and Fabric. "Works" means it was checked in a running client.
@@ -111,6 +118,15 @@ Use the smallest set of agents that fits the task. One agent may play several ro
 - Keep entities close to vanilla behavior: reuse vanilla goals and attributes; only tune values per tier.
 - Synchronize anything the client needs for rendering (e.g. domestication tier) through the proper synced data mechanism, not ad-hoc packets.
 - Add tests for pure logic (inheritance formula, tier resolution) when feasible.
+
+### Performance guardrails
+
+Many animals tick at once on a server. Keep per-entity work cheap:
+
+- No allocations or registry, tag, config or biome lookups in per-tick code (`tick`, `aiStep`, goal `canUse`/`tick`). Resolve them once (at registration, on load or on config reload) and keep the result in a field.
+- Run expensive checks (searching nearby entities, scanning blocks, pathfinding helpers) every N ticks, not every tick, as vanilla goals do.
+- Sync only what the client renders, and only when it changes.
+- Common code never references client-only classes (`net.minecraft.client.*`, renderers, models): it crashes dedicated servers. Keep them in client entrypoints and `client/` packages.
 
 ---
 
@@ -135,18 +151,19 @@ Commit messages must be **compatible with automatic commit generation in VS Code
 
 ### Skipping CI (`[ci skip]`)
 
-Each push to `main` runs the build, CodeQL and dependency submission. Skip them when a commit cannot change the build, to save CI minutes.
+Each push to `main` runs the build, CodeQL, dependency submission and the other checks (pre-commit, secret scan, workflow lint, Scorecard). Skip them when a commit cannot change the build, to save CI minutes.
 
 - Add `[ci skip]` as the **last line of the body** (not in the subject, so the changelog stays clean). A commit without bullets then has a body made of this single line.
 - Add it **only if every changed file** is in this list:
   - Markdown documentation: `*.md` (README, AGENTS.md...), `docs/`
   - `LICENSE`, `.editorconfig`, `.gitattributes`
   - Editor settings: `.idea/`, `.vscode/`
-  - `.github/dependabot.yml`, issue and pull request templates
+  - `.github/dependabot.yml`, `.github/CODEOWNERS`, issue and pull request templates
 - **Never** add it when the commit touches anything else, in particular:
   - Java/Kotlin code, `src/main/resources` (lang files, models, textures, data): they end up in the jar
   - Gradle and Stonecutter files, `gradle/`, `build-logic/`, `stonecutter.properties.toml`
   - `.github/workflows/` (workflow changes must be tested by CI), `cliff.toml`, `.github/release-notes.tera`
+  - Check configuration: `config/`, `.pre-commit-config.yaml`, `.editorconfig-checker.json`, `scripts/`
   - Dependencies of any kind
 - When unsure, do not skip.
 - The `build` workflow also ignores these files on its own (`paths-ignore` in `.github/workflows/build.yml`), so a docs-only push does not build even without the marker. `[ci skip]` is still required: it also skips CodeQL and the other push workflows. Keep both lists in sync.
@@ -219,11 +236,17 @@ To make Copilot generate messages in this format, add to `.vscode/settings.json`
 {
   "github.copilot.chat.commitMessageGeneration.instructions": [
     {
-      "text": "Write the commit message in English using this format: '{emoji} {simple and technical summary in imperative mood, max 72 chars}', then a blank line and a bullet list ('- ') of the changes made. Use one emoji from: ✨ feature, 🐛 fix, ♻️ refactor, ⚡ performance, 🔥 remove, 🪛 build/dependencies, 🔧 config, 🎨 assets/models, 🌍 lang, 📝 docs, ✅ tests, 👷 CI, 🔖 release, 🎉 setup, 🚧 WIP. No 'feat:'/'fix:' prefixes. No trailing period on the subject. Add the line '[ci skip]' at the end of the body ONLY if every staged file is outside the build: Markdown docs (*.md, docs/), AGENTS.md, LICENSE, .editorconfig, .gitattributes, .idea/, .vscode/, .github/dependabot.yml, issue or PR templates. Never add it if any Java/Kotlin code, resource or asset (src/), Gradle or Stonecutter file, workflow (.github/workflows/), cliff.toml or dependency changes."
+      "text": "Write the commit message in English using this format: '{emoji} {simple and technical summary in imperative mood, max 72 chars}', then a blank line and a bullet list ('- ') of the changes made. Use one emoji from: ✨ feature, 🐛 fix, ♻️ refactor, ⚡ performance, 🔥 remove, 🪛 build/dependencies, 🔧 config, 🎨 assets/models, 🌍 lang, 📝 docs, ✅ tests, 👷 CI, 🔖 release, 🎉 setup, 🚧 WIP. No 'feat:'/'fix:' prefixes. No trailing period on the subject. Add the line '[ci skip]' at the end of the body ONLY if every staged file is outside the build: Markdown docs (*.md, docs/), AGENTS.md, LICENSE, .editorconfig, .gitattributes, .idea/, .vscode/, .github/dependabot.yml, .github/CODEOWNERS, issue or PR templates. Never add it if any Java/Kotlin code, resource or asset (src/), Gradle or Stonecutter file, workflow (.github/workflows/), cliff.toml or dependency changes."
     }
   ]
 }
 ```
+
+### Pull requests
+
+- The pull request title follows the commit format above; the `pr-title` workflow checks it.
+- Pull requests are **squash-merged** by default: the title becomes the commit subject on `main` and its emoji picks the changelog section.
+- Use **rebase merge** only when every commit of the pull request already follows this format and should stay a separate changelog entry.
 
 ### Changelog and releases
 
