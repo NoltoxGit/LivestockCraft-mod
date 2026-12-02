@@ -31,6 +31,9 @@ public interface Platform {
 	/** Creates a spawn egg item for an entity type registered through {@link #register}. */
 	Item createSpawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int backgroundColor, int highlightColor, Item.Properties properties);
 
+	/** A builder for a mod creative tab, to register in {@code CREATIVE_MODE_TAB} through {@link #register}. */
+	CreativeModeTab.Builder creativeTabBuilder();
+
 	/** Appends an item to a vanilla creative tab. */
 	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item);
 

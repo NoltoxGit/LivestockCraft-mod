@@ -1,4 +1,5 @@
 {
+  "itemGroup.livestockcraft": "LivestockCraft",
   "entity.livestockcraft.bovine": "Aurochs",
   "item.livestockcraft.aurochs_spawn_egg": "Œuf d'apparition d'aurochs"
 }

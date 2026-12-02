@@ -85,6 +85,11 @@ public class NeoforgePlatform implements Platform {
 	}
 
 	@Override
+	public CreativeModeTab.Builder creativeTabBuilder() {
+		return CreativeModeTab.builder();
+	}
+
+	@Override
 	public void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item) {
 		checkNotBound();
 		creativeTabListeners.add(event -> {

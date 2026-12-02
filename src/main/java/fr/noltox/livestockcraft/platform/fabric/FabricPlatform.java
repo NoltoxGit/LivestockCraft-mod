@@ -4,6 +4,7 @@ package fr.noltox.livestockcraft.platform.fabric;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.platform.Platform;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
@@ -47,6 +48,11 @@ public class FabricPlatform implements Platform {
 	@Override
 	public Item createSpawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int backgroundColor, int highlightColor, Item.Properties properties) {
 		return new SpawnEggItem(type.get(), backgroundColor, highlightColor, properties);
+	}
+
+	@Override
+	public CreativeModeTab.Builder creativeTabBuilder() {
+		return FabricItemGroup.builder();
 	}
 
 	@Override
