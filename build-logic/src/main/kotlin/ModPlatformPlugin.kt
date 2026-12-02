@@ -92,6 +92,7 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 		configureProcessResources(ctx)
 		configureJava(ctx)
 		configureTests(ctx)
+		configureQuality(ctx)
 		registerBuildAndCollectTask(ctx)
 
 		configureModPublishing(ctx)
