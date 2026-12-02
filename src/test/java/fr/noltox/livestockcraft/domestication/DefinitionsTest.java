@@ -1,5 +1,6 @@
 package fr.noltox.livestockcraft.domestication;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,7 +20,7 @@ class DefinitionsTest {
 
 	@Test
 	void configAcceptsDiagramThresholds() {
-		new DomesticationConfig(List.of(0, 25, 50, 75, 100), 1);
+		assertDoesNotThrow(() -> new DomesticationConfig(List.of(0, 25, 50, 75, 100), 1));
 	}
 
 	@Test
