@@ -1,0 +1,35 @@
+name: pr-title
+
+# With squash merge the pull request title becomes the commit subject on main, and git-cliff builds
+# the changelog from its leading emoji. This checks the title against AGENTS.md (section 5); the
+# allowed emojis come from cliff.toml (see scripts/check-pr-title.py).
+on:
+  pull_request:
+    types: [ opened, edited, synchronize, reopened ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Pull request title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            cliff.toml
+            scripts/check-pr-title.py
+          sparse-checkout-cone-mode: false
+
+      # The title comes from the environment, never from an expression inside the script.
+      - name: Check the title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/check-pr-title.py
