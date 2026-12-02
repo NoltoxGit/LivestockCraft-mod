@@ -39,4 +39,6 @@ dependencies {
 	implementation(libs.serialization.json)
 	implementation(libs.serialization.toml)
 	implementation(libs.spotless.plugin)
+	implementation(libs.errorprone.plugin)
+	implementation(libs.spotbugs.plugin)
 }

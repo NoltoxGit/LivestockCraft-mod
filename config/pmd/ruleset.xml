@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	PMD ruleset for LivestockCraft: bug-prone code, performance and security only.
+	Formatting and naming are left to Spotless and code review, so no "codestyle" or
+	"design" category. Each exclusion says why.
+	Rule reference: https://docs.pmd-code.org/latest/pmd_rules_java.html
+-->
+<ruleset name="LivestockCraft"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+	<description>Curated bestpractices, errorprone, performance and security rules.</description>
+
+	<rule ref="category/java/bestpractices.xml">
+		<!-- SLF4J placeholders are already lazy; guards only add noise. -->
+		<exclude name="GuardLogStatement"/>
+		<!-- Test style: assertion messages and assert counts are a matter of taste. -->
+		<exclude name="UnitTestAssertionsShouldIncludeMessage"/>
+		<exclude name="UnitTestContainsTooManyAsserts"/>
+	</rule>
+
+	<rule ref="category/java/errorprone.xml">
+		<!-- Style rather than bugs: magic literals and repeated strings (NBT keys, ids). -->
+		<exclude name="AvoidLiteralsInIfCondition"/>
+		<exclude name="AvoidDuplicateLiterals"/>
+		<!-- Record-like accessors share the field name by design. -->
+		<exclude name="AvoidFieldNameMatchingMethodName"/>
+	</rule>
+
+	<rule ref="category/java/performance.xml">
+		<!-- Creating small immutable objects in loops is normal in modern Java. -->
+		<exclude name="AvoidInstantiatingObjectsInLoops"/>
+		<!-- Style: an explicit default value is not a performance issue. -->
+		<exclude name="RedundantFieldInitializer"/>
+	</rule>
+
+	<rule ref="category/java/security.xml"/>
+</ruleset>
