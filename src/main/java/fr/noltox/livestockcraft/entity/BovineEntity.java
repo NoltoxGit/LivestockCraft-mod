@@ -100,6 +100,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
 	private static final float VOICE_PITCH = 0.75F;
+	/** How long a bovine flees after being hurt: 8 s, against 5 s for a vanilla cow. */
+	private static final int PANIC_TICKS = 160;
 
 	private static final String ACTION_CONTROLLER = "action";
 	private static final String STRIKE_TRIGGER = "strike";
@@ -137,10 +139,18 @@ public class BovineEntity extends Animal implements GeoEntity {
 				return canFightBack() && super.canUse();
 			}
 		});
+		// A wild adult also flees when it has no one to charge: attacker in creative, Peaceful, fire.
 		goalSelector.addGoal(1, new PanicGoal(this, 2.0) {
 			@Override
 			public boolean canUse() {
-				return !canFightBack() && super.canUse();
+				return (!canFightBack() || getTarget() == null) && super.canUse();
+			}
+
+			// Vanilla forgets the attacker after 100 ticks: keep fleeing a little longer. 0 means never hurt.
+			@Override
+			protected boolean shouldPanic() {
+				int hurtAt = getLastHurtByMobTimestamp();
+				return super.shouldPanic() || (hurtAt > 0 && tickCount - hurtAt < PANIC_TICKS);
 			}
 		});
 		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
