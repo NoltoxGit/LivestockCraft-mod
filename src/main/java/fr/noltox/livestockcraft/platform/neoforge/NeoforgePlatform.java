@@ -41,7 +41,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class NeoforgePlatform implements Platform {
+public final class NeoforgePlatform implements Platform {
 
 	private final Map<ResourceKey<?>, DeferredRegister<?>> registers = new LinkedHashMap<>();
 	private final List<Consumer<EntityAttributeCreationEvent>> attributeListeners = new ArrayList<>();

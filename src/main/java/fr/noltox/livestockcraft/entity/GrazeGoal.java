@@ -14,7 +14,7 @@ import java.util.EnumSet;
  * through, the grass block turns to dirt. Grass spreads back over time. The block is left untouched when the
  * {@code mobGriefing} game rule is off.
  */
-public class GrazeGoal extends Goal {
+public final class GrazeGoal extends Goal {
 
 	private final BovineEntity bovine;
 	private final int durationTicks;
