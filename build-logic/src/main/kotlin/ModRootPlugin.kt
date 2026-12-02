@@ -1,8 +1,11 @@
+import com.diffplug.gradle.spotless.SpotlessExtension
 import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import me.modmuss50.mpp.ModPublishExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.assign
+import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
 
 class ModRootPlugin : Plugin<Project> {
@@ -50,6 +53,32 @@ class ModRootPlugin : Plugin<Project> {
 			for (version in stonecutter.versions.map { it.version }.distinct()) tasks.register("publish$version") {
 				group = "publishing"
 				dependsOn(stonecutter.tasks.names("publishMods") { metadata.version == version })
+			}
+
+			configureSpotless()
+		}
+	}
+
+	/**
+	 * Formatting of the shared sources. Applied once, on the root project, so it checks the real
+	 * files in src/ and never the per-loader copies Stonecutter generates. The root must not get
+	 * `base` (Stonecutter: the branch root should not be buildable), so each loader's `check`
+	 * depends on `:spotlessCheck` instead (see ModQuality.kt).
+	 *
+	 * Light rule set only, matching .editorconfig (tabs, LF, final newline): google-java-format
+	 * uses spaces and a full formatter would also reflow Stonecutter's comment blocks.
+	 */
+	private fun Project.configureSpotless() {
+		apply(plugin = "com.diffplug.spotless")
+		// Spotless downloads its formatter steps (google-java-format for removeUnusedImports).
+		repositories.mavenCentral()
+		extensions.configure<SpotlessExtension> {
+			java {
+				target("src/main/java/**/*.java", "src/test/java/**/*.java")
+				removeUnusedImports()
+				leadingSpacesToTabs(4)
+				trimTrailingWhitespace()
+				endWithNewline()
 			}
 		}
 	}
