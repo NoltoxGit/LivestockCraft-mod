@@ -25,6 +25,8 @@ public class LivestockCraft {
 	public static final String MOD_ID = /*$ mod_id*/ "livestockcraft";
 	public static final String MOD_VERSION = /*$ mod_version*/ "0.1.0";
 	public static final String MOD_FRIENDLY_NAME = /*$ mod_name*/ "LivestockCraft";
+	/** Invitation to the project's Discord server (mod.discord_url in stonecutter.properties.toml). */
+	public static final String DISCORD_URL = /*$ mod_discord_url*/ "https://discord.gg/TtQK9rnwv3";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	private static final Platform PLATFORM = createPlatformInstance();
