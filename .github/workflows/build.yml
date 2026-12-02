@@ -100,6 +100,9 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
 
+      - name: Check jar contents
+        run: scripts/check-jar-contents.sh build/libs/*/*.jar
+
       # With 'archive: false' each jar is uploaded as-is (no .zip), but
       # upload-artifact then accepts exactly one file per step, so there is one
       # step per jar. The artifact is named after the file ('name' is ignored).
