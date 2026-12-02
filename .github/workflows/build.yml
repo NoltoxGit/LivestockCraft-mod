@@ -97,8 +97,50 @@ jobs:
           # Empty on fork pull requests: the action then skips the configuration cache.
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
+      # buildAndCollect runs `build`, so `check` too: Spotless, Error Prone, SpotBugs, PMD,
+      # unit tests and the coverage minimum (see build-logic/src/main/kotlin/ModQuality.kt).
       - name: Build with Gradle
         run: ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
+
+      - name: Upload quality reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-reports
+          path: |
+            versions/*/build/reports/spotbugs/
+            versions/*/build/reports/pmd/
+            versions/*/build/reports/jacoco/
+            versions/*/build/reports/tests/
+            build/spotless/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          csv=versions/1.21.1-fabric/build/reports/jacoco/test/jacocoTestReport.csv
+          if [[ ! -f "$csv" ]]; then
+            echo "No JaCoCo report (tests did not run)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### Unit test coverage (Fabric)"
+            echo
+            echo "| Package | Lines | Branches |"
+            echo "| ------- | ----: | -------: |"
+            # Columns: PACKAGE=2, BRANCH_MISSED=6, BRANCH_COVERED=7, LINE_MISSED=8, LINE_COVERED=9.
+            awk -F, 'NR > 1 { lm[$2] += $8; lc[$2] += $9; bm[$2] += $6; bc[$2] += $7 }
+              END {
+                for (p in lm) {
+                  if (lc[p] == 0) continue
+                  b = (bm[p] + bc[p]) ? sprintf("%.1f %%", 100 * bc[p] / (bm[p] + bc[p])) : "n/a"
+                  printf "| `%s` | %.1f %% | %s |\n", p, 100 * lc[p] / (lm[p] + lc[p]), b
+                }
+              }' "$csv" | sort
+            echo
+            echo "Packages without any covered line are not listed."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check jar contents
         run: scripts/check-jar-contents.sh build/libs/*/*.jar
