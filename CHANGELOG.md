@@ -7,6 +7,23 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.49.0-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.48.3-alpha...v26.49.0-alpha) - 2026-12-02
+
+### ✨ Features
+
+- Add creative tab support for livestock items ([7506d9b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7506d9b4db69a69deb2d9de13d0a88f0149df893))
+
+### 🎨 Models, textures and assets
+
+- Add aurochs model, animations, and remove placeholder texture ([02cf5ec](https://github.com/NoltoxGit/LivestockCraft-mod/commit/02cf5ec48f6fbc2b28f9262fbffd7765296c8ab7))
+- Update aurochs model and add texture ([d76513a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d76513ae912da97732e5d04a4123a2f5ba2da3f6))
+- Update aurochs model and animations ([ea99c6e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ea99c6e2ccf9e57ddb95dc0707413cd2a85ef688))
+- Update aurochs model and animations ([f99e0cb](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f99e0cb6bd438f487886eb9060873693fd4b85c8))
+- Smooth walk and idle transition for BovineEntity ([b70e76c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b70e76c3ea1bef1ac60e3cae054fd79b8c629214))
+
+### 🔥 Removals
+
+- Remove unused Platform methods and template leftovers ([4b77a49](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4b77a49587aae31e149abd4c09148a5df4e95d0e))
 ## [26.48.3-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.48.2-alpha...v26.48.3-alpha) - 2026-11-27
 
 ### ✨ Features
