@@ -14,8 +14,6 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -52,11 +50,6 @@ public class NeoforgePlatform implements Platform {
 		if (bound) {
 			throw new IllegalStateException("Registration must happen during mod initialization");
 		}
-	}
-
-	@Override
-	public boolean isModLoaded(String modId) {
-		return ModList.get().isLoaded(modId);
 	}
 
 	@Override
@@ -102,16 +95,6 @@ public class NeoforgePlatform implements Platform {
 	@Override
 	public ModLoader loader() {
 		return ModLoader.NEOFORGE;
-	}
-
-	@Override
-	public String mcVersion() {
-		return FMLLoader.versionInfo().mcVersion();
-	}
-
-	@Override
-	public boolean isDevelopmentEnvironment() {
-		return !FMLLoader.isProduction();
 	}
 }
 *///?}

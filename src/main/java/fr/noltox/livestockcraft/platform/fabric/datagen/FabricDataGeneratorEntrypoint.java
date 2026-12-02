@@ -8,8 +8,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 
 	@Override
 	public void onInitializeDataGenerator(FabricDataGenerator generator) {
-		final FabricDataGenerator.Pack pack = generator.createPack();
-		// Data providers (loot tables, tags, spawns...) will be added here.
+		// Data providers (loot tables, tags, spawns...) will be added to generator.createPack() here.
 	}
 
 }

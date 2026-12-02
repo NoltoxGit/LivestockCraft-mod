@@ -14,8 +14,6 @@ import java.nio.file.Path;
 import java.util.function.Supplier;
 
 public interface Platform {
-	boolean isModLoaded(String modId);
-
 	/** The loader's config directory, where {@code livestockcraft.toml} lives. */
 	Path configDir();
 
@@ -38,14 +36,6 @@ public interface Platform {
 	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item);
 
 	ModLoader loader();
-
-	String mcVersion();
-
-	boolean isDevelopmentEnvironment();
-
-	default boolean isDebug() {
-		return isDevelopmentEnvironment();
-	}
 
 	enum ModLoader {
 		FABRIC, NEOFORGE

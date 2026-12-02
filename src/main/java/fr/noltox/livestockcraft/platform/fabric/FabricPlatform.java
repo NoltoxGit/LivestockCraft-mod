@@ -25,11 +25,6 @@ import java.util.function.Supplier;
 public class FabricPlatform implements Platform {
 
 	@Override
-	public boolean isModLoaded(String modId) {
-		return FabricLoader.getInstance().isModLoaded(modId);
-	}
-
-	@Override
 	public Path configDir() {
 		return FabricLoader.getInstance().getConfigDir();
 	}
@@ -63,16 +58,6 @@ public class FabricPlatform implements Platform {
 	@Override
 	public ModLoader loader() {
 		return ModLoader.FABRIC;
-	}
-
-	@Override
-	public String mcVersion() {
-		return FabricLoader.getInstance().getRawGameVersion();
-	}
-
-	@Override
-	public boolean isDevelopmentEnvironment() {
-		return FabricLoader.getInstance().isDevelopmentEnvironment();
 	}
 }
 //?}
