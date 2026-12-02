@@ -32,7 +32,7 @@ class ConfigFileTest {
 		assertTrue(result.written());
 		assertTrue(result.warnings().isEmpty());
 		String text = Files.readString(dir.resolve(ConfigFile.FILE_NAME));
-		assertTrue(text.contains("# Domestication rate (percent)"));
+		assertTrue(text.contains("# Rate (in %) at which each of the 5 stages starts"));
 		assertTrue(text.contains("stageThresholds = [0, 20, 40, 60, 80]"));
 		assertTrue(text.contains("cooldownSeconds = 60"));
 	}

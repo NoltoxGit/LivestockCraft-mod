@@ -94,29 +94,49 @@ public final class ConfigFile {
 	static String render(LivestockCraftConfig config) {
 		DomesticationConfig domestication = config.domestication();
 		return """
-			# LivestockCraft configuration.
-			# Changes apply after a restart. Invalid values are reset to their default.
+			# LivestockCraft configuration
+			#
+			# How to use this file:
+			# - Change a value after the "=" sign, save the file, then restart the game or the server.
+			# - Values can also be changed in game: Mods screen > LivestockCraft > Config
+			#   (on Fabric, this needs the Mod Menu mod).
+			# - A missing or invalid value is reset to its default, and a warning is written in the log.
+			# - If the file cannot be read at all, the defaults are used and the file is left as is until fixed.
+			# - Delete this file to get it back with all the default values.
 
 			[domestication]
-			# Domestication rate (percent) at which each of the 5 skin stages starts.
-			# Exactly 5 values: the first is 0, then strictly increasing multiples of 5, up to 100.
-			# Default: [0, 20, 40, 60, 80]. Example of quarter bands: [0, 25, 50, 75, 100].
+			# Every bovine has a domestication rate, from 0%% (wild Aurochs) to 100%% (fully domesticated breed).
+			# The rate always moves by steps of 5%%. As it rises, the bovine goes through 5 stages: each stage
+			# changes its look and its yields.
+
+			# Rate (in %%) at which each of the 5 stages starts, from stage 1 (wild) to stage 5 (final breed).
+			# Rules: exactly 5 values, the first one is 0, then increasing multiples of 5, up to 100.
+			# Example: [0, 25, 50, 75, 100] makes the final breed reachable only at 100%%.
+			# Default: [0, 20, 40, 60, 80]
 			stageThresholds = %s
-			# Number of 5%% steps a newborn gains over the average rate of its parents. Range: 0 to %d.
-			# Default: 1.
+
+			# How much a calf gains at birth, in steps of 5%%, over the average rate of its two parents.
+			# Example with 1: parents at 20%% and 30%% (average 25%%) give a calf at 30%%.
+			# 0 means breeding never raises the rate. Range: 0 to %d. Default: 1
+			# Not used yet: breeding comes in a later version.
 			stepsGainedPerBirth = %d
 
 			[milking]
-			# Seconds before the same bovine can be milked again. Range: 0 to %d.
-			# Default: 60.
+			# Seconds to wait before the same bovine can be milked again. Range: 0 to %d. Default: 60
+			# Not used yet: milking comes in a later version.
 			cooldownSeconds = %d
 
 			[spawning]
-			# Multiplier on the bovine spawn weight. At 1.0 it equals the vanilla cow weight. Range: 0.0 to %s.
-			# Default: 1.0.
+			# Bovines spawn naturally wherever vanilla cows spawn, in groups of the same size.
+			# Changes only affect chunks generated afterwards, and new spawns in loaded areas.
+
+			# How often bovines spawn compared to vanilla cows.
+			# 1.0 = as often as cows, 0.5 = half as often, 2.0 = twice as often, 0 = no natural spawn.
+			# Range: 0.0 to %s. Default: 1.0
 			bovineSpawnWeightMultiplier = %s
-			# When true, halves the vanilla cow spawn weight in bovine biomes, so cattle are not more common overall.
-			# Default: false.
+
+			# true = vanilla cows spawn half as often where bovines spawn, so there are not more cattle overall.
+			# false = vanilla cows spawn as usual, next to the bovines. Default: false
 			reduceVanillaCowWeight = %s
 			""".formatted(
 			domestication.stageThresholds().toString(),
