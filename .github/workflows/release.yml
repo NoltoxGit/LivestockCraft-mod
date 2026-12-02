@@ -139,6 +139,9 @@ jobs:
       - name: Build
         run: ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
 
+      - name: Check jar contents
+        run: scripts/check-jar-contents.sh build/libs/*/*.jar
+
       - name: Collect release files
         run: |
           mkdir -p "$RUNNER_TEMP/release/jars"

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Fail if a built jar contains a file outside the allowlist below, so local files
+# (.env, run/, configs, credentials, caches...) can never be shipped by mistake.
+#
+# Usage: scripts/check-jar-contents.sh <jar>...
+# Checks mod jars (*.class) and sources jars (*.java) alike.
+set -euo pipefail
+
+if [[ $# -eq 0 ]]; then
+	echo "Usage: $0 <jar>..." >&2
+	exit 2
+fi
+
+# Extended regular expressions, matched against the whole entry path.
+ALLOWED=(
+	'.*/'                                                 # directories
+	'META-INF/MANIFEST\.MF'
+	'META-INF/neoforge\.mods\.toml'
+	'fabric\.mod\.json'
+	'livestockcraft\.mixins\.json'
+	'aw/[0-9.]+\.(accesswidener|cfg)'
+	'assets/icon\.png'
+	'assets/livestockcraft/.+\.(json|png|ogg|mcmeta)'
+	'data/livestockcraft/.+\.json'
+	'fr/noltox/livestockcraft/.+\.(class|java)'
+)
+pattern="^($(IFS='|'; echo "${ALLOWED[*]}"))$"
+
+status=0
+for jar in "$@"; do
+	if [[ ! -f "$jar" ]]; then
+		echo "::error::Jar not found: $jar"
+		status=1
+		continue
+	fi
+	unexpected="$(unzip -Z1 "$jar" | grep -vE "$pattern" || true)"
+	if [[ -n "$unexpected" ]]; then
+		echo "::error file=${jar}::Unexpected files in $(basename "$jar"):"
+		sed 's/^/  /' <<< "$unexpected"
+		status=1
+	else
+		echo "OK: $(basename "$jar") ($(unzip -Z1 "$jar" | wc -l) entries)"
+	fi
+done
+exit "$status"
