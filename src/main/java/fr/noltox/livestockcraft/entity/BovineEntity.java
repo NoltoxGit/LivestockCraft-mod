@@ -95,6 +95,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final EntityDataAccessor<Boolean> DATA_RUNNING =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 
+	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
+	private static final float VOICE_PITCH = 0.75F;
+
 	private static final String ACTION_CONTROLLER = "action";
 	private static final String STRIKE_TRIGGER = "strike";
 	private static final RawAnimation EAT = RawAnimation.begin().thenPlay("misc.eat");
@@ -403,6 +406,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	protected float getSoundVolume() {
 		return 0.4F;
+	}
+
+	/** Deeper than the vanilla cow, for a heavier animal. Keeps the vanilla random variation and the higher calf voice. */
+	@Override
+	public float getVoicePitch() {
+		return super.getVoicePitch() * VOICE_PITCH;
 	}
 
 	// --- GeckoLib ---
