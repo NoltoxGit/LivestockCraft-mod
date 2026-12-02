@@ -1,0 +1,9 @@
+{
+  "Exclude": [
+    "^cliff\\.toml$",
+    "^\\.github/release-notes\\.tera$",
+    "^src/main/resources/assets/livestockcraft/(geo|animations)/",
+    "^versions/datagen/",
+    "/\\.eclipse/"
+  ]
+}
