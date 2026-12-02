@@ -17,6 +17,7 @@ stonecutter parameters {
 	swaps["mod_id"] = "\"${properties.getAs<String>("mod.id")}\";"
 	swaps["mod_name"] = "\"${properties.getAs<String>("mod.name")}\";"
 	swaps["mod_group"] = "\"${properties.getAs<String>("mod.group")}\";"
+	swaps["mod_discord_url"] = "\"${properties.getAs<String>("mod.discord_url")}\";"
 	swaps["minecraft"] = "\"${current.version}\";"
 	constants["release"] = properties.getAs<String>("mod.id") != "modtemplate"
 }

@@ -106,7 +106,8 @@ sealed class Loader(val id: String) {
 						modId = ctx.modId,
 						displayName = ctx.modName,
 						version = ctx.baseVersion,
-						displayURL = ctx.homepageUrl,
+						// NeoForge's mod list shows a single link: the Discord server when there is one.
+						displayURL = ctx.discordUrl.ifEmpty { ctx.homepageUrl },
 						modUrl = ctx.homepageUrl,
 						logoFile = "assets/icon.png",
 						iconFile = "assets/icon.png", // NeoForge 26.2 +

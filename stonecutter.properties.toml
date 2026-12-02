@@ -15,7 +15,7 @@ environment = "client_and_server"
 sources_url = "https://github.com/NoltoxGit/LivestockCraft-mod"
 homepage_url = "https://github.com/NoltoxGit/LivestockCraft-mod"
 issues_url = "https://github.com/NoltoxGit/LivestockCraft-mod/issues"
-discord_url = ""
+discord_url = "https://discord.gg/TtQK9rnwv3"
 dev_jvm_args = [
 	"-XX:+IgnoreUnrecognizedVMOptions",
 	"-XX:+UseZGC",
