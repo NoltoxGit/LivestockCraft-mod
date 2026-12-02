@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.config;
 
 import fr.noltox.livestockcraft.domestication.DomesticationConfig;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -173,7 +174,7 @@ public final class ConfigFile {
 			this.values = values;
 		}
 
-		private Object raw(String key) {
+		private @Nullable Object raw(String key) {
 			used.add(key);
 			Object value = values.get(key);
 			if (value == null) {
