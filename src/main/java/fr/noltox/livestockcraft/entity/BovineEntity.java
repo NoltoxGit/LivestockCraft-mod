@@ -19,16 +19,20 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.player.Player;
@@ -39,6 +43,9 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -78,20 +85,55 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final String TAG_CLIMATE = "Climate";
 	private static final String TAG_LOCK = "LockedStage";
 
+	/** True while panicking or charging, so clients play the run animation instead of the walk. */
+	private static final EntityDataAccessor<Boolean> DATA_RUNNING =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+
+	private static final String ACTION_CONTROLLER = "action";
+	private static final String STRIKE_TRIGGER = "strike";
+	private static final RawAnimation EAT = RawAnimation.begin().thenPlay("misc.eat");
+	/** Length of misc.eat (4.5 s). */
+	private static final int GRAZE_TICKS = 90;
+	/** Minimum pause between two grazes. */
+	private static final int GRAZE_COOLDOWN_TICKS = 20;
+	/** One chance in this many, per tick, to start grazing while standing: about once every 30 s. */
+	private static final int GRAZE_CHANCE = 600;
+
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+	/** Client only: game time at which the current graze ends. */
+	private long grazingUntil;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
 	}
 
+	/** Vanilla cow attributes, plus the damage of a wild bovine's charge: 4 = 2 hearts on normal difficulty. */
 	public static AttributeSupplier.Builder createAttributes() {
-		return Cow.createAttributes();
+		return Cow.createAttributes().add(Attributes.ATTACK_DAMAGE, 4.0);
 	}
 
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
-		goalSelector.addGoal(1, new PanicGoal(this, 2.0));
+		// Wild adults charge whoever hurt them; tamed bovines and calves flee like a vanilla cow.
+		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.5, true) {
+			@Override
+			public boolean canUse() {
+				return canFightBack() && super.canUse();
+			}
+		});
+		goalSelector.addGoal(1, new PanicGoal(this, 2.0) {
+			@Override
+			public boolean canUse() {
+				return !canFightBack() && super.canUse();
+			}
+		});
+		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+			@Override
+			public boolean canUse() {
+				return canFightBack() && super.canUse();
+			}
+		});
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
 		goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
@@ -110,6 +152,58 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_FAMILY, "");
 		builder.define(DATA_CLIMATE, Climate.WARM.id());
 		builder.define(DATA_LOCK, OptionalInt.empty());
+		builder.define(DATA_RUNNING, false);
+	}
+
+	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
+	private boolean canFightBack() {
+		return isWild() && !isBaby();
+	}
+
+	@Override
+	protected void customServerAiStep() {
+		super.customServerAiStep();
+		// Goals only run on the server: tell clients when to use the run animation. Sent only when it changes.
+		entityData.set(DATA_RUNNING, isPanicking() || getTarget() != null);
+	}
+
+	@Override
+	public boolean doHurtTarget(Entity target) {
+		boolean hit = super.doHurtTarget(target);
+		if (hit) {
+			// Sent by GeckoLib to the clients tracking this bovine.
+			triggerAnim(ACTION_CONTROLLER, STRIKE_TRIGGER);
+		}
+		return hit;
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level().isClientSide) {
+			updateGrazing();
+		}
+	}
+
+	/**
+	 * Client-side, cosmetic only: a standing bovine sometimes lowers its head to graze. Checked once per tick
+	 * (not per frame) so the frequency does not depend on the frame rate.
+	 */
+	private void updateGrazing() {
+		long now = level().getGameTime();
+		if (walkAnimation.isMoving() || !onGround() || isRunning()) {
+			grazingUntil = 0;
+		} else if (now >= grazingUntil + GRAZE_COOLDOWN_TICKS && random.nextInt(GRAZE_CHANCE) == 0) {
+			grazingUntil = now + GRAZE_TICKS;
+		}
+	}
+
+	private boolean isGrazing() {
+		return level().getGameTime() < grazingUntil;
+	}
+
+	public boolean isRunning() {
+		return entityData.get(DATA_RUNNING);
 	}
 
 	// Breeding is not enabled yet: no food starts love mode and no offspring is created.
@@ -250,8 +344,16 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		// The default controller switches instantly; 5 ticks blend walk and idle smoothly.
-		controllers.add(DefaultAnimations.genericWalkIdleController(this).transitionLength(10));
+		// Base movement: run (panic or charge), walk, graze or idle. 10 ticks blend the switches smoothly.
+		controllers.add(new AnimationController<>(this, "movement", 10, state -> {
+			if (state.isMoving()) {
+				return state.setAndContinue(isRunning() ? DefaultAnimations.RUN : DefaultAnimations.WALK);
+			}
+			return state.setAndContinue(isGrazing() ? EAT : DefaultAnimations.IDLE);
+		}));
+		// One-shot actions played over the movement, started from the server with triggerAnim.
+		controllers.add(new AnimationController<>(this, ACTION_CONTROLLER, 0, state -> PlayState.STOP)
+			.triggerableAnim(STRIKE_TRIGGER, DefaultAnimations.ATTACK_STRIKE));
 	}
 
 	@Override
