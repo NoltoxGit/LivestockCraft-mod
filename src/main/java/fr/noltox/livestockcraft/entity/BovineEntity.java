@@ -98,6 +98,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** True while the graze goal runs on the server, so clients play the graze animation. */
 	private static final EntityDataAccessor<Boolean> DATA_GRAZING =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+	/** True while the sleep goal runs on the server, so clients play the sleep animation. */
+	private static final EntityDataAccessor<Boolean> DATA_ASLEEP =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 
 	/**
 	 * Calf scale, against 0.5 for vanilla babies. Scales the hitbox (0.5 x 0.77) and, through GeckoLib, the calf model
@@ -114,6 +117,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final String ACTION_CONTROLLER = "action";
 	private static final String STRIKE_TRIGGER = "strike";
 	private static final RawAnimation EAT = RawAnimation.begin().thenPlay("misc.eat");
+	private static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("misc.sleep");
 	/** Length of misc.eat (4.5 s). */
 	private static final int GRAZE_TICKS = 90;
 	/** Tick of misc.eat at which the grass is eaten: 2 s in, while the head is down (0.7 s to 4.2 s). */
@@ -126,6 +130,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final int PLAY_TICKS = 100;
 	/** One chance in this many, per tick, for an idle calf to start playing: about once every 40 s. */
 	private static final int PLAY_CHANCE = 800;
+	/** One chance in this many, per tick, to fall asleep once it is night: within about 5 s. */
+	private static final int SLEEP_CHANCE = 100;
+	/** How long a bovine stays awake after being woken up at night: 60 s. */
+	private static final int WAKE_TICKS = 1200;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
@@ -135,6 +143,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private boolean playing;
 	/** Server only: true while the panic goal runs. */
 	private boolean panicking;
+	/** Server only: game time until which a woken bovine stays awake. */
+	private long awakeUntil;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -188,6 +198,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 			}
 		});
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
+		// Above tempting, following and grazing, so only panic, a charge or being woken up ends the sleep.
+		goalSelector.addGoal(2, new SleepGoal(this, SLEEP_CHANCE));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
 		goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
 		// Same priority as following the parent: neither interrupts the other.
@@ -210,6 +222,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_LOCK, OptionalInt.empty());
 		builder.define(DATA_RUNNING, false);
 		builder.define(DATA_GRAZING, false);
+		builder.define(DATA_ASLEEP, false);
 	}
 
 	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
@@ -248,11 +261,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 	}
 
-	/** Client side: fades the head look out while grazing and back in afterwards, once per tick. */
+	/** Client side: fades the head look out while grazing or asleep and back in afterwards, once per tick. */
 	private void updateGrazeBlend() {
 		grazeBlendO = grazeBlend;
 		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
-		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() ? step : -step), 0.0F, 1.0F);
+		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() || isAsleep() ? step : -step), 0.0F, 1.0F);
 	}
 
 	/** Set by {@link CalfPlayGoal} on the server. */
@@ -269,8 +282,28 @@ public class BovineEntity extends Animal implements GeoEntity {
 		entityData.set(DATA_GRAZING, grazing);
 	}
 
+	public boolean isAsleep() {
+		return entityData.get(DATA_ASLEEP);
+	}
+
+	/** Set by {@link SleepGoal} on the server. */
+	void setAsleep(boolean asleep) {
+		entityData.set(DATA_ASLEEP, asleep);
+	}
+
+	/** Whether a bovine woken up at night must stay awake a little longer before sleeping again. */
+	boolean isWakeCooldownActive() {
+		return level().getGameTime() < awakeUntil;
+	}
+
+	/** Wakes this bovine up, if asleep, and keeps it awake for {@link #WAKE_TICKS}. Server side only. */
+	private void wakeUp() {
+		awakeUntil = level().getGameTime() + WAKE_TICKS;
+		setAsleep(false);
+	}
+
 	/**
-	 * Client only: how much the head look direction is disabled by grazing, from 0 (follows the look) to 1
+	 * Client only: how much the head look direction is disabled by grazing or sleeping, from 0 (follows the look) to 1
 	 * (follows the graze animation only). Fades with the movement controller's transition.
 	 */
 	public float getGrazeBlend(float partialTick) {
@@ -307,6 +340,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
+		// Feeding wakes a sleeping bovine up, so it can be tamed or bred at night like during the day.
+		if (!level().isClientSide && (isFood(stack) || stack.is(ModTags.BOVINE_TAMING_FOOD))) {
+			wakeUp();
+		}
 		if (isWild() && stack.is(ModTags.BOVINE_TAMING_FOOD)) {
 			if (!level().isClientSide) {
 				usePlayerItem(player, hand, stack);
@@ -506,10 +543,13 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		// Base movement: run (panic or charge), walk, graze or idle. 10 ticks blend the switches smoothly.
+		// Base movement: run (panic or charge), walk, sleep, graze or idle. 10 ticks blend the switches smoothly.
 		controllers.add(new AnimationController<>(this, "movement", MOVEMENT_TRANSITION_TICKS, state -> {
 			if (state.isMoving()) {
 				return state.setAndContinue(isRunning() ? DefaultAnimations.RUN : DefaultAnimations.WALK);
+			}
+			if (isAsleep()) {
+				return state.setAndContinue(SLEEP);
 			}
 			return state.setAndContinue(isGrazing() ? EAT : DefaultAnimations.IDLE);
 		}));
