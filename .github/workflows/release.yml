@@ -142,6 +142,9 @@ jobs:
       - name: Check jar contents
         run: scripts/check-jar-contents.sh build/libs/*/*.jar
 
+      - name: Check jar metadata
+        run: python3 scripts/check-jar-metadata.py build/libs/*/*.jar
+
       - name: Collect release files
         run: |
           mkdir -p "$RUNNER_TEMP/release/jars"
