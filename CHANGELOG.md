@@ -7,6 +7,21 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.49.1-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.0-alpha...v26.49.1-alpha) - 2026-12-02
+
+### ✨ Features
+
+- Tame wild bovines with wheat ([78a6d2d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/78a6d2d6542539334f58e299ff5d3345ad1bce70))
+- Give bovines a deeper voice than the vanilla cow ([46ee93b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/46ee93b16bb08b4840464b32ecff82a566c92527))
+
+### 🐛 Bug fixes
+
+- Disable head look rotation while the bovine is grazing ([02a7b4b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/02a7b4bf88a70068dfa7cb400f88dc04e37d9d97))
+- Fix strike animation overwritten by the head look rotatio ([793e0a5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/793e0a5c9dd77d9d43d7fc46eea39b452d7c6e98))
+
+### 🎨 Models, textures and assets
+
+- Add tamed aurochs model and update the wild texture ([02f4bc1](https://github.com/NoltoxGit/LivestockCraft-mod/commit/02f4bc14d75f53c4a08d95e48723e586ac77ff56))
 ## [26.49.0-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.48.3-alpha...v26.49.0-alpha) - 2026-12-02
 
 ### ✨ Features
