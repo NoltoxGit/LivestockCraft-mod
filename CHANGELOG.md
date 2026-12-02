@@ -7,6 +7,75 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.49.2-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.1-alpha...v26.49.2-alpha) - 2026-12-02
+
+### ✨ Features
+
+- Turn grass into dirt when a bovine grazes ([be835fe](https://github.com/NoltoxGit/LivestockCraft-mod/commit/be835fe9b18eb571ea749b78bfc80b9079a50ec1))
+- Add sprint particle effect for running bovines ([4e5c34c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4e5c34c35a2fc35dd6b64f783d656019eb9042c0))
+- Link the project's Discord server from the mod ([488a7c9](https://github.com/NoltoxGit/LivestockCraft-mod/commit/488a7c94d5a6f1f427691e262d9a24d4bac52b0a))
+- Add aurochs calf, tamed breeding and a domestication test stick ([e45599e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e45599e029bf94a62074eb0ed16f632bf74eb153))
+- Add same-rate breeding, calf play and stages up to 25% ([4fac6c1](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4fac6c177f41cd5c1e5be2074f047f7eb159856d))
+
+### 🐛 Bug fixes
+
+- Keep datagen cache and .gitkeep files out of sources jars ([dc05ce5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/dc05ce5c0308713c01371cff2c8acbe0fd4fcb58))
+- Make the jar contents check script executable ([9ea3dda](https://github.com/NoltoxGit/LivestockCraft-mod/commit/9ea3dda6953a0942f718a078ba133bfa6db07c66))
+- Guard the config screen against a missing Minecraft instance ([075cd99](https://github.com/NoltoxGit/LivestockCraft-mod/commit/075cd997ad4725cdbbf31d9216f8a1fbe72865cd))
+- Fix wild bovine not fleeing when it cannot charge ([601f9bf](https://github.com/NoltoxGit/LivestockCraft-mod/commit/601f9bf0e36134fe954bfd10b9797f8a31a44c67))
+
+### ♻️ Refactoring
+
+- Annotate nullable returns in the config code ([4ce5b9f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4ce5b9fc1641976a571bd90e3b43131912f1cfb9))
+- Make GrazeGoal and NeoforgePlatform final ([b562615](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b562615cce4aa357f3d3e82f0f556a7242e7f916))
+- Keep the cause of SimpleToml number errors ([a397372](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a39737256c1a20581cddf696b306e0528fd500d3))
+
+### 🔧 Configuration
+
+- Add a 7-day cooldown to Dependabot version updates ([a772131](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a772131257580e363fd9b651786b0a7099769ca0))
+- Suppress confirmed analyzer false positives ([2d65901](https://github.com/NoltoxGit/LivestockCraft-mod/commit/2d659013ab98a85e32f3d13a9a867da6c55ba7c1))
+- Make the repository pass editorconfig-checker ([b948c54](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b948c5472244cf57a3e60843497b9eb1a7c84469))
+- Let Dependabot update pre-commit hook versions ([370f92d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/370f92da70b892f9f5ba1108004d9768d2516d59))
+
+### 🪛 Build and dependencies
+
+- Add Spotless formatting check ([7385010](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7385010a353c43d5d8525f23bfbaaecd705cfc05))
+- Add Error Prone, NullAway, SpotBugs, PMD and JaCoCo in report-only mode ([50cac03](https://github.com/NoltoxGit/LivestockCraft-mod/commit/50cac033e26b56cd0104ca5f673a09a7fb433cda))
+- Make static analysis blocking after the baseline ([58d6e28](https://github.com/NoltoxGit/LivestockCraft-mod/commit/58d6e2858e4d34f7b3cd0bf66451a3502c39c482))
+
+### 👷 CI
+
+- Pin actions and harden the build workflow ([24bd5f2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/24bd5f2ad558dc6c36479ff9e823cdb2604cd428))
+- Split the release workflow into least-privilege jobs ([635bb1e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/635bb1e27204378af871b556b5fb662fb4507aa1))
+- Check built jar contents against an allowlist ([5a3dc83](https://github.com/NoltoxGit/LivestockCraft-mod/commit/5a3dc83ebcb9e3a38245f552f06a9ef50d77dca7))
+- Add CodeQL advanced setup workflow ([6267ddf](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6267ddf4d2f942488e5548a832915ea48424cda8))
+- Add dependency review for pull requests ([09e4b86](https://github.com/NoltoxGit/LivestockCraft-mod/commit/09e4b860737b835b5adafdba56faba86eebbd1e3))
+- Lint and audit workflows with actionlint and zizmor ([7116887](https://github.com/NoltoxGit/LivestockCraft-mod/commit/71168877dc44cde8f0c91d69513007aa942cca59))
+- Scan for secrets with gitleaks in CI and pre-commit ([ddd1c82](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ddd1c82b192619994305fc5c8e6954df37a33a63))
+- Add OpenSSF Scorecard workflow ([9da4785](https://github.com/NoltoxGit/LivestockCraft-mod/commit/9da478550e0a5ce95f7c9ab56b4f978205ed8c73))
+- Submit the Gradle graph on main and allow Minecraft's Netty advisories ([f91a3a7](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f91a3a79288fd3adc011cf5db550afc4a3f889ce))
+- Allow the Guava advisory of Minecraft's bundled Guava ([3e6697c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/3e6697c370aa5ae8f4ae8657d98000c3fb04d318))
+- Allow the Netty codec advisories of Minecraft's bundled Netty ([7f13c20](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7f13c205721b1307f56f09a823f64ebd892f16de))
+- Publish quality reports and coverage summary in the build workflow ([d67b684](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d67b68426f03a91c3095fae87a7276b63735a671))
+- Check the generated mod metadata of the built jars ([3b38b05](https://github.com/NoltoxGit/LivestockCraft-mod/commit/3b38b05272f76e97347189a5dd32ecfcff8b8dbb))
+- Fail the build when generated datagen files are out of date ([4029649](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4029649572b545c879c559374b17b953eb4546de))
+- Run pre-commit hooks locally and on pull requests ([92f27b3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/92f27b388e43d385b7a3b87cd863e6bcc16aab5e))
+- Check pull request titles against the commit format ([92e2546](https://github.com/NoltoxGit/LivestockCraft-mod/commit/92e2546886ab58ac7beb50cf15e9e7f3f3b2a591))
+- Skip the build for CODEOWNERS-only changes ([e236c89](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e236c891c61d38bd93a21c3f86678b25769720fb))
+- Check the Discord links in the built jar metadata ([50a8fe5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/50a8fe551684fbf842d46b135ece206dc5468532))
+
+### 📝 Documentation
+
+- Add CLAUDE.md with Graphify exploration guidelines ([87436a5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/87436a5c3dfb9cc08aa4df9117f736eeeb0281e0))
+- Add contributing guide, security policy and GitHub templates ([d3daf90](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d3daf90379d78ed9ecf6653700329392e3a5efc3))
+- Document checks, performance guardrails and pull requests in AGENTS.md ([bb92264](https://github.com/NoltoxGit/LivestockCraft-mod/commit/bb92264f45a5da2373b3fb017834c461fcdf3803))
+- Add the Contributor Covenant 3.0 code of conduct ([2d3fda5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/2d3fda5591f3a81cdbc231729a0afd308f9cac84))
+- Link the Discord server and the code of conduct from the docs ([64d1221](https://github.com/NoltoxGit/LivestockCraft-mod/commit/64d1221e4e1135ab542ebeed264a5edd2889cd39))
+
+### ✅ Tests
+
+- Assert that diagram thresholds are accepted ([dce4749](https://github.com/NoltoxGit/LivestockCraft-mod/commit/dce4749e585659b5e55226d9cfde6e3f7b58b99e))
+- Validate mod resources in unit tests ([e452745](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e452745d3fa61d13c0532ff42806910fa960e140))
 ## [26.49.1-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.0-alpha...v26.49.1-alpha) - 2026-12-02
 
 ### ✨ Features
