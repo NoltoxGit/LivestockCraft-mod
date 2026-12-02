@@ -14,7 +14,7 @@ class DefinitionsTest {
 
 	@Test
 	void defaultConfigUsesTextThresholds() {
-		assertEquals(List.of(0, 20, 40, 60, 80), DomesticationConfig.DEFAULT.stageThresholds());
+		assertEquals(List.of(0, 5, 25, 50, 75), DomesticationConfig.DEFAULT.stageThresholds());
 		assertEquals(1, DomesticationConfig.DEFAULT.stepsGainedPerBirth());
 	}
 

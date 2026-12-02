@@ -11,6 +11,10 @@ public final class ModTags {
 	/** Items that tame a wild bovine when fed to it. */
 	public static final TagKey<Item> BOVINE_TAMING_FOOD = TagKey.create(Registries.ITEM, LivestockCraft.id("bovine_taming_food"));
 
+	/** Items that put two wild bovines in love. Kept apart from the taming food, which would tame them instead. */
+	public static final TagKey<Item> BOVINE_WILD_BREEDING_FOOD =
+		TagKey.create(Registries.ITEM, LivestockCraft.id("bovine_wild_breeding_food"));
+
 	private ModTags() {
 	}
 }

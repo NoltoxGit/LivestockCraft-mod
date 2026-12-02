@@ -7,7 +7,7 @@
   "livestockcraft.config.title": "Configuration de LivestockCraft",
   "livestockcraft.config.restart": "Les changements s'appliquent après un redémarrage du jeu",
   "livestockcraft.config.stageThresholds": "Paliers des stades (%)",
-  "livestockcraft.config.stageThresholds.tooltip": "Taux de domestication auquel commence chacun des 5 stades, de l'aurochs sauvage à la race finale. Exactement 5 valeurs : 0 d'abord, puis des multiples de 5 croissants, jusqu'à 100. Par défaut : 0, 20, 40, 60, 80",
+  "livestockcraft.config.stageThresholds.tooltip": "Taux de domestication auquel commence chacun des 5 stades, de l'aurochs sauvage à la race finale. Exactement 5 valeurs : 0 d'abord, puis des multiples de 5 croissants, jusqu'à 100. Par défaut : 0, 5, 25, 50, 75",
   "livestockcraft.config.stepsGainedPerBirth": "Paliers gagnés par naissance",
   "livestockcraft.config.stepsGainedPerBirth.tooltip": "Nombre de paliers de 5 % qu'un veau gagne sur la moyenne de ses parents. 0 à 20. Par défaut : 1",
   "livestockcraft.config.cooldownSeconds": "Délai de traite (s)",

@@ -165,7 +165,7 @@ public class LivestockCraftConfigScreen extends Screen {
 		return String.join(", ", config.domestication().stageThresholds().stream().map(String::valueOf).toList());
 	}
 
-	/** Accepts "0, 20, 40, 60, 80" with or without the TOML brackets. */
+	/** Accepts "0, 5, 25, 50, 75" with or without the TOML brackets. */
 	private static List<Integer> parseThresholds(String value) {
 		return Arrays.stream(value.replace("[", "").replace("]", "").split(","))
 			.map(String::strip)

@@ -13,7 +13,7 @@ public record DomesticationConfig(List<Integer> stageThresholds, int stepsGained
 
 	public static final int MAX_STEPS_GAINED_PER_BIRTH = 20;
 
-	public static final DomesticationConfig DEFAULT = new DomesticationConfig(List.of(0, 20, 40, 60, 80), 1);
+	public static final DomesticationConfig DEFAULT = new DomesticationConfig(List.of(0, 5, 25, 50, 75), 1);
 
 	public DomesticationConfig {
 		stageThresholds = List.copyOf(stageThresholds);

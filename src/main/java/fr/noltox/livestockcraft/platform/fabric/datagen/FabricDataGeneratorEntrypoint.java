@@ -28,6 +28,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		@Override
 		protected void addTags(HolderLookup.Provider registries) {
 			getOrCreateTagBuilder(ModTags.BOVINE_TAMING_FOOD).add(Items.WHEAT);
+			getOrCreateTagBuilder(ModTags.BOVINE_WILD_BREEDING_FOOD).add(Items.WHEAT_SEEDS);
 		}
 	}
 }

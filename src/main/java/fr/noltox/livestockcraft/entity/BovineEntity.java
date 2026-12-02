@@ -104,6 +104,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * (21.6 px, so 0.74 block): a little larger than a vanilla calf.
 	 */
 	private static final float BABY_SCALE = 0.55F;
+	/** shortcut: the rate stops at stage 2 (25%) because later stages have no model yet; raise it when they do. */
+	private static final int RATE_CAP = 25;
 	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
 	private static final float VOICE_PITCH = 0.75F;
 	/** How long a bovine flees after being hurt: 8 s, against 5 s for a vanilla cow. */
@@ -120,11 +122,17 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final int GRAZE_CHANCE = 600;
 	/** Transition length of the movement controller, also used to fade the head look in and out of a graze. */
 	private static final int MOVEMENT_TRANSITION_TICKS = 10;
+	/** Length of one play session of a calf: 5 s. */
+	private static final int PLAY_TICKS = 100;
+	/** One chance in this many, per tick, for an idle calf to start playing: about once every 40 s. */
+	private static final int PLAY_CHANCE = 800;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
 	private float grazeBlend;
 	private float grazeBlendO;
+	/** Server only: true while {@link CalfPlayGoal} runs. */
+	private boolean playing;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -168,6 +176,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
 		goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
+		// Same priority as following the parent: neither interrupts the other.
+		goalSelector.addGoal(4, new CalfPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
 		goalSelector.addGoal(5, new GrazeGoal(this, GRAZE_TICKS, GRAZE_BITE_TICK, GRAZE_CHANCE));
 		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -197,7 +207,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	protected void customServerAiStep() {
 		super.customServerAiStep();
 		// Goals only run on the server: tell clients when to use the run animation. Sent only when it changes.
-		entityData.set(DATA_RUNNING, isPanicking() || getTarget() != null);
+		entityData.set(DATA_RUNNING, isPanicking() || getTarget() != null || playing);
 	}
 
 	@Override
@@ -223,6 +233,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 		grazeBlendO = grazeBlend;
 		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
 		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() ? step : -step), 0.0F, 1.0F);
+	}
+
+	/** Set by {@link CalfPlayGoal} on the server. */
+	void setPlaying(boolean playing) {
+		this.playing = playing;
 	}
 
 	public boolean isGrazing() {
@@ -304,15 +319,26 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 	}
 
-	/** Only tamed bovines breed, with the vanilla cow food. Wild ones are tamed by it first, see {@link #mobInteract}. */
+	/**
+	 * Tamed bovines breed with the vanilla cow food. Wild ones breed with their own food: the taming food would tame
+	 * them first, see {@link #mobInteract}.
+	 */
 	@Override
 	public boolean isFood(ItemStack stack) {
-		return isTamed() && stack.is(ItemTags.COW_FOOD);
+		return isTamed() ? stack.is(ItemTags.COW_FOOD) : stack.is(ModTags.BOVINE_WILD_BREEDING_FOOD);
+	}
+
+	/** Two bovines breed only at the same rate: two wild ones (0%), two at 5%, two at 10%... */
+	@Override
+	public boolean canMate(Animal otherAnimal) {
+		return otherAnimal instanceof BovineEntity other && other.isTamed() == isTamed() && other.getRate() == getRate()
+			&& super.canMate(otherAnimal);
 	}
 
 	/**
-	 * Calf of two tamed parents: tamed, with a rate inherited from both (two 5% parents give a 10% calf). Also called
-	 * by vanilla with this bovine as both parents when a spawn egg is used on it: a wild bovine then gives a wild calf.
+	 * Calf of two tamed parents: tamed, one step (5%) above its parents, up to {@link #RATE_CAP}. Two 5% parents give
+	 * a 10% calf, two 10% parents a 15% calf. The calf of two wild parents is wild, at 0%. Also called by vanilla with
+	 * this bovine as both parents when a spawn egg is used on it.
 	 */
 	@Nullable
 	@Override
@@ -320,9 +346,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 		BovineEntity child = ModEntities.BOVINE.get().create(level);
 		if (child != null && otherParent instanceof BovineEntity other && isTamed() && other.isTamed()) {
 			OptionalInt lock = DomesticationMath.inheritLock(getLock(), other.getLock());
+			int rate = DomesticationMath.childRate(getRate(), other.getRate(), lock, LivestockCraft.config().domestication());
 			child.setTamed(true);
 			child.setLock(lock);
-			child.setRate(DomesticationMath.childRate(getRate(), other.getRate(), lock, LivestockCraft.config().domestication()));
+			child.setRate(Math.min(rate, RATE_CAP));
 		}
 		return child;
 	}

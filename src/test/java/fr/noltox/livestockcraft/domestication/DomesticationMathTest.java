@@ -114,7 +114,8 @@ class DomesticationMathTest {
 
 	@Nested
 	class Locks {
-		private final DomesticationConfig config = DomesticationConfig.DEFAULT;
+		// Pinned thresholds: the expected caps below depend on them, not on the current defaults.
+		private final DomesticationConfig config = new DomesticationConfig(TEXT_THRESHOLDS, 1);
 
 		@Test
 		void unlockedParentsGiveAnUnlockedChild() {

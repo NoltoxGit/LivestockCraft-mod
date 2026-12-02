@@ -39,7 +39,7 @@ class ConfigFileTest {
 		assertTrue(result.warnings().isEmpty());
 		String text = Files.readString(dir.resolve(ConfigFile.FILE_NAME));
 		assertTrue(text.contains("# Rate (in %) at which each of the 5 stages starts"));
-		assertTrue(text.contains("stageThresholds = [0, 20, 40, 60, 80]"));
+		assertTrue(text.contains("stageThresholds = [0, 5, 25, 50, 75]"));
 		assertTrue(text.contains("cooldownSeconds = 60"));
 	}
 
@@ -67,7 +67,7 @@ class ConfigFileTest {
 		Path file = dir.resolve(ConfigFile.FILE_NAME);
 		ConfigFile.load(dir);
 		String edited = Files.readString(file)
-			.replace("stageThresholds = [0, 20, 40, 60, 80]", "stageThresholds = [0, 25, 50, 75, 100] # quarters")
+			.replace("stageThresholds = [0, 5, 25, 50, 75]", "stageThresholds = [0, 25, 50, 75, 100] # quarters")
 			.replace("cooldownSeconds = 60", "cooldownSeconds = 30")
 			.replace("bovineSpawnWeightMultiplier = 1.0", "bovineSpawnWeightMultiplier = 2");
 		Files.writeString(file, edited, StandardCharsets.UTF_8);

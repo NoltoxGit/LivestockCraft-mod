@@ -115,7 +115,7 @@ public final class ConfigFile {
 			# Rate (in %%) at which each of the 5 stages starts, from stage 1 (wild) to stage 5 (final breed).
 			# Rules: exactly 5 values, the first one is 0, then increasing multiples of 5, up to 100.
 			# Example: [0, 25, 50, 75, 100] makes the final breed reachable only at 100%%.
-			# Default: [0, 20, 40, 60, 80]
+			# Default: [0, 5, 25, 50, 75]
 			stageThresholds = %s
 
 			# How much a calf gains at birth, in steps of 5%%, over the average rate of its two parents.
