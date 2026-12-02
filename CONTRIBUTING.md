@@ -4,7 +4,10 @@ Thanks for helping! Bug reports, translations, models and code are all welcome.
 
 Before writing code, read [AGENTS.md](AGENTS.md): it describes the project's goals, the
 repository layout and the rules every change follows, whether it is written by a person or
-an AI agent. Gameplay ideas are best discussed in an issue first, so no work is wasted.
+an AI agent. Gameplay ideas are best discussed in an issue or on [Discord](https://discord.gg/TtQK9rnwv3) first, so no
+work is wasted.
+
+Everyone taking part in the project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Setup
 

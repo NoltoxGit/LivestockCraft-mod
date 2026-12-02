@@ -2,6 +2,7 @@
 
 [![build](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml)
 [![CodeQL](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml)
+[![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/TtQK9rnwv3)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/NoltoxGit/LivestockCraft-mod/badge)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
 
 > **Status: in development.** Only early alpha builds are published; no gameplay yet.
@@ -91,8 +92,11 @@ Publishing to Modrinth and CurseForge needs these repository settings
 
 ## Contributing
 
+Questions, ideas and feedback are welcome on [Discord](https://discord.gg/TtQK9rnwv3).
+
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for the setup, the checks
-(`./gradlew check`) and the commit format. Report security issues privately, as described in
+(`./gradlew check`) and the commit format. Everyone taking part follows the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately, as described in
 [SECURITY.md](SECURITY.md).
 
 ## License
