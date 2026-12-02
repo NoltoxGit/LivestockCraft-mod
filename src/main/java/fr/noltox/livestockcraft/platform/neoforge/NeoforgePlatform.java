@@ -2,23 +2,35 @@ package fr.noltox.livestockcraft.platform.neoforge;
 
 //? if neoforge {
 
-/*import fr.noltox.livestockcraft.LivestockCraft;
+/*import com.mojang.serialization.MapCodec;
+import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.platform.Platform;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementType;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.common.world.BiomeModifier;
+import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -26,6 +38,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class NeoforgePlatform implements Platform {
@@ -33,7 +46,39 @@ public class NeoforgePlatform implements Platform {
 	private final Map<ResourceKey<?>, DeferredRegister<?>> registers = new LinkedHashMap<>();
 	private final List<Consumer<EntityAttributeCreationEvent>> attributeListeners = new ArrayList<>();
 	private final List<Consumer<BuildCreativeModeTabContentsEvent>> creativeTabListeners = new ArrayList<>();
+	private final List<Consumer<RegisterSpawnPlacementsEvent>> spawnPlacementListeners = new ArrayList<>();
+	private final List<Consumer<List<SpawnerData>>> creatureSpawnEdits = new ArrayList<>();
 	private boolean bound;
+
+	// How biome spawns are edited on NeoForge:
+	// - replaceCreatureSpawns() only records the edit in creatureSpawnEdits.
+	// - NeoForge only runs biome modifiers listed in datapacks, so the mod ships
+	//   data/livestockcraft/neoforge/biome_modifier/creature_spawns.json, whose "type" points to the codec
+	//   registered in the constructor. A datapack can override that file to disable bovine spawns.
+	// - When the world loads, NeoForge decodes the JSON into this single instance and calls modify() for every
+	//   biome and every phase; the recorded edits run once per biome, on the creature spawn list.
+	private final BiomeModifier creatureSpawns = new BiomeModifier() {
+		@Override
+		public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+			// MODIFY runs after REMOVE, like Fabric's REPLACEMENTS phase.
+			if (phase == Phase.MODIFY) {
+				List<SpawnerData> creatures = builder.getMobSpawnSettings().getSpawner(MobCategory.CREATURE);
+				creatureSpawnEdits.forEach(edit -> edit.accept(creatures));
+			}
+		}
+
+		@Override
+		public MapCodec<? extends BiomeModifier> codec() {
+			return creatureSpawnsCodec;
+		}
+	};
+	// The modifier has no settings, so its codec always decodes to the same instance.
+	private final MapCodec<BiomeModifier> creatureSpawnsCodec = MapCodec.unit(creatureSpawns);
+
+	public NeoforgePlatform() {
+		// Registered as livestockcraft:creature_spawns, the "type" used in creature_spawns.json.
+		register(NeoForgeRegistries.BIOME_MODIFIER_SERIALIZERS, "creature_spawns", () -> creatureSpawnsCodec);
+	}
 
 	// Hooks everything registered during mod initialization to the mod event bus. Called once, after init.
 	public void bind(IEventBus modBus) {
@@ -44,6 +89,7 @@ public class NeoforgePlatform implements Platform {
 		registers.values().forEach(register -> register.register(modBus));
 		modBus.addListener(EntityAttributeCreationEvent.class, event -> attributeListeners.forEach(listener -> listener.accept(event)));
 		modBus.addListener(BuildCreativeModeTabContentsEvent.class, event -> creativeTabListeners.forEach(listener -> listener.accept(event)));
+		modBus.addListener(RegisterSpawnPlacementsEvent.class, event -> spawnPlacementListeners.forEach(listener -> listener.accept(event)));
 	}
 
 	private void checkNotBound() {
@@ -70,6 +116,27 @@ public class NeoforgePlatform implements Platform {
 	public <T extends LivingEntity> void registerAttributes(Supplier<EntityType<T>> type, Supplier<AttributeSupplier.Builder> attributes) {
 		checkNotBound();
 		attributeListeners.add(event -> event.put(type.get(), attributes.get().build()));
+	}
+
+	@Override
+	public <T extends Mob> void registerSpawnPlacement(Supplier<EntityType<T>> type, SpawnPlacementType placement,
+		Heightmap.Types heightmap, SpawnPlacements.SpawnPredicate<T> predicate) {
+		checkNotBound();
+		// NeoForge makes SpawnPlacements.register private: spawn placements go through this mod bus event.
+		// REPLACE is the operation that accepts a placement type and a heightmap.
+		spawnPlacementListeners.add(event -> event.register(type.get(), placement, heightmap, predicate,
+			RegisterSpawnPlacementsEvent.Operation.REPLACE));
+	}
+
+	@Override
+	public void replaceCreatureSpawns(EntityType<?> anchor, Function<SpawnerData, List<SpawnerData>> replacement) {
+		checkNotBound();
+		// Same logic as on Fabric: swap each anchor entry for the entries the replacement returns.
+		creatureSpawnEdits.add(creatures -> {
+			List<SpawnerData> anchors = creatures.stream().filter(entry -> entry.type == anchor).toList();
+			creatures.removeAll(anchors);
+			anchors.forEach(entry -> creatures.addAll(replacement.apply(entry)));
+		});
 	}
 
 	@Override

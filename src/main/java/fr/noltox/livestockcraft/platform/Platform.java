@@ -5,12 +5,18 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacementType;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.nio.file.Path;
+import java.util.List;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public interface Platform {
@@ -25,6 +31,16 @@ public interface Platform {
 
 	/** Registers the default attributes of a mod entity type. */
 	<T extends LivingEntity> void registerAttributes(Supplier<EntityType<T>> type, Supplier<AttributeSupplier.Builder> attributes);
+
+	/** Sets where a mod entity type may spawn naturally: placement, heightmap and spawn rules. */
+	<T extends Mob> void registerSpawnPlacement(Supplier<EntityType<T>> type, SpawnPlacementType placement,
+		Heightmap.Types heightmap, SpawnPlacements.SpawnPredicate<T> predicate);
+
+	/**
+	 * In every biome where {@code anchor} spawns as a creature, replaces each of its spawn entries by the entries
+	 * {@code replacement} returns. Applied once per biome when the world loads, after other mods removed spawns.
+	 */
+	void replaceCreatureSpawns(EntityType<?> anchor, Function<SpawnerData, List<SpawnerData>> replacement);
 
 	/** Creates a spawn egg item for an entity type registered through {@link #register}. */
 	Item createSpawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int backgroundColor, int highlightColor, Item.Properties properties);

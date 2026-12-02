@@ -30,4 +30,14 @@ public record LivestockCraftConfig(
 			throw new IllegalArgumentException("bovineSpawnWeightMultiplier out of range: " + bovineSpawnWeightMultiplier);
 		}
 	}
+
+	/** Bovine spawn weight in a biome where the vanilla cow spawns with {@code cowWeight}; 0 means no bovine. */
+	public int bovineSpawnWeight(int cowWeight) {
+		return (int) Math.round(cowWeight * bovineSpawnWeightMultiplier);
+	}
+
+	/** Vanilla cow spawn weight once bovines spawn next to it; never below 1, so cows never disappear. */
+	public int cowSpawnWeight(int cowWeight) {
+		return reduceVanillaCowWeight ? Math.max(1, cowWeight / 2) : cowWeight;
+	}
 }
