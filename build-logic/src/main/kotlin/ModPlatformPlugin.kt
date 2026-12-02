@@ -113,6 +113,11 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 				languageVersion.set(JavaLanguageVersion.of(ctx.javaVersion.majorVersion))
 			}
 		}
+		// The sources jar is published too: keep the datagen cache and the empty-folder
+		// placeholders out of it, as processResources does for the mod jar.
+		tasks.named<Jar>("sourcesJar") {
+			exclude(".cache", "**/.gitkeep")
+		}
 	}
 
 	/**
