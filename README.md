@@ -1,5 +1,7 @@
 # LivestockCraft
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/NoltoxGit/LivestockCraft-mod/badge)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
+
 > **Status: in development.** Only early alpha builds are published; no gameplay yet.
 
 LivestockCraft is a Minecraft mod about breeding and domestication. Wild ancestors
