@@ -4,6 +4,7 @@ import com.github.spotbugs.snom.SpotBugsExtension
 import com.github.spotbugs.snom.SpotBugsTask
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
+import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.plugins.quality.Pmd
@@ -19,6 +20,8 @@ import org.gradle.kotlin.dsl.withType
 import org.gradle.testing.jacoco.plugins.JacocoPluginExtension
 import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
 import org.gradle.testing.jacoco.tasks.JacocoReport
+import org.w3c.dom.Element
+import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Static analysis wired into `check` for each loader project. Every tool reads the sources and
@@ -26,10 +29,11 @@ import org.gradle.testing.jacoco.tasks.JacocoReport
  * config/ at the repository root.
  *
  * - Spotless runs once on the root project (see ModRootPlugin); `check` depends on it here.
- * - Error Prone + NullAway: javac plugins, warnings only (see [configureErrorProne]).
- * - SpotBugs + find-sec-bugs: fails on high-confidence findings.
- * - PMD: curated ruleset, no style rules.
- * - JaCoCo: coverage of the unit tests, which only run on Fabric (see configureTests).
+ * - Error Prone: its ERROR-level checks fail the build; other checks and NullAway only warn.
+ * - SpotBugs + find-sec-bugs: reports medium and high confidence, fails on high confidence only.
+ * - PMD: curated ruleset (config/pmd/ruleset.xml), no style rules; fails on any violation.
+ * - JaCoCo: coverage of the unit tests, which only run on Fabric (see configureTests), with a
+ *   minimum for the domestication package.
  */
 fun Project.configureQuality(ctx: Context) {
 	val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -61,8 +65,10 @@ private fun Project.configureErrorProne(lib: (String) -> Any) {
 			val sep = "[/\\\\]"
 			excludedPaths = ".*${sep}build${sep}generated${sep}(sources|ksp)$sep.*" +
 				"|.*${sep}fr${sep}noltox${sep}livestockcraft${sep}mixin$sep.*"
-			// Baseline: report only. Promote checks to errors one by one (see AGENTS.md section 3).
-			allErrorsAsWarnings = true
+			// Error Prone's ERROR-level checks are high-confidence bugs: they fail the build.
+			// WARNING-level checks (and NullAway, below) are reported only; promote them one by one
+			// with check("Name", CheckSeverity.ERROR) once the code is clean.
+			allErrorsAsWarnings = false
 			option("NullAway:AnnotatedPackages", "fr.noltox.livestockcraft")
 			// Screens create their widgets in init(), which Minecraft calls before using them.
 			option("NullAway:KnownInitializers", "net.minecraft.client.gui.screens.Screen.init")
@@ -82,13 +88,32 @@ private fun Project.configureSpotBugs(lib: (String) -> Any, version: (String) ->
 		toolVersion = version("spotbugs")
 		effort = Effort.DEFAULT
 		reportLevel = Confidence.DEFAULT
-		ignoreFailures = true // baseline: report only
+		// Medium-confidence findings stay in the report; the check below fails on high confidence.
+		ignoreFailures = true
 		excludeFilter = rootProject.file("config/spotbugs/exclude.xml")
 	}
 	dependencies.add("spotbugsPlugins", lib("findsecbugs-plugin"))
 	tasks.withType<SpotBugsTask>().configureEach {
 		reports.create("html") { required = true }
-		reports.create("xml") { required = true }
+		val xmlReport = reports.create("xml") { required = true }.outputLocation
+		doLast("failOnHighConfidenceBugs") {
+			val report = xmlReport.get().asFile
+			val bugs = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(report)
+				.getElementsByTagName("BugInstance")
+			val high = (0 until bugs.length).map { bugs.item(it) as Element }
+				.filter { it.getAttribute("priority") == "1" }
+				.map { bug ->
+					val line = (bug.getElementsByTagName("SourceLine").item(0) as Element?)
+						?.let { "${it.getAttribute("sourcepath")}:${it.getAttribute("start")}" } ?: "?"
+					"${bug.getAttribute("type")} at $line"
+				}
+			if (high.isNotEmpty()) {
+				throw GradleException(
+					"SpotBugs found ${high.size} high-confidence issue(s), see ${report.parentFile}:\n" +
+						high.joinToString("\n") { "  - $it" }
+				)
+			}
+		}
 	}
 	// Tests are not shipped and only exercise pure logic.
 	tasks.named("spotbugsTest") { enabled = false }
@@ -101,7 +126,7 @@ private fun Project.configurePmd(version: (String) -> String) {
 		ruleSets = emptyList()
 		ruleSetFiles = rootProject.files("config/pmd/ruleset.xml")
 		isConsoleOutput = true
-		isIgnoreFailures = true // baseline: report only
+		isIgnoreFailures = false
 	}
 	tasks.withType<Pmd>().configureEach {
 		reports.html.required = true
@@ -125,7 +150,23 @@ private fun Project.configureJacoco(ctx: Context, version: (String) -> String) {
 		}
 	}
 	tasks.named<Test>("test") { finalizedBy("jacocoTestReport") }
+	// Baseline when added: 96.6 % of lines and 96.8 % of branches. Raise it as tests are added.
 	tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
-		enabled = false // set after measuring the baseline
+		enabled = runsTests
+		violationRules {
+			rule {
+				element = "PACKAGE"
+				includes = listOf("fr.noltox.livestockcraft.domestication")
+				limit {
+					counter = "LINE"
+					minimum = "0.90".toBigDecimal()
+				}
+				limit {
+					counter = "BRANCH"
+					minimum = "0.90".toBigDecimal()
+				}
+			}
+		}
 	}
+	tasks.named("check") { dependsOn("jacocoTestCoverageVerification") }
 }
