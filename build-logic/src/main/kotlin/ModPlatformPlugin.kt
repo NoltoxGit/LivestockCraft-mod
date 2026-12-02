@@ -11,6 +11,7 @@ import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.api.tasks.Copy
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.apply
@@ -133,11 +134,20 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 			add("testImplementation", platform(lib("junit-bom")))
 			add("testImplementation", lib("junit-jupiter"))
 			add("testRuntimeOnly", lib("junit-platform-launcher"))
+			// JSON parser for the resource validation tests (the NeoForge test classpath has no Minecraft libraries).
+			add("testImplementation", lib("gson"))
 		}
 		val runTests = ctx.loader is Loader.Fabric
+		// Resource validation tests read the real resource folders, not a loader's processed copy.
+		val resources = rootProject.layout.projectDirectory.dir("src/main/resources")
+		val generated = rootProject.layout.projectDirectory.dir("versions/datagen/${ctx.currentMcVersion}/src/main/generated")
 		tasks.withType<Test>().configureEach {
 			useJUnitPlatform()
 			enabled = runTests
+			inputs.dir(resources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("modResources")
+			inputs.dir(generated).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("generatedResources")
+			systemProperty("livestockcraft.resources", resources.asFile.absolutePath)
+			systemProperty("livestockcraft.generatedResources", generated.asFile.absolutePath)
 		}
 	}
 
