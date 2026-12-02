@@ -94,6 +94,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** True while panicking or charging, so clients play the run animation instead of the walk. */
 	private static final EntityDataAccessor<Boolean> DATA_RUNNING =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+	/** True while the graze goal runs on the server, so clients play the graze animation. */
+	private static final EntityDataAccessor<Boolean> DATA_GRAZING =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 
 	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
 	private static final float VOICE_PITCH = 0.75F;
@@ -103,16 +106,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final RawAnimation EAT = RawAnimation.begin().thenPlay("misc.eat");
 	/** Length of misc.eat (4.5 s). */
 	private static final int GRAZE_TICKS = 90;
-	/** Minimum pause between two grazes. */
-	private static final int GRAZE_COOLDOWN_TICKS = 20;
-	/** One chance in this many, per tick, to start grazing while standing: about once every 30 s. */
+	/** Tick of misc.eat at which the grass is eaten: 2 s in, while the head is down (0.7 s to 4.2 s). */
+	private static final int GRAZE_BITE_TICK = 40;
+	/** One chance in this many, per tick, to start grazing on grass while idle: about once every 30 s. */
 	private static final int GRAZE_CHANCE = 600;
 	/** Transition length of the movement controller, also used to fade the head look in and out of a graze. */
 	private static final int MOVEMENT_TRANSITION_TICKS = 10;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
-	/** Client only: game time at which the current graze ends. */
-	private long grazingUntil;
 	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
 	private float grazeBlend;
 	private float grazeBlendO;
@@ -151,9 +152,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
 		goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
-		goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
-		goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
-		goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+		goalSelector.addGoal(5, new GrazeGoal(this, GRAZE_TICKS, GRAZE_BITE_TICK, GRAZE_CHANCE));
+		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
+		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
+		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 	}
 
 	@Override
@@ -167,6 +169,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_CLIMATE, Climate.WARM.id());
 		builder.define(DATA_LOCK, OptionalInt.empty());
 		builder.define(DATA_RUNNING, false);
+		builder.define(DATA_GRAZING, false);
 	}
 
 	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
@@ -195,28 +198,24 @@ public class BovineEntity extends Animal implements GeoEntity {
 	public void tick() {
 		super.tick();
 		if (level().isClientSide) {
-			updateGrazing();
+			updateGrazeBlend();
 		}
 	}
 
-	/**
-	 * Client-side, cosmetic only: a standing bovine sometimes lowers its head to graze. Checked once per tick
-	 * (not per frame) so the frequency does not depend on the frame rate.
-	 */
-	private void updateGrazing() {
-		long now = level().getGameTime();
-		if (walkAnimation.isMoving() || !onGround() || isRunning()) {
-			grazingUntil = 0;
-		} else if (now >= grazingUntil + GRAZE_COOLDOWN_TICKS && random.nextInt(GRAZE_CHANCE) == 0) {
-			grazingUntil = now + GRAZE_TICKS;
-		}
+	/** Client side: fades the head look out while grazing and back in afterwards, once per tick. */
+	private void updateGrazeBlend() {
 		grazeBlendO = grazeBlend;
 		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
 		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() ? step : -step), 0.0F, 1.0F);
 	}
 
-	private boolean isGrazing() {
-		return level().getGameTime() < grazingUntil;
+	public boolean isGrazing() {
+		return entityData.get(DATA_GRAZING);
+	}
+
+	/** Set by {@link GrazeGoal} on the server. */
+	void setGrazing(boolean grazing) {
+		entityData.set(DATA_GRAZING, grazing);
 	}
 
 	/**

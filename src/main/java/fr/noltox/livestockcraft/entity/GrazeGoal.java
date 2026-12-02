@@ -1,0 +1,94 @@
+package fr.noltox.livestockcraft.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.EnumSet;
+
+/**
+ * A bovine standing on a grass block sometimes stops to graze, like the vanilla sheep's EatBlockGoal: halfway
+ * through, the grass block turns to dirt. Grass spreads back over time. The block is left untouched when the
+ * {@code mobGriefing} game rule is off.
+ */
+public class GrazeGoal extends Goal {
+
+	private final BovineEntity bovine;
+	private final int durationTicks;
+	private final int biteTick;
+	private final int chance;
+	private int ticks;
+
+	/**
+	 * @param durationTicks length of the graze, the length of its animation
+	 * @param biteTick      tick of the graze at which the grass is eaten
+	 * @param chance        one chance in this many, per tick, to start grazing
+	 */
+	public GrazeGoal(BovineEntity bovine, int durationTicks, int biteTick, int chance) {
+		this.bovine = bovine;
+		this.durationTicks = durationTicks;
+		this.biteTick = biteTick;
+		this.chance = chance;
+		setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+	}
+
+	@Override
+	public boolean canUse() {
+		return bovine.getRandom().nextInt(reducedTickDelay(chance)) == 0
+			&& bovine.onGround()
+			&& isOnGrass();
+	}
+
+	@Override
+	public boolean canContinueToUse() {
+		return ticks < durationTicks;
+	}
+
+	@Override
+	public boolean requiresUpdateEveryTick() {
+		return true;
+	}
+
+	@Override
+	public void start() {
+		ticks = 0;
+		bovine.getNavigation().stop();
+		bovine.setGrazing(true);
+	}
+
+	@Override
+	public void stop() {
+		bovine.setGrazing(false);
+	}
+
+	@Override
+	public void tick() {
+		ticks++;
+		if (ticks == biteTick) {
+			eatGrass();
+		}
+	}
+
+	private BlockPos grassPos() {
+		return bovine.blockPosition().below();
+	}
+
+	private boolean isOnGrass() {
+		return bovine.level().getBlockState(grassPos()).is(Blocks.GRASS_BLOCK);
+	}
+
+	private void eatGrass() {
+		Level level = bovine.level();
+		BlockPos pos = grassPos();
+		if (!isOnGrass() || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+			return;
+		}
+		// Same effect as a sheep eating grass: block break particles and sound, then dirt.
+		level.levelEvent(2001, pos, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
+		level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+		bovine.ate();
+	}
+}
