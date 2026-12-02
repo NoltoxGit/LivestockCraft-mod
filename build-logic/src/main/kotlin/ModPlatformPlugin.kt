@@ -160,9 +160,9 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 			outputDir.set(layout.buildDirectory.dir("generated/modManifest"))
 		}
 
-		// Registering the task (not its directory) as a source dir makes every consumer of the
-		// main resources (processResources, sourcesJar...) depend on it without explicit dependsOn.
-		the<JavaPluginExtension>().sourceSets.named("main") { resources.srcDir(generateTask) }
+		// Copied straight into processResources: Stonecutter replaces the main resource dirs with its own
+		// generated copy, so a resources.srcDir() entry was dropped on Fabric and the jar had no fabric.mod.json.
+		tasks.named<ProcessResources>("processResources") { from(generateTask) }
 	}
 
 	private fun Project.configureProcessResources(ctx: Context) {
