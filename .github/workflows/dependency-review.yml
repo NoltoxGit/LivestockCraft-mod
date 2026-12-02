@@ -69,11 +69,13 @@ jobs:
           fail-on-severity: high
           license-check: false
           show-patched-versions: true
-          # io.netty:netty-handler 4.1.97.Final comes with Minecraft 1.21.1 itself: the mod
-          # does not ship it and cannot upgrade it. Review this list when Minecraft changes.
+          # Libraries that come with Minecraft 1.21.1 itself: the mod does not ship them and
+          # cannot upgrade them. Review this list when Minecraft changes.
+          # - io.netty:netty-handler 4.1.97.Final: the first five advisories;
+          # - com.google.guava:guava 32.1.2-jre: GHSA-xxph-c9ww-hj94.
           allow-ghsas: >-
             GHSA-c4c3-7fpv-j4q5, GHSA-4g8c-wm8x-jfhw, GHSA-3qp7-7mw8-wx86,
-            GHSA-x4gw-5cx5-pgmh, GHSA-c653-97m9-rcg9
+            GHSA-x4gw-5cx5-pgmh, GHSA-c653-97m9-rcg9, GHSA-xxph-c9ww-hj94
           # Wait for the snapshot submitted above to be processed.
           retry-on-snapshot-warnings: ${{ env.SAME_REPO }}
           retry-on-snapshot-warnings-timeout: 300
