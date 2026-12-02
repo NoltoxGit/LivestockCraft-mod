@@ -2,15 +2,19 @@ name: release
 
 # Manual CalVer release (YY.0W.MINOR): Actions > release > Run workflow.
 #
-# 1. Computes the next version: YY.0W = ISO week-based year and zero-padded ISO week
-#    of today's date (UTC), MINOR = 0 for the first release of the week, then +1 for
-#    each extra release in the same week.
-# 2. Writes it to stonecutter.properties.toml, regenerates CHANGELOG.md (git-cliff)
-#    and builds every loader.
-# 3. Commits "🔖 Release vX", tags it, creates the GitHub release with the jars,
-#    then publishes to Modrinth/CurseForge when vars.PUB_MODS_ENABLE is "true".
+# 1. build: computes the next version (YY.0W = ISO week-based year and zero-padded
+#    ISO week of today's date (UTC), MINOR = 0 for the first release of the week,
+#    then +1 for each extra release in the same week), writes it to
+#    stonecutter.properties.toml, regenerates CHANGELOG.md (git-cliff) and builds
+#    every loader. Read-only, no secrets.
+# 2. attest: signs a SLSA build provenance attestation for the jars.
+# 3. github-release: commits "🔖 Release vX", tags it and creates the GitHub
+#    release with the jars.
+# 4. publish: publishes to Modrinth/CurseForge when vars.PUB_MODS_ENABLE is "true".
+#    Runs in the "publish" environment, the only place the publishing tokens live.
+#    The jars are rebuilt from the tag and must be identical to the attested ones.
 #
-# "dry-run" stops after the build: nothing is committed, tagged or uploaded.
+# "dry-run" stops after the build: nothing is attested, committed, tagged or uploaded.
 
 on:
   workflow_dispatch:
@@ -25,8 +29,7 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: release
@@ -36,19 +39,28 @@ env:
   GIT_CLIFF_VERSION: "2.13.1"
 
 jobs:
-  release:
-    name: Release
+  build:
+    name: Build release
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    timeout-minutes: 30
+    permissions:
+      contents: read
 
     env:
       MOD_IS_RELEASE: true
-      NOTES_FILE: ${{ github.workspace }}/../RELEASE_NOTES.md
+      NOTES_FILE: ${{ github.workspace }}/../release/RELEASE_NOTES.md
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.version.outputs.sha }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # full history and tags, needed for CalVer and git-cliff
+          persist-credentials: false
 
       - name: Compute CalVer version
         id: version
@@ -84,6 +96,7 @@ jobs:
             echo "version=${VERSION}"
             echo "channel-tag=${CHANNEL_TAG}"
             echo "tag=${TAG}"
+            echo "sha=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
           echo "### Releasing \`${TAG}\` (previous: \`${PREVIOUS:-none}\`)" >> "$GITHUB_STEP_SUMMARY"
 
@@ -101,8 +114,9 @@ jobs:
       - name: Generate changelog and release notes
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # lets git-cliff resolve GitHub usernames
+          GITHUB_TOKEN: ${{ github.token }} # lets git-cliff resolve GitHub usernames (read-only)
         run: |
+          mkdir -p "$(dirname "$NOTES_FILE")"
           pipx install "git-cliff==${GIT_CLIFF_VERSION}"
           git-cliff --tag "$TAG" --output CHANGELOG.md
           git-cliff --unreleased --tag "$TAG" --strip all \
@@ -110,25 +124,88 @@ jobs:
           cat "$NOTES_FILE" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Setup JDK
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: 25
           distribution: 'microsoft'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           gradle-version: wrapper
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # A release never reads or writes the shared cache (no cache poisoning).
+          cache-disabled: true
 
       - name: Build
         run: ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
 
-      - name: Commit, tag and push
-        if: ${{ !inputs.dry-run }}
-        env:
-          TAG: ${{ steps.version.outputs.tag }}
+      - name: Collect release files
         run: |
+          mkdir -p "$RUNNER_TEMP/release/jars"
+          # Only the playable mod jars (one per loader): no -sources / -javadoc jars.
+          find build/libs -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' \
+            -exec cp {} "$RUNNER_TEMP/release/jars/" \;
+          if [[ -z "$(ls -A "$RUNNER_TEMP/release/jars")" ]]; then
+            echo "::error::No mod jar found in build/libs."
+            exit 1
+          fi
+          cp stonecutter.properties.toml CHANGELOG.md "$NOTES_FILE" "$RUNNER_TEMP/release/"
+          (cd "$RUNNER_TEMP/release/jars" && sha256sum -- *.jar | tee ../SHA256SUMS)
+
+      - name: Upload release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 7
+
+  attest:
+    name: Attest build provenance
+    needs: build
+    if: ${{ !inputs.dry-run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write # Sigstore signing certificate
+      attestations: write # store the attestation
+      artifact-metadata: write # artifact storage record
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Attest jars
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/jars/*.jar
+
+  github-release:
+    name: Tag and create GitHub release
+    needs: [ build, attest ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the release commit and tag, create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          persist-credentials: true # this job pushes the release commit and tag
+
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      - name: Commit, tag and push
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          cp "$RUNNER_TEMP/release/stonecutter.properties.toml" "$RUNNER_TEMP/release/CHANGELOG.md" .
           git config user.name "github-actions[bot]"
           git config user.email "41898273+github-actions[bot]@users.noreply.github.com"
           git add stonecutter.properties.toml CHANGELOG.md
@@ -138,22 +215,64 @@ jobs:
           git push origin HEAD:main "$TAG"
 
       - name: Create GitHub release
-        if: ${{ !inputs.dry-run }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
           CHANNEL: ${{ inputs.channel }}
         run: |
           if [[ "$CHANNEL" == "release" ]]; then FLAG="--latest"; else FLAG="--prerelease"; fi
-          # Only the playable mod jars (one per loader): no -sources / -javadoc jars.
-          mapfile -t JARS < <(find build/libs -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | sort)
+          mapfile -t JARS < <(find "$RUNNER_TEMP/release/jars" -name '*.jar' | sort)
           printf 'Attaching: %s\n' "${JARS[@]}"
-          if [[ "${#JARS[@]}" -eq 0 ]]; then echo "::error::No mod jar found in build/libs."; exit 1; fi
           gh release create "$TAG" "${JARS[@]}" \
-            --verify-tag --title "$TAG" --notes-file "$NOTES_FILE" "$FLAG"
+            --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release/RELEASE_NOTES.md" "$FLAG"
 
-      - name: Publish to Modrinth and CurseForge
-        if: ${{ !inputs.dry-run && vars.PUB_MODS_ENABLE == 'true' }}
+  publish:
+    name: Publish to Modrinth and CurseForge
+    needs: [ build, github-release ]
+    if: ${{ !inputs.dry-run && vars.PUB_MODS_ENABLE == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Holds the publishing tokens; add a required reviewer to approve each publish.
+    environment: publish
+    permissions:
+      contents: read
+    env:
+      MOD_IS_RELEASE: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.tag }}
+          persist-credentials: false
+
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      - name: Setup JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 25
+          distribution: 'microsoft'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: wrapper
+          cache-disabled: true
+
+      # publishMods uploads the jars built by Gradle: rebuild them from the tag and
+      # make sure they are byte-identical to the attested ones before uploading.
+      - name: Rebuild and compare with the attested jars
+        run: |
+          ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
+          mkdir -p "$RUNNER_TEMP/rebuilt"
+          find build/libs -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' \
+            -exec cp {} "$RUNNER_TEMP/rebuilt/" \;
+          (cd "$RUNNER_TEMP/rebuilt" && sha256sum -c "$RUNNER_TEMP/release/SHA256SUMS")
+
+      - name: Publish
         env:
           PUB_MODS_ENABLE: ${{ vars.PUB_MODS_ENABLE }}
           PUB_DRY_RUN: ${{ vars.PUB_DRY_RUN }}
@@ -162,5 +281,5 @@ jobs:
           PUB_CURSEFORGE_PROJECT_ID: ${{ vars.PUB_CURSEFORGE_PROJECT_ID }}
           PUB_MODRINTH_TOKEN: ${{ secrets.PUB_MODRINTH_TOKEN }}
           PUB_CURSEFORGE_TOKEN: ${{ secrets.PUB_CURSEFORGE_TOKEN }}
-          PUB_CHANGELOG_FILE: ${{ env.NOTES_FILE }}
+          PUB_CHANGELOG_FILE: ${{ runner.temp }}/release/RELEASE_NOTES.md
         run: ./gradlew publishMods --no-daemon --stacktrace --console=plain
