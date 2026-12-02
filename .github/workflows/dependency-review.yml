@@ -72,10 +72,14 @@ jobs:
           # Libraries that come with Minecraft 1.21.1 itself: the mod does not ship them and
           # cannot upgrade them. Review this list when Minecraft changes.
           # - io.netty:netty-handler 4.1.97.Final: the first five advisories;
-          # - com.google.guava:guava 32.1.2-jre: GHSA-xxph-c9ww-hj94.
+          # - com.google.guava:guava 32.1.2-jre: GHSA-xxph-c9ww-hj94;
+          # - io.netty:netty-codec 4.1.97.Final: GHSA-mj4r-2hfc-f8p6, GHSA-558v-64gr-wgg4.
+          # Once main has a dependency snapshot, these unchanged libraries are no longer
+          # "added" by pull requests, so new advisories on them stop failing this check.
           allow-ghsas: >-
             GHSA-c4c3-7fpv-j4q5, GHSA-4g8c-wm8x-jfhw, GHSA-3qp7-7mw8-wx86,
-            GHSA-x4gw-5cx5-pgmh, GHSA-c653-97m9-rcg9, GHSA-xxph-c9ww-hj94
+            GHSA-x4gw-5cx5-pgmh, GHSA-c653-97m9-rcg9, GHSA-xxph-c9ww-hj94,
+            GHSA-mj4r-2hfc-f8p6, GHSA-558v-64gr-wgg4
           # Wait for the snapshot submitted above to be processed.
           retry-on-snapshot-warnings: ${{ env.SAME_REPO }}
           retry-on-snapshot-warnings-timeout: 300
