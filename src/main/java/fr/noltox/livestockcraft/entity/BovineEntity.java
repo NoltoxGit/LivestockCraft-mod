@@ -251,7 +251,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		// The default controller switches instantly; 5 ticks blend walk and idle smoothly.
-		controllers.add(DefaultAnimations.genericWalkIdleController(this).transitionLength(5));
+		controllers.add(DefaultAnimations.genericWalkIdleController(this).transitionLength(10));
 	}
 
 	@Override

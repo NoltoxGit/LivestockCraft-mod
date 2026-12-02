@@ -42,7 +42,7 @@ Every animal (vanilla or not) has breeds and behaviors depending on the biome.
 The project is based on the *Stonecutter Mod Template*. Key facts:
 
 - There are **no separate Gradle modules per loader**. A single shared `src/main/java` is used by all loaders.
-  Stonecutter creates one sub-project per version + loader (e.g. `1.21.1-fabric`, `1.21.1-neoforge`) and toggles loader-specific code with comments such as `//? fabric {`.
+  Stonecutter creates one sub-project per version + loader (e.g. `1.21.1-fabric`, `1.21.1-neoforge`) and toggles loader-specific code with comments such as `//? if fabric {`.
 - **Common code** lives in `fr.noltox.livestockcraft`.
 - **Loader-specific code** lives in `platform/{fabric,neoforge}/`, behind a `Platform` interface. Keep it thin: init, registration, data access only.
 - **`build-logic/`** holds custom Gradle plugins. They **generate `fabric.mod.json` and `neoforge.mods.toml` at build time** from `stonecutter.properties.toml` and each `build.*.gradle.kts`.
@@ -106,7 +106,7 @@ Use the smallest set of agents that fits the task. One agent may play several ro
 ### Code rules
 
 - Common logic first: put domestication math, tier thresholds and inheritance in loader-agnostic classes that are easy to unit test.
-- Loader-specific code stays behind `Platform` or `//? loader {` blocks and stays minimal.
+- Loader-specific code stays behind `Platform` or `//? if loader {` blocks and stays minimal.
 - Tier thresholds, yields, spawn weights and inheritance factors must be **configurable or data-driven**, not hard-coded constants scattered in the code.
 - Keep entities close to vanilla behavior: reuse vanilla goals and attributes; only tune values per tier.
 - Synchronize anything the client needs for rendering (e.g. domestication tier) through the proper synced data mechanism, not ad-hoc packets.

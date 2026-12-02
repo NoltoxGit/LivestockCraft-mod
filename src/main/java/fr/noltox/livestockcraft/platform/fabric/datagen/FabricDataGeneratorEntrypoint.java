@@ -1,6 +1,6 @@
 package fr.noltox.livestockcraft.platform.fabric.datagen;
 
-//? fabric {
+//? if fabric {
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 

@@ -1,6 +1,6 @@
 package fr.noltox.livestockcraft.platform.fabric;
 
-//? fabric {
+//? if fabric {
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import dev.kikugie.fletching_table.annotation.fabric.Entrypoint;

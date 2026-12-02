@@ -13,9 +13,9 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Path;
 
-//? fabric {
+//? if fabric {
 import fr.noltox.livestockcraft.platform.fabric.FabricPlatform;
-//?} neoforge {
+//?} elif neoforge {
 /*import fr.noltox.livestockcraft.platform.neoforge.NeoforgePlatform;
  *///?}
 
@@ -67,9 +67,9 @@ public class LivestockCraft {
 	}
 
 	private static Platform createPlatformInstance() {
-		//? fabric {
+		//? if fabric {
 		return new FabricPlatform();
-		//?} neoforge {
+		//?} elif neoforge {
 		/*return new NeoforgePlatform();
 		 *///?}
 	}

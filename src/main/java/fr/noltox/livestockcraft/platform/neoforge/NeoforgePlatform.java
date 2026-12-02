@@ -1,6 +1,6 @@
 package fr.noltox.livestockcraft.platform.neoforge;
 
-//? neoforge {
+//? if neoforge {
 
 /*import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.platform.Platform;
