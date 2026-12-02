@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an idea for an animal, a breed or the domestication system.
+labels: [ "enhancement" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        LivestockCraft aims to stay vanilla-like and automation-friendly, with a focus on visuals and domestication rather than grind (see the design principles in AGENTS.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or wish does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: How should it work in game? Which animal, biome or domestication tier is concerned?
+    validations:
+      required: true
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Design principles
+      options:
+        - label: This keeps breeding easy to automate (farms, hoppers, redstone).
+        - label: This stays close to vanilla behavior.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or references
+      description: Other ideas you considered, real-world references, pictures.

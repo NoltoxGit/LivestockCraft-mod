@@ -1,5 +1,7 @@
 # LivestockCraft
 
+[![build](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml)
+[![CodeQL](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/NoltoxGit/LivestockCraft-mod/badge)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
 
 > **Status: in development.** Only early alpha builds are published; no gameplay yet.
@@ -86,6 +88,12 @@ Publishing to Modrinth and CurseForge needs these repository settings
 | `PUB_CURSEFORGE_PROJECT_ID` | Variable | CurseForge project ID |
 | `PUB_MODRINTH_TOKEN` | Secret | Modrinth personal access token |
 | `PUB_CURSEFORGE_TOKEN` | Secret | CurseForge API token |
+
+## Contributing
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for the setup, the checks
+(`./gradlew check`) and the commit format. Report security issues privately, as described in
+[SECURITY.md](SECURITY.md).
 
 ## License
 
