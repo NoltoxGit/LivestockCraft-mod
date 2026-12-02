@@ -1,15 +1,45 @@
 package fr.noltox.livestockcraft.platform.fabric.datagen;
 
 //? if fabric {
+import fr.noltox.livestockcraft.registry.ModEntities;
+import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
+import net.minecraft.advancements.critereon.EnchantmentPredicate;
+import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
+import net.minecraft.advancements.critereon.EntityFlagsPredicate;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.critereon.ItemSubPredicates;
+import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
+import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 
 public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 
@@ -17,6 +47,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 	public void onInitializeDataGenerator(FabricDataGenerator generator) {
 		FabricDataGenerator.Pack pack = generator.createPack();
 		pack.addProvider(ItemTags::new);
+		pack.addProvider(EntityLoot::new);
 	}
 
 	private static class ItemTags extends FabricTagProvider.ItemTagProvider {
@@ -29,6 +60,58 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		protected void addTags(HolderLookup.Provider registries) {
 			getOrCreateTagBuilder(ModTags.BOVINE_TAMING_FOOD).add(Items.WHEAT);
 			getOrCreateTagBuilder(ModTags.BOVINE_WILD_BREEDING_FOOD).add(Items.WHEAT_SEEDS);
+		}
+	}
+
+	/**
+	 * Entity loot tables. Babies drop nothing and no experience: vanilla skips both for babies
+	 * ({@code LivingEntity.shouldDropLoot} and {@code shouldDropExperience}).
+	 */
+	private static class EntityLoot extends SimpleFabricLootTableProvider {
+
+		private final CompletableFuture<HolderLookup.Provider> registries;
+
+		EntityLoot(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+			super(output, registries, LootContextParamSets.ENTITY);
+			this.registries = registries;
+		}
+
+		/**
+		 * Adult bovine: the vanilla cow's beef (1-3, cooked when on fire or killed with Fire Aspect), more leather
+		 * than a cow (1-3 against 0-2) and 0-2 horns. Looting adds 0-1 of each per level, like vanilla.
+		 */
+		@Override
+		public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+			// Already resolved: Fabric calls generate() once the registries are loaded.
+			HolderLookup.Provider lookup = registries.join();
+			output.accept(ModEntities.BOVINE.get().getDefaultLootTable(), LootTable.lootTable()
+				.withPool(pool(drop(lookup, Items.LEATHER, 1, 3)))
+				.withPool(pool(drop(lookup, Items.BEEF, 1, 3).apply(SmeltItemFunction.smelted().when(shouldSmeltLoot(lookup)))))
+				.withPool(pool(drop(lookup, ModItems.BOVINE_HORN.get(), 0, 2))));
+		}
+
+		private static LootPool.Builder pool(LootPoolSingletonContainer.Builder<?> entry) {
+			return LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(entry);
+		}
+
+		/** {@code min} to {@code max} of {@code item}, plus 0-1 per Looting level. */
+		private static LootPoolSingletonContainer.Builder<?> drop(HolderLookup.Provider lookup, ItemLike item, int min, int max) {
+			return LootItem.lootTableItem(item)
+				.apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
+				.apply(EnchantedCountIncreaseFunction.lootingMultiplier(lookup, UniformGenerator.between(0.0F, 1.0F)));
+		}
+
+		/** Same as vanilla {@code EntityLootSubProvider.shouldSmeltLoot}: on fire, or killed with a smelting enchantment. */
+		private static AnyOfCondition.Builder shouldSmeltLoot(HolderLookup.Provider lookup) {
+			return AnyOfCondition.anyOf(
+				LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS,
+					EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setOnFire(true))),
+				LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.DIRECT_ATTACKER,
+					EntityPredicate.Builder.entity().equipment(EntityEquipmentPredicate.Builder.equipment()
+						.mainhand(ItemPredicate.Builder.item().withSubPredicate(ItemSubPredicates.ENCHANTMENTS,
+							ItemEnchantmentsPredicate.enchantments(List.of(new EnchantmentPredicate(
+								lookup.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.SMELTS_LOOT),
+								MinMaxBounds.Ints.ANY))))))));
 		}
 	}
 }
