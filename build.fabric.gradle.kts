@@ -53,6 +53,12 @@ fabricApi {
 	}
 }
 
+// Loom 1.19 configures several tasks with lambdas that read the Project, deprecated at execution time (fails in
+// Gradle 10) when a task report (IDE task list, `gradlew tasks`) realizes them late. Realize every task during
+// configuration instead; the configuration cache keeps the cost to cache misses.
+// shortcut: workaround for Loom 1.19.7, remove once on Loom 1.20 where this code is gone.
+afterEvaluate { tasks.toList() }
+
 repositories {
 	mavenCentral()
 	strictMaven("https://maven.terraformersmc.com/", "com.terraformersmc") { name = "TerraformersMC" }
