@@ -1,0 +1,104 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.livestockcraft.aurochs.stage_2",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "aurochs",
+					"pivot": [0, 13.4, -0.4]
+				},
+				{
+					"name": "body",
+					"parent": "aurochs",
+					"pivot": [0, 19, 0],
+					"rotation": [90, 0, 0],
+					"cubes": [
+						{"origin": [-6, 8, -7], "size": [12, 13, 10], "uv": [0, 21]},
+						{"origin": [-6.5, 21, -8], "size": [13, 9, 12], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "tail",
+					"parent": "body",
+					"pivot": [0, 7.5, 3],
+					"cubes": [
+						{"origin": [-2, 8, -9], "size": [4, 0, 12], "uv": [26, 44]}
+					]
+				},
+				{
+					"name": "leg_left",
+					"parent": "aurochs",
+					"pivot": [4, 12, 7],
+					"cubes": [
+						{"origin": [2, 0, 5], "size": [4, 9, 4], "uv": [58, 40]},
+						{"origin": [2, 9, 1], "size": [5, 11, 8], "uv": [0, 44]}
+					]
+				},
+				{
+					"name": "leg_right",
+					"parent": "aurochs",
+					"pivot": [-4, 12, 7],
+					"cubes": [
+						{"origin": [-6, 0, 5], "size": [4, 9, 4], "uv": [58, 53]},
+						{"origin": [-7, 9, 1], "size": [5, 11, 8], "uv": [44, 21]}
+					]
+				},
+				{
+					"name": "leg_front_right",
+					"parent": "aurochs",
+					"pivot": [-4, 12, -8],
+					"cubes": [
+						{"origin": [-6, 0, -9], "size": [4, 12, 4], "uv": [26, 56]}
+					]
+				},
+				{
+					"name": "leg_front_left",
+					"parent": "aurochs",
+					"pivot": [4, 12, -8],
+					"cubes": [
+						{"origin": [2, 0, -9], "size": [4, 12, 4], "uv": [42, 56]}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "aurochs",
+					"pivot": [0, 20, -11],
+					"cubes": [
+						{"origin": [-4, 16, -17], "size": [8, 8, 6], "uv": [50, 0]},
+						{"origin": [-8, 21, -16], "size": [4, 2, 2], "uv": [44, 40]},
+						{"origin": [-8, 23, -16], "size": [2, 4, 2], "uv": [0, 70]},
+						{"origin": [-8, 25, -19], "size": [2, 2, 3], "uv": [66, 14]},
+						{"origin": [6, 23, -16], "size": [2, 4, 2], "uv": [70, 19]},
+						{"origin": [4, 21, -16], "size": [4, 2, 2], "uv": [10, 63]},
+						{"origin": [6, 25, -19], "size": [2, 2, 3], "uv": [58, 66]},
+						{"origin": [-3, 16, -19], "size": [6, 4, 2], "uv": [50, 14]}
+					]
+				},
+				{
+					"name": "left_ear",
+					"parent": "head",
+					"pivot": [4.5, 23.5, -13],
+					"cubes": [
+						{"origin": [4, 19, -13], "size": [5, 5, 0], "uv": [10, 67]}
+					]
+				},
+				{
+					"name": "right_ear",
+					"parent": "head",
+					"pivot": [-4.5, 23.5, -13],
+					"cubes": [
+						{"origin": [-9, 19, -13], "size": [5, 5, 0], "uv": [68, 66]}
+					]
+				}
+			]
+		}
+	]
+}
