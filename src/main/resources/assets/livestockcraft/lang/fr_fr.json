@@ -5,6 +5,7 @@
   "item.livestockcraft.bovine_passport": "Passeport du bovin",
   "item.livestockcraft.excellence_pouch": "Sachet d'excellence",
   "item.livestockcraft.bovine_horn": "Corne de bovin",
+  "subtitles.livestockcraft.entity.bovine.sleep": "L'aurochs respire en dormant",
   "livestockcraft.config.title": "Configuration de LivestockCraft",
   "livestockcraft.config.restart": "Les changements s'appliquent après un redémarrage du jeu",
   "livestockcraft.config.stageThresholds": "Paliers des stades (%)",

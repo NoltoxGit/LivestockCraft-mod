@@ -5,6 +5,7 @@ import fr.noltox.livestockcraft.config.LivestockCraftConfig;
 import fr.noltox.livestockcraft.platform.Platform;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
+import fr.noltox.livestockcraft.registry.ModSounds;
 
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -40,6 +41,7 @@ public class LivestockCraft {
 		// Entities first: the spawn egg needs the entity type.
 		ModEntities.init();
 		ModItems.init();
+		ModSounds.init();
 	}
 
 	/** Values from {@code livestockcraft.toml}, loaded once at startup. */

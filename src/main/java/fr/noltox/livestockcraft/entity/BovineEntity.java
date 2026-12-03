@@ -8,6 +8,7 @@ import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.domestication.PathRegistry;
 import fr.noltox.livestockcraft.registry.ModEntities;
+import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -118,7 +119,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final String ACTION_CONTROLLER = "action";
 	private static final String STRIKE_TRIGGER = "strike";
 	private static final RawAnimation EAT = RawAnimation.begin().thenPlay("misc.eat");
-	private static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("misc.sleep");
+	/** Lies down, then breathes slowly until woken up. */
+	private static final RawAnimation SLEEP = RawAnimation.begin().thenPlay("misc.sleep_start").thenLoop("misc.sleep_loop");
+	private static final RawAnimation STAND_UP = RawAnimation.begin().thenPlay("misc.sleep_stop");
 	/** Length of misc.eat (4.5 s). */
 	private static final int GRAZE_TICKS = 90;
 	/** Tick of misc.eat at which the grass is eaten: 2 s in, while the head is down (0.7 s to 4.2 s). */
@@ -135,6 +138,27 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final int SLEEP_CHANCE = 100;
 	/** How long a bovine stays awake after being woken up at night: 60 s. */
 	private static final int WAKE_TICKS = 1200;
+	/** Length of misc.sleep_stop (0.58 s): a woken bovine stays still while it gets up. */
+	private static final int STAND_UP_TICKS = 12;
+	/** Ticks from falling asleep to the first misc.sleep_loop: the movement transition, then misc.sleep_start. */
+	private static final int SLEEP_LOOP_START_TICKS = MOVEMENT_TRANSITION_TICKS + 12;
+	/** Length of one breath, one misc.sleep_loop: 6.58 s for an adult. */
+	private static final float ADULT_BREATH_TICKS = 131.6F;
+	/** Length of one breath of a calf: 3.38 s. */
+	private static final float CALF_BREATH_TICKS = 67.6F;
+	/** Part of a breath at which the bovine breathes out: the loop rises until halfway, then sinks back. */
+	private static final float EXHALE_PHASE = 0.75F;
+	/** One chance in this many for a breath to be heard, so a sleeping herd does not breathe in chorus. */
+	private static final int BREATH_SOUND_CHANCE = 2;
+	private static final float BREATH_VOLUME = 0.3F;
+	/** Breath vapor puffs: one in mild weather, more where it is cold enough to snow. */
+	private static final int COLD_BREATH_PUFFS = 3;
+	/** Muzzle of a sleeping adult, in blocks ahead of and above its position (misc.sleep_loop pose). */
+	private static final double ADULT_MUZZLE_FORWARD = 1.1;
+	private static final double ADULT_MUZZLE_UP = 0.2;
+	/** Muzzle of a sleeping calf, model scale included. */
+	private static final double CALF_MUZZLE_FORWARD = 0.45;
+	private static final double CALF_MUZZLE_UP = 0.1;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
@@ -151,6 +175,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * restarts at 0 when the entity is loaded again, cannot make a reloaded bovine flee for minutes.
 	 */
 	private long panicUntil;
+	/** Client only: ticks left of the stand-up animation after waking up. */
+	private int standUpTicks;
+	/** Client only: ticks since this bovine fell asleep, to time its breaths with misc.sleep_loop. */
+	private int sleepTicks;
+	/** Client only: value of {@link #sleepTicks} at the next breath out. */
+	private float nextBreathTick;
+	/** Client only: whether the breath shows a thick vapor, resolved once when the bovine falls asleep. */
+	private boolean coldBreath;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -204,7 +236,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		});
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		// Above tempting, following and grazing, so only panic, a charge or being woken up ends the sleep.
-		goalSelector.addGoal(2, new SleepGoal(this, SLEEP_CHANCE));
+		goalSelector.addGoal(2, new SleepGoal(this, SLEEP_CHANCE, STAND_UP_TICKS));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
 		goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
 		// Same priority as following the parent: neither interrupts the other.
@@ -262,7 +294,13 @@ public class BovineEntity extends Animal implements GeoEntity {
 	public void tick() {
 		super.tick();
 		if (level().isClientSide) {
+			if (standUpTicks > 0) {
+				standUpTicks--;
+			}
 			updateGrazeBlend();
+			if (isAsleep()) {
+				tickSleepBreath();
+			}
 		}
 	}
 
@@ -282,11 +320,65 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return hurt;
 	}
 
-	/** Client side: fades the head look out while grazing or asleep and back in afterwards, once per tick. */
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+		if (DATA_ASLEEP.equals(key) && level().isClientSide) {
+			if (isAsleep()) {
+				sleepTicks = 0;
+				nextBreathTick = SLEEP_LOOP_START_TICKS + EXHALE_PHASE * breathTicks();
+				BlockPos pos = blockPosition();
+				coldBreath = level().getBiome(pos).value().coldEnoughToSnow(pos);
+			} else {
+				standUpTicks = STAND_UP_TICKS;
+			}
+		}
+	}
+
+	/** Client side: fades the head look out while grazing, asleep or getting up, and back in afterwards. */
 	private void updateGrazeBlend() {
 		grazeBlendO = grazeBlend;
 		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
-		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() || isAsleep() ? step : -step), 0.0F, 1.0F);
+		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() || isAsleep() || isStandingUp() ? step : -step), 0.0F, 1.0F);
+	}
+
+	/** Client only: whether the bovine is getting up after a sleep. */
+	private boolean isStandingUp() {
+		return standUpTicks > 0;
+	}
+
+	private float breathTicks() {
+		return isBaby() ? CALF_BREATH_TICKS : ADULT_BREATH_TICKS;
+	}
+
+	/** Client side, while asleep: breathes out once per misc.sleep_loop, when the body sinks back. */
+	private void tickSleepBreath() {
+		sleepTicks++;
+		if (sleepTicks >= nextBreathTick) {
+			nextBreathTick += breathTicks();
+			breatheOut();
+		}
+	}
+
+	/**
+	 * Client side: a puff of vapor from the muzzle, thicker in the cold, and now and then a deep breath. Both are
+	 * cosmetic, so they are not sent by the server.
+	 */
+	private void breatheOut() {
+		double forward = isBaby() ? CALF_MUZZLE_FORWARD : ADULT_MUZZLE_FORWARD;
+		double up = isBaby() ? CALF_MUZZLE_UP : ADULT_MUZZLE_UP;
+		float yaw = yBodyRot * Mth.DEG_TO_RAD;
+		double dirX = -Mth.sin(yaw);
+		double dirZ = Mth.cos(yaw);
+		int puffs = coldBreath ? COLD_BREATH_PUFFS : 1;
+		for (int i = 0; i < puffs; i++) {
+			level().addParticle(ParticleTypes.WHITE_SMOKE, getX() + dirX * forward, getY() + up, getZ() + dirZ * forward,
+				dirX * 0.02 + random.nextGaussian() * 0.005, 0.01, dirZ * 0.02 + random.nextGaussian() * 0.005);
+		}
+		if (random.nextInt(BREATH_SOUND_CHANCE) == 0) {
+			level().playLocalSound(getX(), getY(), getZ(), ModSounds.BOVINE_SLEEP.get(), getSoundSource(), BREATH_VOLUME,
+				getVoicePitch(), false);
+		}
 	}
 
 	/** Set by {@link CalfPlayGoal} on the server. */
@@ -529,9 +621,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	// --- Sounds (vanilla cow) ---
 
+	/** Silent while asleep: the sleeping breath is played on the client instead, see {@link #breatheOut}. */
+	@Nullable
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return SoundEvents.COW_AMBIENT;
+		return isAsleep() ? null : SoundEvents.COW_AMBIENT;
 	}
 
 	@Override
@@ -564,13 +658,19 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		// Base movement: run (panic or charge), walk, sleep, graze or idle. 10 ticks blend the switches smoothly.
+		// Base movement: run (panic or charge), walk, sleep, stand up, graze or idle. 10 ticks blend the switches
+		// smoothly, except into the stand-up, which starts from the sleeping pose.
 		controllers.add(new AnimationController<>(this, "movement", MOVEMENT_TRANSITION_TICKS, state -> {
+			boolean standingUp = !state.isMoving() && !isAsleep() && isStandingUp();
+			state.getController().transitionLength(standingUp ? 0 : MOVEMENT_TRANSITION_TICKS);
 			if (state.isMoving()) {
 				return state.setAndContinue(isRunning() ? DefaultAnimations.RUN : DefaultAnimations.WALK);
 			}
 			if (isAsleep()) {
 				return state.setAndContinue(SLEEP);
+			}
+			if (standingUp) {
+				return state.setAndContinue(STAND_UP);
 			}
 			return state.setAndContinue(isGrazing() ? EAT : DefaultAnimations.IDLE);
 		}));
