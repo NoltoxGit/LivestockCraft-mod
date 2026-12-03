@@ -6,7 +6,7 @@
 
 **Tame wild ancestors, breed them over generations, and watch them become the farm animals we know.**
 
-<a href="README.md">🇬🇧 English</a> •
+<b>🇬🇧 English</b> •
 <a href="README.fr.md">🇫🇷 Français</a>
 
 [![neoforge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg)](#neoforge)
