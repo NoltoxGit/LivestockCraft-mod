@@ -31,20 +31,26 @@ e.g. `aurochs.geo.json`, `aurochs.animation.json`, `aurochs.png`.
 5. Run the dev client (`./gradlew :1.21.1-fabric:runClient` or
    `:1.21.1-neoforge:runClient`) and check the entity in game.
 
-## Domestication tiers
+## Domestication stages
 
-Each domestication tier can have its own look. Use one model, animation and texture set
-per tier, with the tier as a suffix:
+Each domestication stage of a tamed adult can have its own look. `BovineModel` picks it from
+the synced stage (the thresholds are in the config, default `0, 5, 25, 50, 75`):
 
-```text
-geo/aurochs_wild.geo.json
-geo/aurochs_tier_1.geo.json
-textures/entity/aurochs_wild.png
-textures/entity/aurochs_tier_1.png
-```
+| Look | Model and texture | Animations |
+| ---- | ----------------- | ---------- |
+| Calf | `aurochs_baby` | `aurochs_baby` |
+| Wild adult | `aurochs` | `aurochs` |
+| Tamed, stage 0 or 1 | `aurochs_tame` | `aurochs` |
+| Tamed, stage 2 | `aurochs_stage_2` | `aurochs_stage_2` |
 
-When only the texture changes between two tiers, reuse the same model and animation
-files and add a new texture.
+A stage without a look of its own uses the last one in the list. To give the next stage a
+look, export `geo/entity/aurochs_stage_<n>.geo.json`, `textures/entity/aurochs_stage_<n>.png`
+and, if its bones differ from the aurochs, `animations/entity/aurochs_stage_<n>.animation.json`,
+then add it to `tamedByStage` in `BovineModel`.
+
+Every adult model needs a `head` bone (it follows the look direction) and these animations:
+`misc.idle`, `misc.eat`, `move.walk`, `move.run`, `misc.sleep_start`, `misc.sleep_loop` and
+`misc.sleep_stop`. The wild adult also needs `attack.strike`: only wild bovines charge.
 
 ## Notes
 

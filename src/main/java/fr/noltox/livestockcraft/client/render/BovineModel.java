@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.client.render;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
@@ -11,42 +12,54 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Bovine model: the calf, the wild aurochs, or the tamed aurochs once fed. Adults share the aurochs animations, the
- * calf has its own. The head bone
- * follows the look direction, except while grazing (the graze animation then drives the head alone) and during a
- * strike (the look is added on top of it).
+ * Bovine model: the calf, the wild aurochs, or the tamed look of its domestication stage. Each look has its own model
+ * and texture; the tamed aurochs reuses the wild aurochs animations, later stages have their own, and the calf has its
+ * own. The head bone follows the look direction, except while grazing (the graze animation then drives the head alone)
+ * and during a strike (the look is added on top of it).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
-	private final ResourceLocation tamedModel = buildFormattedModelPath(LivestockCraft.id("aurochs_tame"));
-	private final ResourceLocation tamedTexture = buildFormattedTexturePath(LivestockCraft.id("aurochs_tame"));
-	private final ResourceLocation babyModel = buildFormattedModelPath(LivestockCraft.id("aurochs_baby"));
-	private final ResourceLocation babyTexture = buildFormattedTexturePath(LivestockCraft.id("aurochs_baby"));
-	private final ResourceLocation babyAnimation = buildFormattedAnimationPath(LivestockCraft.id("aurochs_baby"));
+	private final Look wild = look("aurochs", "aurochs");
+	private final Look baby = look("aurochs_baby", "aurochs_baby");
+	private final Look tamed = look("aurochs_tame", "aurochs");
+	/**
+	 * Tamed adult look per stage. A tamed bovine below the stage 2 threshold uses the tamed aurochs. Stages past the
+	 * end of the list use its last look until they get a model of their own.
+	 */
+	private final List<Look> tamedByStage = List.of(tamed, tamed, look("aurochs_stage_2", "aurochs_stage_2"));
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
 	}
 
+	private Look look(String name, String animation) {
+		return new Look(buildFormattedModelPath(LivestockCraft.id(name)), buildFormattedTexturePath(LivestockCraft.id(name)),
+			buildFormattedAnimationPath(LivestockCraft.id(animation)));
+	}
+
+	private Look lookOf(BovineEntity animatable) {
+		if (animatable.isBaby()) {
+			return baby;
+		}
+		if (animatable.isWild()) {
+			return wild;
+		}
+		return tamedByStage.get(Math.min(animatable.getStage(), tamedByStage.size() - 1));
+	}
+
 	@Override
 	public ResourceLocation getModelResource(BovineEntity animatable) {
-		if (animatable.isBaby()) {
-			return babyModel;
-		}
-		return animatable.isTamed() ? tamedModel : super.getModelResource(animatable);
+		return lookOf(animatable).model();
 	}
 
 	@Override
 	public ResourceLocation getTextureResource(BovineEntity animatable) {
-		if (animatable.isBaby()) {
-			return babyTexture;
-		}
-		return animatable.isTamed() ? tamedTexture : super.getTextureResource(animatable);
+		return lookOf(animatable).texture();
 	}
 
 	@Override
 	public ResourceLocation getAnimationResource(BovineEntity animatable) {
-		return animatable.isBaby() ? babyAnimation : super.getAnimationResource(animatable);
+		return lookOf(animatable).animation();
 	}
 
 	@Override
@@ -72,5 +85,9 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 			head.setRotX(Mth.lerp(look, head.getRotX(), pitch));
 			head.setRotY(Mth.lerp(look, head.getRotY(), yaw));
 		}
+	}
+
+	/** Resources of one look of the bovine. */
+	private record Look(ResourceLocation model, ResourceLocation texture, ResourceLocation animation) {
 	}
 }
