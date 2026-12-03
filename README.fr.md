@@ -7,7 +7,7 @@
 **Apprivoisez des ancêtres sauvages, élevez-les sur des générations et voyez-les devenir les animaux de ferme que l'on connaît.**
 
 <a href="README.md">🇬🇧 English</a> •
-<a href="README.fr.md">🇫🇷 Français</a>
+<b>🇫🇷 Français</b>
 
 [![neoforge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg)](#neoforge)
 [![fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)](#fabric)
@@ -26,9 +26,6 @@
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/NoltoxGit/LivestockCraft-mod?style=plastic&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
 
 </div>
-
-> [!NOTE]
-> Cette page est une traduction du [README en anglais](README.md), qui fait foi en cas de différence.
 
 > [!WARNING]
 > **Alpha précoce.** Le premier animal, l'aurochs, est jouable, mais la domestication ne monte
