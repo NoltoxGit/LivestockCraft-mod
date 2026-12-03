@@ -79,6 +79,11 @@ Releases are created from GitHub: **Actions > release > Run workflow**, pick a c
 creates the GitHub release with the jars and, when enabled, publishes to Modrinth and
 CurseForge. Tick **dry-run** to check the version and notes without publishing anything.
 
+The `main` branch only accepts pull requests, so the workflow pushes the release commit and
+tag with a deploy key: a write-access deploy key whose private key is the `RELEASE_DEPLOY_KEY`
+secret of the `release` environment (limited to `main`), with **Deploy keys** in the bypass list
+of the `main` ruleset.
+
 Publishing to Modrinth and CurseForge needs these repository settings
 (**Settings > Secrets and variables > Actions**):
 

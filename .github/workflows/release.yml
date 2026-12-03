@@ -193,13 +193,27 @@ jobs:
     needs: [ build, attest ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The main branch ruleset rejects pushes made with the workflow token. The release commit
+    # and tag are pushed with a deploy key that the ruleset lets bypass it. Its private key is
+    # the RELEASE_DEPLOY_KEY secret of the `release` environment, which only main can use.
+    environment: release
     permissions:
-      contents: write # push the release commit and tag, create the release
+      contents: write # create the GitHub release
     steps:
+      - name: Check the deploy key
+        env:
+          HAS_DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY != '' }}
+        run: |
+          if [[ "$HAS_DEPLOY_KEY" != "true" ]]; then
+            echo "::error::The RELEASE_DEPLOY_KEY secret of the 'release' environment is missing (see the comment of this job)."
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.build.outputs.sha }}
-          persist-credentials: true # this job pushes the release commit and tag
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+          persist-credentials: true # this job pushes the release commit and tag with the deploy key
 
       - name: Download release files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
