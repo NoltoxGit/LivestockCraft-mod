@@ -34,6 +34,7 @@ import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
@@ -69,6 +70,11 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 	 */
 	private static class EntityLoot extends SimpleFabricLootTableProvider {
 
+		/** Chance for an adult bovine to drop a horn without Looting. */
+		private static final float HORN_CHANCE = 0.1F;
+		/** Added to {@link #HORN_CHANCE} per Looting level. */
+		private static final float HORN_LOOTING_BONUS = 0.03F;
+
 		private final CompletableFuture<HolderLookup.Provider> registries;
 
 		EntityLoot(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
@@ -77,8 +83,10 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		}
 
 		/**
-		 * Adult bovine: the vanilla cow's beef (1-3, cooked when on fire or killed with Fire Aspect), more leather
-		 * than a cow (1-3 against 0-2) and 0-2 horns. Looting adds 0-1 of each per level, like vanilla.
+		 * Adult bovine: the vanilla cow's beef (1-3, cooked when on fire or killed with Fire Aspect) and more leather
+		 * than a cow (1-3 against 0-2); Looting adds 0-1 of each per level, like vanilla. A horn is a rare trophy:
+		 * one horn {@value #HORN_CHANCE} of the time, plus {@value #HORN_LOOTING_BONUS} per Looting level, like the
+		 * vanilla rabbit's foot. Any kill counts, so farms keep working.
 		 */
 		@Override
 		public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
@@ -87,7 +95,9 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			output.accept(ModEntities.BOVINE.get().getDefaultLootTable(), LootTable.lootTable()
 				.withPool(pool(drop(lookup, Items.LEATHER, 1, 3)))
 				.withPool(pool(drop(lookup, Items.BEEF, 1, 3).apply(SmeltItemFunction.smelted().when(shouldSmeltLoot(lookup)))))
-				.withPool(pool(drop(lookup, ModItems.BOVINE_HORN.get(), 0, 2))));
+				.withPool(pool(LootItem.lootTableItem(ModItems.BOVINE_HORN.get())
+					.when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
+						lookup, HORN_CHANCE, HORN_LOOTING_BONUS)))));
 		}
 
 		private static LootPool.Builder pool(LootPoolSingletonContainer.Builder<?> entry) {
