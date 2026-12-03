@@ -19,6 +19,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -111,7 +112,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final int RATE_CAP = 25;
 	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
 	private static final float VOICE_PITCH = 0.75F;
-	/** How long a bovine flees after being hurt: 8 s, against 5 s for a vanilla cow. */
+	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
 	private static final int PANIC_TICKS = 160;
 
 	private static final String ACTION_CONTROLLER = "action";
@@ -145,6 +146,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private boolean panicking;
 	/** Server only: game time until which a woken bovine stays awake. */
 	private long awakeUntil;
+	/**
+	 * Server only: game time until which a hurt bovine keeps fleeing. Game time, unlike {@code tickCount} that
+	 * restarts at 0 when the entity is loaded again, cannot make a reloaded bovine flee for minutes.
+	 */
+	private long panicUntil;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -172,11 +178,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 				return (!canFightBack() || getTarget() == null) && super.canUse();
 			}
 
-			// Vanilla forgets the attacker after 100 ticks: keep fleeing a little longer. 0 means never hurt.
+			// Vanilla panics 2 s after the last hit: keep fleeing a little longer.
 			@Override
 			protected boolean shouldPanic() {
-				int hurtAt = getLastHurtByMobTimestamp();
-				return super.shouldPanic() || (hurtAt > 0 && tickCount - hurtAt < PANIC_TICKS);
+				return super.shouldPanic() || level().getGameTime() < panicUntil;
 			}
 
 			@Override
@@ -259,6 +264,22 @@ public class BovineEntity extends Animal implements GeoEntity {
 		if (level().isClientSide) {
 			updateGrazeBlend();
 		}
+	}
+
+	/**
+	 * Wakes this bovine up when hurt, so it does not lie down again as soon as the danger is gone, and keeps it fleeing
+	 * for {@link #PANIC_TICKS} after any hit that makes a vanilla animal panic.
+	 */
+	@Override
+	public boolean hurt(DamageSource source, float amount) {
+		boolean hurt = super.hurt(source, amount);
+		if (hurt && !level().isClientSide) {
+			wakeUp();
+			if (source.is(DamageTypeTags.PANIC_CAUSES)) {
+				panicUntil = level().getGameTime() + PANIC_TICKS;
+			}
+		}
+		return hurt;
 	}
 
 	/** Client side: fades the head look out while grazing or asleep and back in afterwards, once per tick. */
