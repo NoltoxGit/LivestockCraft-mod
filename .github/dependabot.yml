@@ -2,7 +2,8 @@
 # Docs: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 #
 # Covered: gradle/libs.versions.toml (also used by build-logic), plugin versions
-# in settings.gradle.kts, the Gradle wrapper, GitHub Actions and pre-commit hooks.
+# in settings.gradle.kts, the Gradle wrapper, GitHub Actions, pre-commit hooks and the
+# hash-pinned Python tools of the workflows (.github/requirements).
 # NOT covered: Minecraft-side versions in stonecutter.properties.toml
 # (fabric-loader, fabric-api, neoforge, modmenu...) and loomx.loom_version in
 # gradle.properties. Update those by hand.
@@ -66,5 +67,23 @@ updates:
       prefix: "🪛"
     groups:
       pre-commit:
+        patterns:
+          - "*"
+
+  # Python tools installed by workflows, pinned by hash (.github/requirements/*.txt).
+  - package-ecosystem: "pip"
+    directory: "/.github/requirements"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Europe/Paris"
+    cooldown:
+      default-days: 7
+    labels:
+      - "📦 dependencies"
+    commit-message:
+      prefix: "👷"
+    groups:
+      workflow-python-tools:
         patterns:
           - "*"
