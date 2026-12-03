@@ -1,0 +1,10 @@
+{
+  "entity.bovine.sleep": {
+    "subtitle": "subtitles.livestockcraft.entity.bovine.sleep",
+    "sounds": [
+      "minecraft:mob/horse/breathe1",
+      "minecraft:mob/horse/breathe2",
+      "minecraft:mob/horse/breathe3"
+    ]
+  }
+}
