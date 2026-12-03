@@ -13,7 +13,7 @@ vanniktech-maven-publish = "0.37.0"
 serialization-json = "1.13.0"
 serialization-toml = "0.6.1"
 junit = "6.1.3"
-# Same version as Minecraft 1.21.1; only used by the resource validation tests.
+# Only used by the resource validation tests (Minecraft ships its own Gson at runtime).
 gson = "2.15.0"
 # Code quality tools (applied by build-logic, see ModQuality.kt and ModRootPlugin.kt)
 spotless = "8.12.0"

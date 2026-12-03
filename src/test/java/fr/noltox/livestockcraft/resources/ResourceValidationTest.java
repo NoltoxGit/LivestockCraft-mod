@@ -8,6 +8,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import java.io.IOException;
@@ -81,9 +82,11 @@ class ResourceValidationTest {
 		for (Path root : List.of(RESOURCES, GENERATED)) {
 			for (Path file : files(root, ".json")) {
 				try (JsonReader reader = new JsonReader(Files.newBufferedReader(file, UTF_8))) {
-					reader.setLenient(false);
-					GSON.getAdapter(JsonElement.class).read(reader);
-					if (reader.peek() != JsonToken.END_DOCUMENT) {
+					reader.setStrictness(Strictness.STRICT);
+					JsonElement value = GSON.getAdapter(JsonElement.class).read(reader);
+					if (!value.isJsonObject()) {
+						errors.add(relative(root, file) + ": the top-level value must be a JSON object");
+					} else if (reader.peek() != JsonToken.END_DOCUMENT) {
 						errors.add(relative(root, file) + ": unexpected content after the JSON value");
 					}
 				} catch (IOException | JsonParseException | IllegalStateException e) {
