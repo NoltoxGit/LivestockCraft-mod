@@ -1,5 +1,14 @@
 @AGENTS.md
 
+## Every change goes through a pull request
+
+- Never push to `main` directly, even for a one-line fix or a docs change, and even when the
+  account could bypass the branch ruleset.
+- Work on a branch, open a pull request, and merge it only once its required checks pass.
+- Why: CI, CodeQL and the other checks run on pull requests, and OpenSSF Scorecard
+  (CI-Tests, SAST, Code-Review) only counts changes merged through a pull request.
+- The only exception is the `release` workflow, which commits the release and tags it.
+
 ## Code exploration with Graphify
 
 The repository is indexed in Graphify (`repository_id`: `NoltoxGit/LivestockCraft-mod`).
