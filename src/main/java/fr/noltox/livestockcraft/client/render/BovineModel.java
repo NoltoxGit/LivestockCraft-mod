@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.client.render;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
@@ -11,51 +12,57 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Bovine model: the calf, the wild aurochs, or the tamed aurochs once fed. Adults share the aurochs animations, the
- * calf has its own. Each has a second texture with closed eyes, for sleep. The head bone
- * follows the look direction, except while grazing (the graze animation then drives the head alone) and during a
- * strike (the look is added on top of it).
+ * Bovine model: the calf, the wild aurochs, or the tamed look of its domestication stage. Each look has its own model
+ * and textures for open and closed eyes. The tamed aurochs reuses the wild aurochs animations, while later stages
+ * and calves have their own. The head bone follows the look direction, except while grazing (the graze animation
+ * then drives the head alone) and during a strike (the look is added on top of it).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
-	private final ResourceLocation tamedModel = buildFormattedModelPath(LivestockCraft.id("aurochs_tame"));
-	private final ResourceLocation babyModel = buildFormattedModelPath(LivestockCraft.id("aurochs_baby"));
-	private final ResourceLocation babyAnimation = buildFormattedAnimationPath(LivestockCraft.id("aurochs_baby"));
-	private final EyeTextures wildTextures = eyeTextures("aurochs");
-	private final EyeTextures tamedTextures = eyeTextures("aurochs_tame");
-	private final EyeTextures babyTextures = eyeTextures("aurochs_baby");
+	private final Look wild = look("aurochs", "aurochs");
+	private final Look baby = look("aurochs_baby", "aurochs_baby");
+	private final Look tamed = look("aurochs_tame", "aurochs");
+	/**
+	 * Tamed adult look per stage. A tamed bovine below the stage 2 threshold uses the tamed aurochs. Stages past the
+	 * end of the list use its last look until they get a model of their own.
+	 */
+	private final List<Look> tamedByStage = List.of(tamed, tamed, look("aurochs_stage_2", "aurochs_stage_2"));
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
 	}
 
+	private Look look(String name, String animation) {
+		return new Look(buildFormattedModelPath(LivestockCraft.id(name)),
+			buildFormattedTexturePath(LivestockCraft.id(name)),
+			buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed")),
+			buildFormattedAnimationPath(LivestockCraft.id(animation)));
+	}
+
+	private Look lookOf(BovineEntity animatable) {
+		if (animatable.isBaby()) {
+			return baby;
+		}
+		if (animatable.isWild()) {
+			return wild;
+		}
+		return tamedByStage.get(Math.min(animatable.getStage(), tamedByStage.size() - 1));
+	}
+
 	@Override
 	public ResourceLocation getModelResource(BovineEntity animatable) {
-		if (animatable.isBaby()) {
-			return babyModel;
-		}
-		return animatable.isTamed() ? tamedModel : super.getModelResource(animatable);
+		return lookOf(animatable).model();
 	}
 
 	@Override
 	public ResourceLocation getTextureResource(BovineEntity animatable) {
-		EyeTextures textures = animatable.isBaby() ? babyTextures : animatable.isTamed() ? tamedTextures : wildTextures;
-		return animatable.areEyesClosed() ? textures.closed() : textures.open();
-	}
-
-	/** {@code <name>} and {@code <name>_eyes_full_closed}. */
-	private EyeTextures eyeTextures(String name) {
-		return new EyeTextures(buildFormattedTexturePath(LivestockCraft.id(name)),
-			buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed")));
-	}
-
-	/** The textures of one bovine variant: eyes open, and eyes closed while asleep. */
-	private record EyeTextures(ResourceLocation open, ResourceLocation closed) {
+		Look look = lookOf(animatable);
+		return animatable.areEyesClosed() ? look.closedEyesTexture() : look.openEyesTexture();
 	}
 
 	@Override
 	public ResourceLocation getAnimationResource(BovineEntity animatable) {
-		return animatable.isBaby() ? babyAnimation : super.getAnimationResource(animatable);
+		return lookOf(animatable).animation();
 	}
 
 	@Override
@@ -81,5 +88,10 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 			head.setRotX(Mth.lerp(look, head.getRotX(), pitch));
 			head.setRotY(Mth.lerp(look, head.getRotY(), yaw));
 		}
+	}
+
+	/** Resources of one look of the bovine. */
+	private record Look(ResourceLocation model, ResourceLocation openEyesTexture, ResourceLocation closedEyesTexture,
+		ResourceLocation animation) {
 	}
 }
