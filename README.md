@@ -1,30 +1,106 @@
+<div align="center">
+
+<img src="src/main/resources/assets/icon.png" alt="LivestockCraft logo" width="128">
+
 # LivestockCraft
 
-[![build](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml)
-[![CodeQL](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml)
-[![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/TtQK9rnwv3)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/NoltoxGit/LivestockCraft-mod/badge)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
+**Tame wild ancestors, breed them over generations, and watch them become the farm animals we know.**
 
-> **Status: in development.** Only early alpha builds are published; no gameplay yet.
+<b>🇬🇧 English</b> •
+<a href="README.fr.md">🇫🇷 Français</a>
 
-LivestockCraft is a Minecraft mod about breeding and domestication. Wild ancestors
-(for example the aurochs) are tamed over several generations. At each domestication
-stage the animal gets a new model and texture, until it becomes the domestic animal
-we know (the cow).
+[![neoforge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg)](#neoforge)
+[![fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)](#fabric)
+[![geckolib](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/requires/geckolib_vector.svg)](https://modrinth.com/mod/geckolib)
 
-Animals are modelled in [Blockbench](https://www.blockbench.net/) and animated with
-[GeckoLib](https://github.com/bernie-g/geckolib).
+[![Minecraft 1.21.1](docs/badges/minecraft.svg)](#-installation)
+[![java21](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/built-with/java21_vector.svg)](#-building-from-source)
+[![OpenSSF Best Practices](docs/badges/openssf.svg)](https://www.bestpractices.dev/projects/17433)
 
-## Supported versions
+[![changelog](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/documentation/changelog_vector.svg)](CHANGELOG.md)
+[![discord](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg)](https://discord.gg/TtQK9rnwv3)
 
-| Minecraft | Loaders           | Java |
-|-----------|-------------------|------|
-| 1.21.1    | NeoForge, Fabric  | 21   |
+[![Release](https://img.shields.io/github/v/release/NoltoxGit/LivestockCraft-mod?include_prereleases&sort=date&style=plastic&label=release&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/releases)
+[![build](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/build.yml?branch=main&style=plastic&label=build&logo=githubactions&logoColor=white)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/codeql.yml?branch=main&style=plastic&label=CodeQL&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/NoltoxGit/LivestockCraft-mod?style=plastic&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
 
-## Dependencies
+</div>
 
-Install the jar matching your loader, together with the mods below. The game refuses
-to start with a clear error if a required mod is missing or too old.
+> [!WARNING]
+> **Early alpha.** The first animal, the aurochs, is playable, but domestication only goes up
+> to 25% for now. Expect changes between versions and keep backups of your worlds.
+
+## 🐂 About
+
+LivestockCraft is a Minecraft mod about breeding and domestication. Wild ancestors, such as
+the **aurochs**, roam the world. Tame them, breed them over several generations, and each
+domestication stage gives the animal a new model and texture, until it becomes the domestic
+animal we know: the cow.
+
+The mod stays close to vanilla: animals behave like their vanilla cousins, breeding stays
+simple and **farm and automation friendly**, and the values that matter are configurable for
+players and modpack makers. Animals are modelled in [Blockbench](https://www.blockbench.net/)
+and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
+
+## ✨ Features
+
+**The aurochs**, the wild ancestor of cattle:
+
+- 🌍 **Spawns next to vanilla cows**, at a configurable rate.
+- ⚔️ **Wild and proud**: a wild adult charges whoever hurts it. Calves and tamed bovines flee instead.
+- 🌾 **Tamed with wheat**: one wheat makes it passive and starts its domestication at 5%.
+- 🍼 **Breeding across generations**: two bovines at the same rate have a calf one step (5%) above them.
+  Wild aurochs breed with wheat seeds, tamed ones with wheat. Calves play together.
+- 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
+  and sleeps at night with breathing vapor and sounds. Feeding wakes it up.
+- 🥩 **Drops** leather, beef and, rarely, a **bovine horn**.
+
+**Items:**
+
+| Item | Use |
+| ---- | --- |
+| 📘 Bovine Passport | Right-click a bovine to see it in 3D with its breed, domestication rate and age |
+| 🎁 Excellence Pouch | Will pick the quality ("show cattle") family when breeding. Not used yet |
+| 📯 Bovine Horn | Rare drop from adult bovines |
+
+## 🧬 How domestication works
+
+```mermaid
+flowchart LR
+    W["🐂 Wild aurochs<br/>0%"] -- "🌾 wheat" --> T["Tamed<br/>5%"]
+    T -- "🍼 breed" --> C1["Calf<br/>10%"]
+    C1 -- "🍼 breed" --> C2["Calf<br/>15%"]
+    C2 -. "... every birth +5%" .-> B["🐄 Final breed<br/>100%"]
+```
+
+1. **Taming** makes a wild aurochs passive and gives it its tamed look.
+2. **Breeding** two bovines at the **same rate** gives a calf one step higher.
+3. **Stages**: when the rate crosses a stage threshold, the animal gets a new model and texture,
+   closer to the final breed each time.
+
+## 🗺️ Roadmap
+
+- [x] Wild and tamed aurochs, with calves, animations and sounds
+- [x] Domestication rate inherited at each birth, up to 25%
+- [x] Bovine Passport, natural spawns, in-game config screen
+- [ ] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Black Angus)
+- [ ] Two families chosen with the breeding food: quality (Excellence Pouch) or yield (wheat)
+- [ ] Warm and cold aurochs depending on the biome
+- [ ] Quality Milk, an infinite milk with a cooldown
+- [ ] More animals
+
+Ideas and feedback are welcome on [Discord](https://discord.gg/TtQK9rnwv3).
+
+## 📦 Installation
+
+| Minecraft | Loaders | Java |
+| --------- | ------- | ---- |
+| 1.21.1 | NeoForge, Fabric | 21 |
+
+Download the jar for your loader from the [releases](https://github.com/NoltoxGit/LivestockCraft-mod/releases),
+and install it with the mods below. The game refuses to start with a clear error if a required
+mod is missing or too old.
 
 ### NeoForge
 
@@ -42,13 +118,25 @@ to start with a clear error if a required mod is missing or too old.
 | [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Required | 4.9.4 |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | Optional (mod list and config screen) | any |
 
-GeckoLib must be a 4.x version (GeckoLib 5 is not supported). Alpha builds up to
-`v26.48.1-alpha` did not need it yet.
+> [!NOTE]
+> GeckoLib must be a **4.x** version: GeckoLib 5 is not supported. Alpha builds up to
+> `v26.48.1-alpha` did not need it yet.
 
-Minimum versions come from `stonecutter.properties.toml` and are enforced by the
-generated `fabric.mod.json` / `neoforge.mods.toml`.
+## ⚙️ Configuration
 
-## Building
+Settings live in `config/livestockcraft.toml`, written with a comment for each option on the
+first launch. They can also be changed in game, from the mod list (Mod Menu on Fabric).
+Changes apply after restarting the game.
+
+| Option | Default | What it does |
+| ------ | ------- | ------------ |
+| Stage thresholds | `0, 5, 25, 50, 75` | Domestication rate (%) at which each of the 5 stages starts |
+| Steps gained per birth | `1` | How many 5% steps a calf gains over its parents |
+| Bovine spawn rate | `1.0` | How often bovines spawn compared to vanilla cows (`0` = never) |
+| Fewer vanilla cows | `false` | Halves vanilla cow spawns where bovines spawn |
+| Milking cooldown | `60` s | Not used yet: milking comes in a later version |
+
+## 🛠️ Building from source
 
 ```bash
 ./gradlew build                        # build every loader
@@ -67,11 +155,16 @@ Mod metadata (`fabric.mod.json`, `neoforge.mods.toml`) is generated at build tim
 Models, animations and textures follow the Blockbench to GeckoLib workflow described in
 [docs/geckolib-workflow.md](docs/geckolib-workflow.md).
 
-## Versioning and releases
+## 🔖 Versioning and releases
 
 LivestockCraft uses [CalVer](https://calver.org/) `YY.0W.MINOR`, based on the ISO week:
 `26.48.0` is the first release of week 48 of 2026, `26.48.1` the next one in the same
 week. Pre-releases end with `-alpha` or `-beta`. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+<details>
+<summary><b>Making a release (maintainers)</b></summary>
+
+<br>
 
 Releases are created from GitHub: **Actions > release > Run workflow**, pick a channel
 (`alpha`, `beta` or `release`). The workflow computes the version, updates
@@ -95,7 +188,9 @@ Publishing to Modrinth and CurseForge needs these repository settings
 | `PUB_MODRINTH_TOKEN` | Secret | Modrinth personal access token |
 | `PUB_CURSEFORGE_TOKEN` | Secret | CurseForge API token |
 
-## Contributing
+</details>
+
+## 🤝 Contributing
 
 Questions, ideas and feedback are welcome on [Discord](https://discord.gg/TtQK9rnwv3).
 
@@ -104,7 +199,7 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for the setup,
 [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately, as described in
 [SECURITY.md](SECURITY.md).
 
-## License
+## 📄 License
 
 [MIT](LICENSE). The build setup is based on
 [rotgruengelb/stonecutter-mod-template](https://github.com/rotgruengelb/stonecutter-mod-template).
