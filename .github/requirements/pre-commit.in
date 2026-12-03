@@ -1,0 +1,4 @@
+# Tools installed by the pre-commit workflow. Lock file: pre-commit.txt
+# Regenerate it with:
+#   uv pip compile .github/requirements/pre-commit.in --generate-hashes --python-version 3.13 --python-platform linux -o .github/requirements/pre-commit.txt
+pre-commit==4.7.0

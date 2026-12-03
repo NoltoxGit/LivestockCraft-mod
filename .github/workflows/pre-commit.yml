@@ -31,8 +31,9 @@ jobs:
         with:
           python-version: '3.13'
 
+      # Every package is pinned by hash (.github/requirements/pre-commit.txt, updated by Dependabot).
       - name: Install pre-commit
-        run: python -m pip install pre-commit==4.7.0
+        run: python -m pip install --require-hashes -r .github/requirements/pre-commit.txt
 
       - name: Run hooks
         env:
