@@ -7,6 +7,39 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.49.4-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.3-alpha...v26.49.4-alpha) - 2026-12-03
+
+### ✨ Features
+
+- Make bovine horns a rare drop ([c98c40c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c98c40cdb0f7df289533db5fce8d943a375399f5))
+- Add official sleep animations with breathing vapor and sounds ([659bb94](https://github.com/NoltoxGit/LivestockCraft-mod/commit/659bb94b2dee7df2f5cc6843ad87963d52f7d35a))
+
+### 🐛 Bug fixes
+
+- Fix resource tests failing to compile with Gson 2.15 ([66d6e90](https://github.com/NoltoxGit/LivestockCraft-mod/commit/66d6e9060e7b2a958bcdabea648c7764c5669f34))
+- Fix bovines fleeing for minutes after being reloaded ([d66df0d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d66df0df080f03e201c5040f39ca565d77761a3a))
+
+### 🎨 Models, textures and assets
+
+- Apply the official aurochs model and item textures ([b2ea3a5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b2ea3a5978154731c7d68b9cf55f0d5056450177))
+
+### 🔧 Configuration
+
+- Allow space indentation in generated requirements files ([28376e9](https://github.com/NoltoxGit/LivestockCraft-mod/commit/28376e99e0fa115af579ced79c5f17d9e6846aaf))
+
+### 🪛 Build and dependencies
+
+- Bump com.google.code.gson:gson ([83c1676](https://github.com/NoltoxGit/LivestockCraft-mod/commit/83c1676fe6a24135614aca59972638dc2492463b))
+
+### 👷 CI
+
+- Validate the Gradle wrapper checksum in the build workflow ([04c3f0f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/04c3f0f52e59a27153530a7405e6d71449f79286))
+- Install pre-commit from a hash-pinned requirements file ([ddaf2c9](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ddaf2c98670179d9447a97e93b0d9a73827870c3))
+- Push release commits and tags with a deploy key ([fa279b2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/fa279b2af0b83955ae4e826cac804017aa1927aa))
+
+### 📝 Documentation
+
+- Require pull requests for every change in CLAUDE.md ([1b94332](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1b94332b00af8aca67e39407463ad24416f2b4ff))
 ## [26.49.3-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.2-alpha...v26.49.3-alpha) - 2026-12-02
 
 ### ✨ Features
