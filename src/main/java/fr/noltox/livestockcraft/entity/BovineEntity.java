@@ -235,7 +235,18 @@ public class BovineEntity extends Animal implements GeoEntity {
 		// Above tempting, following and grazing, so only panic, a charge or being woken up ends the sleep.
 		goalSelector.addGoal(2, new SleepGoal(this, SLEEP_CHANCE, STAND_UP_TICKS));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
-		goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
+		// The vanilla goal sets no flags, so the sleep does not block it: a sleeping calf would slide after its parent.
+		goalSelector.addGoal(4, new FollowParentGoal(this, 1.25) {
+			@Override
+			public boolean canUse() {
+				return !isAsleep() && super.canUse();
+			}
+
+			@Override
+			public boolean canContinueToUse() {
+				return !isAsleep() && super.canContinueToUse();
+			}
+		});
 		// Same priority as following the parent: neither interrupts the other.
 		goalSelector.addGoal(4, new CalfPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
 		goalSelector.addGoal(5, new GrazeGoal(this, GRAZE_TICKS, GRAZE_BITE_TICK, GRAZE_CHANCE));
