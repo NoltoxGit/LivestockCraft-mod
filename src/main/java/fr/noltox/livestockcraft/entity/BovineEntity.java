@@ -12,6 +12,9 @@ import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -152,6 +155,27 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** One chance in this many for a breath to be heard, so a sleeping herd does not breathe in chorus. */
 	private static final int BREATH_SOUND_CHANCE = 2;
 	private static final float BREATH_VOLUME = 0.3F;
+	/** Ticks of a graze during which the head is down and chews (misc.eat, 0.7 s to 4.2 s, after the transition). */
+	private static final int GRAZE_CHEW_START = 20;
+	private static final int GRAZE_CHEW_END = 80;
+	/** One mouthful of crumbs every this many ticks while chewing. */
+	private static final int GRAZE_CHEW_INTERVAL = 8;
+	/** Muzzle of a grazing adult, near the ground, in blocks ahead of and above its position. */
+	private static final double ADULT_GRAZE_FORWARD = 1.0;
+	private static final double ADULT_GRAZE_UP = 0.3;
+	/** Muzzle of a grazing calf, model scale included. */
+	private static final double CALF_GRAZE_FORWARD = 0.45;
+	private static final double CALF_GRAZE_UP = 0.15;
+	/** Muzzle of a standing adult, where a fed food crumbles. */
+	private static final double ADULT_MOUTH_FORWARD = 1.2;
+	private static final double ADULT_MOUTH_UP = 1.1;
+	/** Muzzle of a standing calf, model scale included. */
+	private static final double CALF_MOUTH_FORWARD = 0.5;
+	private static final double CALF_MOUTH_UP = 0.45;
+	/** Sleep tick at which the body touches the ground in misc.sleep_start (0.375 s, after the transition). */
+	private static final int LIE_DOWN_DUST_TICK = MOVEMENT_TRANSITION_TICKS + 8;
+	/** Dust particles raised by the body when lying down or getting up. */
+	private static final int BODY_DUST_COUNT = 8;
 	/** Where the "Z" of a sleeping adult appears: above its head, in blocks ahead of and above its position. */
 	private static final double ADULT_ZZZ_FORWARD = 0.9;
 	private static final double ADULT_ZZZ_UP = 1.0;
@@ -178,6 +202,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private int standUpTicks;
 	/** Client only: ticks since this bovine fell asleep, to time its breaths with misc.sleep_loop. */
 	private int sleepTicks;
+	/** Client only: ticks since this bovine started grazing, 0 when it does not graze. */
+	private int grazeTicks;
 	/** Client only: value of {@link #sleepTicks} at the next breath out. */
 	private float nextBreathTick;
 
@@ -292,12 +318,19 @@ public class BovineEntity extends Animal implements GeoEntity {
 		super.tick();
 		if (level().isClientSide) {
 			if (standUpTicks > 0) {
+				if (standUpTicks == STAND_UP_TICKS) {
+					raiseBodyDust();
+				}
 				standUpTicks--;
 			}
 			updateGrazeBlend();
 			if (isAsleep()) {
 				tickSleepBreath();
+				if (sleepTicks == LIE_DOWN_DUST_TICK) {
+					raiseBodyDust();
+				}
 			}
+			tickGrazeCrumbs();
 		}
 	}
 
@@ -376,6 +409,60 @@ public class BovineEntity extends Animal implements GeoEntity {
 			level().playLocalSound(getX(), getY(), getZ(), ModSounds.BOVINE_SLEEP.get(), getSoundSource(), BREATH_VOLUME,
 				getVoicePitch(), false);
 		}
+	}
+
+	/** Client side, while grazing: crumbs of the eaten block fall from the muzzle as the bovine chews. */
+	private void tickGrazeCrumbs() {
+		grazeTicks = isGrazing() ? grazeTicks + 1 : 0;
+		if (grazeTicks < GRAZE_CHEW_START || grazeTicks > GRAZE_CHEW_END || grazeTicks % GRAZE_CHEW_INTERVAL != 0) {
+			return;
+		}
+		BlockState ground = level().getBlockState(blockPosition().below());
+		if (ground.isAir()) {
+			return;
+		}
+		spawnAtMuzzle(new BlockParticleOption(ParticleTypes.BLOCK, ground), 2, yBodyRot,
+			isBaby() ? CALF_GRAZE_FORWARD : ADULT_GRAZE_FORWARD, isBaby() ? CALF_GRAZE_UP : ADULT_GRAZE_UP);
+	}
+
+	/** Client side: dust of the ground under the body, as the bovine lies down or gets up. */
+	private void raiseBodyDust() {
+		BlockState ground = level().getBlockState(blockPosition().below());
+		if (ground.isAir()) {
+			return;
+		}
+		BlockParticleOption dust = new BlockParticleOption(ParticleTypes.BLOCK, ground);
+		for (int i = 0; i < BODY_DUST_COUNT; i++) {
+			level().addParticle(dust, getRandomX(1.0), getY() + 0.1, getRandomZ(1.0),
+				random.nextGaussian() * 0.05, 0.1, random.nextGaussian() * 0.05);
+		}
+	}
+
+	/** Client side: {@code count} particles at the muzzle, {@code forward} blocks along {@code yaw}. */
+	private void spawnAtMuzzle(ParticleOptions particle, int count, float yaw,
+		double forward, double up) {
+		double dirX = -Mth.sin(yaw * Mth.DEG_TO_RAD);
+		double dirZ = Mth.cos(yaw * Mth.DEG_TO_RAD);
+		for (int i = 0; i < count; i++) {
+			level().addParticle(particle, getX() + dirX * forward, getY() + up, getZ() + dirZ * forward,
+				random.nextGaussian() * 0.03, 0.05, random.nextGaussian() * 0.03);
+		}
+	}
+
+	/**
+	 * Fed by a player (taming, breeding or growing food): crumbs of the food fall from the muzzle, as when a player
+	 * eats. Sent by the server, like the vanilla eating particles.
+	 */
+	@Override
+	protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
+		if (level() instanceof ServerLevel server && !stack.isEmpty()) {
+			float yaw = yHeadRot * Mth.DEG_TO_RAD;
+			double forward = isBaby() ? CALF_MOUTH_FORWARD : ADULT_MOUTH_FORWARD;
+			server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.copyWithCount(1)),
+				getX() - Mth.sin(yaw) * forward, getY() + (isBaby() ? CALF_MOUTH_UP : ADULT_MOUTH_UP),
+				getZ() + Mth.cos(yaw) * forward, 8, 0.1, 0.05, 0.1, 0.05);
+		}
+		super.usePlayerItem(player, hand, stack);
 	}
 
 	/** Set by {@link CalfPlayGoal} on the server. */
