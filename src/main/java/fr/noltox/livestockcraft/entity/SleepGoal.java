@@ -1,6 +1,9 @@
 package fr.noltox.livestockcraft.entity;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.Level;
 
 import java.util.EnumSet;
 
@@ -47,8 +50,17 @@ public final class SleepGoal extends Goal {
 	}
 
 	private boolean canSleep() {
-		return bovine.level().isNight() && !bovine.isWakeCooldownActive() && !bovine.isInLove() && !bovine.isInWater()
-			&& bovine.getTarget() == null && bovine.getLastHurtByMob() == null;
+		Level level = bovine.level();
+		// Day time, not Level.isNight: that one follows the sky light, which a daytime thunderstorm darkens enough.
+		return !level.dimensionType().hasFixedTime() && SleepSchedule.isNight(level.getDayTime())
+			&& !bovine.isWakeCooldownActive() && !bovine.isInLove() && !bovine.isInWater() && !bovine.isPassenger()
+			&& !isPulledByLeash() && bovine.getTarget() == null && bovine.getLastHurtByMob() == null;
+	}
+
+	/** Whether the leash is taut enough to drag the bovine: it would slide lying down, so it gets up instead. */
+	private boolean isPulledByLeash() {
+		Entity holder = bovine.getLeashHolder();
+		return holder != null && bovine.distanceTo(holder) > Leashable.LEASH_ELASTIC_DIST;
 	}
 
 	@Override
@@ -62,6 +74,10 @@ public final class SleepGoal extends Goal {
 	@Override
 	public void tick() {
 		if (lying) {
+			// A lying bovine does not move, even if a path was left over from before it lay down.
+			if (!bovine.getNavigation().isDone()) {
+				bovine.getNavigation().stop();
+			}
 			// Morning, or woken up by the bovine itself (fed, hurt): asleep is then already false.
 			if (!bovine.isAsleep() || !canSleep()) {
 				bovine.setAsleep(false);
