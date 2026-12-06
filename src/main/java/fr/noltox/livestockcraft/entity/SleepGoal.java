@@ -62,6 +62,10 @@ public final class SleepGoal extends Goal {
 	@Override
 	public void tick() {
 		if (lying) {
+			// A goal without flags (following the parent) may still have started a path: a lying bovine does not move.
+			if (!bovine.getNavigation().isDone()) {
+				bovine.getNavigation().stop();
+			}
 			// Morning, or woken up by the bovine itself (fed, hurt): asleep is then already false.
 			if (!bovine.isAsleep() || !canSleep()) {
 				bovine.setAsleep(false);
