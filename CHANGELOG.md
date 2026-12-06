@@ -7,6 +7,34 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.49.5-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.4-alpha...v26.49.5-alpha) - 2026-12-06
+
+### ✨ Features
+
+- Close sleeping bovine eyes and add a Zzz particle ([4b0900e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4b0900e74971e4ed2e8d5cce78e18137ba1fa1e2))
+- Simplify sleeping eyes and add vanilla action particles (#18) ([7ec4192](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7ec4192c01f8b3a8d4f7f512f24276ba1ea6b6ca))
+
+### 🐛 Bug fixes
+
+- Fix sleep start animation playing twice ([63650d4](https://github.com/NoltoxGit/LivestockCraft-mod/commit/63650d44e56512105b69d1915150d5bc83b425dc))
+- Fix aurochs snapping up between sleep start and sleep loop ([a7cfa6b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a7cfa6b9904f80aaeb812914198fcd5da1552005))
+
+### 🔥 Removals
+
+- Remove the breath vapor particle of sleeping bovines ([578a352](https://github.com/NoltoxGit/LivestockCraft-mod/commit/578a352e022350e9578228de26cf9af1658fd2fc))
+
+### 🪛 Build and dependencies
+
+- Update the Gradle wrapper to 9.9.3 ([a78839a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a78839a0fe21af0c387db3e8f561d55805ab3678))
+
+### 👷 CI
+
+- Build pushes only on main to stop duplicate branch builds ([2e0684b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/2e0684b29c71f665a476b24f8587007bcfb7f0eb))
+
+### 📝 Documentation
+
+- Refresh the README and add a French translation (#14) ([7d134c7](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7d134c7d0852d1ac985251f99293634f756873e4))
+- Bold the current language in the README switch (#15) ([8941906](https://github.com/NoltoxGit/LivestockCraft-mod/commit/8941906daf8b91c584ef3982124062d4441dee94))
 ## [26.49.4-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.3-alpha...v26.49.4-alpha) - 2026-12-03
 
 ### ✨ Features
