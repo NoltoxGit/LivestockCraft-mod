@@ -659,7 +659,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 		// smoothly, except into the stand-up, which starts from the sleeping pose.
 		controllers.add(new AnimationController<>(this, "movement", MOVEMENT_TRANSITION_TICKS, state -> {
 			boolean standingUp = !state.isMoving() && !isAsleep() && isStandingUp();
-			state.getController().transitionLength(standingUp ? 0 : MOVEMENT_TRANSITION_TICKS);
+			// Between misc.sleep_start and misc.sleep_loop, GeckoLib transitions from the bone snapshots taken before
+			// lying down, which snaps the bovine up and lies it down again: no transition once the entry one is over.
+			boolean lyingDown = isAsleep() && sleepTicks >= MOVEMENT_TRANSITION_TICKS;
+			state.getController().transitionLength(standingUp || lyingDown ? 0 : MOVEMENT_TRANSITION_TICKS);
 			// Asleep first: the speed left from walking, or a push, must not switch to the walk and restart
 			// misc.sleep_start when it switches back.
 			if (isAsleep()) {
