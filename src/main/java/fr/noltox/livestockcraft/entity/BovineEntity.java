@@ -8,6 +8,7 @@ import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.domestication.PathRegistry;
 import fr.noltox.livestockcraft.registry.ModEntities;
+import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
 import net.minecraft.core.BlockPos;
@@ -159,6 +160,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** Muzzle of a sleeping calf, model scale included. */
 	private static final double CALF_MUZZLE_FORWARD = 0.45;
 	private static final double CALF_MUZZLE_UP = 0.1;
+	/** Where the "Z" of a sleeping adult appears: above its head, in blocks ahead of and above its position. */
+	private static final double ADULT_ZZZ_FORWARD = 0.9;
+	private static final double ADULT_ZZZ_UP = 1.0;
+	/** Above the head of a sleeping calf, model scale included. */
+	private static final double CALF_ZZZ_FORWARD = 0.35;
+	private static final double CALF_ZZZ_UP = 0.55;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
@@ -325,7 +332,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 		super.onSyncedDataUpdated(key);
 		if (DATA_ASLEEP.equals(key) && level().isClientSide) {
 			if (isAsleep()) {
-				sleepTicks = 0;
+				// A bovine already asleep when this client loads it lies with its eyes closed at once.
+				sleepTicks = tickCount == 0 ? SLEEP_LOOP_START_TICKS : 0;
 				nextBreathTick = SLEEP_LOOP_START_TICKS + EXHALE_PHASE * breathTicks();
 				BlockPos pos = blockPosition();
 				coldBreath = level().getBiome(pos).value().coldEnoughToSnow(pos);
@@ -347,6 +355,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return standUpTicks > 0;
 	}
 
+	/** Client only: how open the eyes are, for the renderer. */
+	public EyePhase getEyePhase() {
+		return EyePhase.of(isAsleep(), sleepTicks, standUpTicks, isRunning());
+	}
+
 	private float breathTicks() {
 		return isBaby() ? CALF_BREATH_TICKS : ADULT_BREATH_TICKS;
 	}
@@ -361,8 +374,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	}
 
 	/**
-	 * Client side: a puff of vapor from the muzzle, thicker in the cold, and now and then a deep breath. Both are
-	 * cosmetic, so they are not sent by the server.
+	 * Client side: a puff of vapor from the muzzle, thicker in the cold, a "Z" above the head, and now and then a deep
+	 * breath. All are cosmetic, so they are not sent by the server.
 	 */
 	private void breatheOut() {
 		double forward = isBaby() ? CALF_MUZZLE_FORWARD : ADULT_MUZZLE_FORWARD;
@@ -375,6 +388,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 			level().addParticle(ParticleTypes.WHITE_SMOKE, getX() + dirX * forward, getY() + up, getZ() + dirZ * forward,
 				dirX * 0.02 + random.nextGaussian() * 0.005, 0.01, dirZ * 0.02 + random.nextGaussian() * 0.005);
 		}
+		double zzzForward = isBaby() ? CALF_ZZZ_FORWARD : ADULT_ZZZ_FORWARD;
+		level().addParticle(ModParticles.SLEEP_ZZZ.get(), getX() + dirX * zzzForward,
+			getY() + (isBaby() ? CALF_ZZZ_UP : ADULT_ZZZ_UP), getZ() + dirZ * zzzForward, 0.0, 0.0, 0.0);
 		if (random.nextInt(BREATH_SOUND_CHANCE) == 0) {
 			level().playLocalSound(getX(), getY(), getZ(), ModSounds.BOVINE_SLEEP.get(), getSoundSource(), BREATH_VOLUME,
 				getVoicePitch(), false);

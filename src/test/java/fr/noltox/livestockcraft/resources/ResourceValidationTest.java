@@ -39,6 +39,8 @@ class ResourceValidationTest {
 	private static final Path RESOURCES = folder("livestockcraft.resources");
 	private static final Path GENERATED = folder("livestockcraft.generatedResources");
 	private static final Path ASSETS = RESOURCES.resolve("assets").resolve(NAMESPACE);
+	/** Sleeping textures every entity model has, besides its own: BovineModel picks them by eye phase. */
+	private static final List<String> EYE_SUFFIXES = List.of("_eyes_half_closed", "_eyes_full_closed");
 
 	private static Path folder(String property) {
 		String value = Objects.requireNonNull(System.getProperty(property),
@@ -65,7 +67,8 @@ class ResourceValidationTest {
 	 * GeckoLib's DefaultedEntityGeoModel resolves {@code geo/entity/<name>.geo.json},
 	 * {@code textures/entity/<name>.png} and {@code animations/entity/<name>.animation.json}.
 	 * A variant such as {@code aurochs_tame} has its own model and texture and may reuse the
-	 * animations of its base name ({@code aurochs}).
+	 * animations of its base name ({@code aurochs}). Each model also has a texture per closed eye
+	 * phase, such as {@code aurochs_eyes_full_closed}.
 	 */
 	@Test
 	void entityModelsHaveTheirTextureAndAnimationsAndNothingIsOrphaned() throws IOException {
@@ -75,6 +78,11 @@ class ResourceValidationTest {
 	@Test
 	void itemModelTexturesExistAndEveryItemTextureIsUsed() throws IOException {
 		assertEquals(List.of(), itemModelErrors());
+	}
+
+	@Test
+	void particleTexturesExistAndEveryParticleTextureIsUsed() throws IOException {
+		assertEquals(List.of(), particleErrors());
 	}
 
 	private static List<String> invalidJsonFiles() throws IOException {
@@ -122,17 +130,23 @@ class ResourceValidationTest {
 		Set<String> textures = names(ASSETS.resolve("textures/entity"), ".png");
 		Set<String> animations = names(ASSETS.resolve("animations/entity"), ".animation.json");
 		List<String> errors = new ArrayList<>();
+		Set<String> expectedTextures = new TreeSet<>();
 		for (String model : models) {
-			if (!textures.contains(model)) {
-				errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + model + ".png");
+			List<String> modelTextures = new ArrayList<>(List.of(model));
+			EYE_SUFFIXES.forEach(suffix -> modelTextures.add(model + suffix));
+			for (String texture : modelTextures) {
+				if (!textures.contains(texture)) {
+					errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + texture + ".png");
+				}
 			}
+			expectedTextures.addAll(modelTextures);
 			if (baseNames(model).stream().noneMatch(animations::contains)) {
 				errors.add("geo/entity/" + model + ".geo.json has no animations/entity/<name>.animation.json for "
 					+ baseNames(model));
 			}
 		}
 		for (String texture : textures) {
-			if (!models.contains(texture)) {
+			if (!expectedTextures.contains(texture)) {
 				errors.add("textures/entity/" + texture + ".png is not used by any geo/entity model");
 			}
 		}
@@ -167,6 +181,30 @@ class ResourceValidationTest {
 		for (String texture : names(ASSETS.resolve("textures/item"), ".png")) {
 			if (!referenced.contains("item/" + texture)) {
 				errors.add("textures/item/" + texture + ".png is not used by any item model");
+			}
+		}
+		return errors;
+	}
+
+	private static List<String> particleErrors() throws IOException {
+		Set<String> referenced = new TreeSet<>();
+		List<String> errors = new ArrayList<>();
+		for (Path particle : files(ASSETS.resolve("particles"), ".json")) {
+			for (JsonElement texture : jsonObject(particle).getAsJsonArray("textures")) {
+				String id = texture.getAsString();
+				if (!id.startsWith(NAMESPACE + ":")) {
+					continue; // vanilla or another mod's texture
+				}
+				String path = id.substring(NAMESPACE.length() + 1);
+				referenced.add(path);
+				if (!Files.isRegularFile(ASSETS.resolve("textures/particle").resolve(path + ".png"))) {
+					errors.add("particles/" + particle.getFileName() + " uses missing texture " + id);
+				}
+			}
+		}
+		for (String texture : names(ASSETS.resolve("textures/particle"), ".png")) {
+			if (!referenced.contains(texture)) {
+				errors.add("textures/particle/" + texture + ".png is not used by any particle");
 			}
 		}
 		return errors;

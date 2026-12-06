@@ -1,12 +1,18 @@
 package fr.noltox.livestockcraft.client;
 
+import fr.noltox.livestockcraft.client.particle.SleepZzzParticle;
 import fr.noltox.livestockcraft.client.render.BovineRenderer;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.registry.ModEntities;
+import fr.noltox.livestockcraft.registry.ModParticles;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import java.util.function.Function;
 
 /** Client-only setup shared by both loaders. Never referenced from common code. */
 public final class LivestockCraftClient {
@@ -19,6 +25,11 @@ public final class LivestockCraftClient {
 		<T extends Entity> void register(EntityType<? extends T> type, EntityRendererProvider<T> provider);
 	}
 
+	/** Loader hook for particle provider registration, for particles whose sprites come from a JSON file. */
+	public interface ParticleRegistrar {
+		void register(SimpleParticleType type, Function<SpriteSet, ParticleProvider<SimpleParticleType>> provider);
+	}
+
 	/** Client setup shared by both loaders, called once from the client entrypoint. */
 	public static void init() {
 		BovinePassportItem.setScreenOpener(bovine -> Minecraft.getInstance().setScreen(new BovinePassportScreen(bovine)));
@@ -26,5 +37,9 @@ public final class LivestockCraftClient {
 
 	public static void registerRenderers(RendererRegistrar registrar) {
 		registrar.register(ModEntities.BOVINE.get(), BovineRenderer::new);
+	}
+
+	public static void registerParticles(ParticleRegistrar registrar) {
+		registrar.register(ModParticles.SLEEP_ZZZ.get(), SleepZzzParticle.Provider::new);
 	}
 }

@@ -11,6 +11,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 @EventBusSubscriber(modid = LivestockCraft.MOD_ID, value = Dist.CLIENT)
@@ -27,6 +28,11 @@ public class NeoforgeClientEventSubscriber {
 	@SubscribeEvent
 	public static void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
 		LivestockCraftClient.registerRenderers(event::registerEntityRenderer);
+	}
+
+	@SubscribeEvent
+	public static void onRegisterParticleProviders(final RegisterParticleProvidersEvent event) {
+		LivestockCraftClient.registerParticles((type, provider) -> event.registerSpriteSet(type, provider::apply));
 	}
 }
 *///?}
