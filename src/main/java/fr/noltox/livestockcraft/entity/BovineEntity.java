@@ -39,6 +39,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
@@ -62,6 +63,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.EnumSet;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -97,6 +99,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final String TAG_FAMILY = "Family";
 	private static final String TAG_CLIMATE = "Climate";
 	private static final String TAG_LOCK = "LockedStage";
+	/** Ticks left before a woken bovine may sleep again, so a reload does not put it back to bed at once. */
+	private static final String TAG_AWAKE = "AwakeTicks";
 
 	/** True while panicking or charging, so clients play the run animation instead of the walk. */
 	private static final EntityDataAccessor<Boolean> DATA_RUNNING =
@@ -138,8 +142,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final int PLAY_TICKS = 100;
 	/** One chance in this many, per tick, for an idle calf to start playing: about once every 40 s. */
 	private static final int PLAY_CHANCE = 800;
-	/** One chance in this many, per tick, to fall asleep once it is night: within about 5 s. */
-	private static final int SLEEP_CHANCE = 100;
+	/**
+	 * One chance in this many, per tick, to fall asleep once it is night: about 2 min on average, so a herd lies down
+	 * one by one through the evening rather than all at nightfall.
+	 */
+	private static final int SLEEP_CHANCE = 2400;
 	/** How long a bovine stays awake after being woken up at night: 60 s. */
 	private static final int WAKE_TICKS = 1200;
 	/** Length of misc.sleep_stop (0.58 s): a woken bovine stays still while it gets up. */
@@ -261,19 +268,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 		// Above tempting, following and grazing, so only panic, a charge or being woken up ends the sleep.
 		goalSelector.addGoal(2, new SleepGoal(this, SLEEP_CHANCE, STAND_UP_TICKS));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
-		// The vanilla goal sets no flags, so the sleep does not block it: a sleeping calf would slide after its parent.
-		goalSelector.addGoal(4, new FollowParentGoal(this, 1.25) {
-			@Override
-			public boolean canUse() {
-				return !isAsleep() && super.canUse();
-			}
-
-			@Override
-			public boolean canContinueToUse() {
-				return !isAsleep() && super.canContinueToUse();
-			}
-		});
-		// Same priority as following the parent: neither interrupts the other.
+		// The vanilla goal sets no flags, so it would run along any other goal: a sleeping calf would slide after its
+		// parent, and a playing calf would be pulled back to it. With MOVE, the sleep interrupts it and the play
+		// (same priority) cannot be interrupted by it, nor interrupt it.
+		FollowParentGoal followParent = new FollowParentGoal(this, 1.25);
+		followParent.setFlags(EnumSet.of(Goal.Flag.MOVE));
+		goalSelector.addGoal(4, followParent);
 		goalSelector.addGoal(4, new CalfPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
 		goalSelector.addGoal(5, new GrazeGoal(this, GRAZE_TICKS, GRAZE_BITE_TICK, GRAZE_CHANCE));
 		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
@@ -699,6 +699,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 		getFamily().ifPresent(family -> tag.putString(TAG_FAMILY, family.id()));
 		tag.putString(TAG_CLIMATE, getClimate().id());
 		getLock().ifPresent(stage -> tag.putInt(TAG_LOCK, stage));
+		long awake = awakeUntil - level().getGameTime();
+		if (awake > 0) {
+			tag.putInt(TAG_AWAKE, (int) awake);
+		}
 	}
 
 	@Override
@@ -712,6 +716,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		setClimate(Climate.byId(tag.getString(TAG_CLIMATE)).orElse(Climate.WARM));
 		int lock = tag.contains(TAG_LOCK, Tag.TAG_INT) ? tag.getInt(TAG_LOCK) : -1;
 		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
+		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
 	}
 
 	// --- Sounds (vanilla cow) ---
