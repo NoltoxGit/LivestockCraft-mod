@@ -9,7 +9,9 @@ name: build
 #   skipped with `if:`. A whole workflow skipped by path filters would leave a
 #   required status check pending forever, while a job skipped by `if:` passes.
 on:
+  # Branches are built by their pull request: building their pushes too would run every build twice.
   push:
+    branches: [ main ]
     paths-ignore:
       - '**.md'
       - 'docs/**'
