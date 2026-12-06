@@ -5,6 +5,7 @@ import fr.noltox.livestockcraft.config.LivestockCraftConfig;
 import fr.noltox.livestockcraft.platform.Platform;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
+import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +43,7 @@ public class LivestockCraft {
 		ModEntities.init();
 		ModItems.init();
 		ModSounds.init();
+		ModParticles.init();
 	}
 
 	/** Values from {@code livestockcraft.toml}, loaded once at startup. */
