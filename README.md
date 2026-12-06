@@ -53,7 +53,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 - 🍼 **Breeding across generations**: two bovines at the same rate have a calf one step (5%) above them.
   Wild aurochs breed with wheat seeds, tamed ones with wheat. Calves play together.
 - 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
-  and sleeps at night with breathing vapor and sounds. Feeding wakes it up.
+  and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Feeding wakes it up.
 - 🥩 **Drops** leather, beef and, rarely, a **bovine horn**.
 
 **Items:**

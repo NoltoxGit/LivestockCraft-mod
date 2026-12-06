@@ -152,14 +152,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** One chance in this many for a breath to be heard, so a sleeping herd does not breathe in chorus. */
 	private static final int BREATH_SOUND_CHANCE = 2;
 	private static final float BREATH_VOLUME = 0.3F;
-	/** Breath vapor puffs: one in mild weather, more where it is cold enough to snow. */
-	private static final int COLD_BREATH_PUFFS = 3;
-	/** Muzzle of a sleeping adult, in blocks ahead of and above its position (misc.sleep_loop pose). */
-	private static final double ADULT_MUZZLE_FORWARD = 1.1;
-	private static final double ADULT_MUZZLE_UP = 0.2;
-	/** Muzzle of a sleeping calf, model scale included. */
-	private static final double CALF_MUZZLE_FORWARD = 0.45;
-	private static final double CALF_MUZZLE_UP = 0.1;
 	/** Where the "Z" of a sleeping adult appears: above its head, in blocks ahead of and above its position. */
 	private static final double ADULT_ZZZ_FORWARD = 0.9;
 	private static final double ADULT_ZZZ_UP = 1.0;
@@ -188,8 +180,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private int sleepTicks;
 	/** Client only: value of {@link #sleepTicks} at the next breath out. */
 	private float nextBreathTick;
-	/** Client only: whether the breath shows a thick vapor, resolved once when the bovine falls asleep. */
-	private boolean coldBreath;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -335,8 +325,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 				// A bovine already asleep when this client loads it lies with its eyes closed at once.
 				sleepTicks = tickCount == 0 ? SLEEP_LOOP_START_TICKS : 0;
 				nextBreathTick = SLEEP_LOOP_START_TICKS + EXHALE_PHASE * breathTicks();
-				BlockPos pos = blockPosition();
-				coldBreath = level().getBiome(pos).value().coldEnoughToSnow(pos);
 			} else {
 				standUpTicks = STAND_UP_TICKS;
 			}
@@ -374,20 +362,13 @@ public class BovineEntity extends Animal implements GeoEntity {
 	}
 
 	/**
-	 * Client side: a puff of vapor from the muzzle, thicker in the cold, a "Z" above the head, and now and then a deep
-	 * breath. All are cosmetic, so they are not sent by the server.
+	 * Client side: a "Z" above the head, and now and then a deep breath. Both are cosmetic, so they are not sent by
+	 * the server.
 	 */
 	private void breatheOut() {
-		double forward = isBaby() ? CALF_MUZZLE_FORWARD : ADULT_MUZZLE_FORWARD;
-		double up = isBaby() ? CALF_MUZZLE_UP : ADULT_MUZZLE_UP;
 		float yaw = yBodyRot * Mth.DEG_TO_RAD;
 		double dirX = -Mth.sin(yaw);
 		double dirZ = Mth.cos(yaw);
-		int puffs = coldBreath ? COLD_BREATH_PUFFS : 1;
-		for (int i = 0; i < puffs; i++) {
-			level().addParticle(ParticleTypes.WHITE_SMOKE, getX() + dirX * forward, getY() + up, getZ() + dirZ * forward,
-				dirX * 0.02 + random.nextGaussian() * 0.005, 0.01, dirZ * 0.02 + random.nextGaussian() * 0.005);
-		}
 		double zzzForward = isBaby() ? CALF_ZZZ_FORWARD : ADULT_ZZZ_FORWARD;
 		level().addParticle(ModParticles.SLEEP_ZZZ.get(), getX() + dirX * zzzForward,
 			getY() + (isBaby() ? CALF_ZZZ_UP : ADULT_ZZZ_UP), getZ() + dirZ * zzzForward, 0.0, 0.0, 0.0);

@@ -57,7 +57,8 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
   palier (5 %) au-dessus. Les aurochs sauvages se reproduisent avec des graines de blé, les
   apprivoisés avec du blé. Les veaux jouent ensemble.
 - 🌙 **Vit au rythme du jour et de la nuit** : broute (l'herbe devient de la terre), soulève des
-  particules en courant et dort la nuit, avec buée et respiration. Le nourrir le réveille.
+  particules en courant et dort la nuit, les yeux fermés, avec des « Z » et sa respiration.
+  Le nourrir le réveille.
 - 🥩 **Butin** : cuir, bœuf et, rarement, une **corne de bovin**.
 
 **Objets :**
