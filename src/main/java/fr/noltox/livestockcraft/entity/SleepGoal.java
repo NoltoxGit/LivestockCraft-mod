@@ -8,7 +8,8 @@ import net.minecraft.world.level.Level;
 import java.util.EnumSet;
 
 /**
- * At night a bovine lies down and sleeps until morning, or until it is woken up (fed, hurt, put in love). Once awake
+ * At night a bovine lies down and sleeps until morning, or until it is woken up (fed, hurt, put in love, driven by a
+ * rider). Once awake
  * it stays still while it gets up, so the stand-up animation plays fully, then the goal ends. A woken bovine stays
  * awake for a while, then lies down again if it is still night.
  */
@@ -78,7 +79,11 @@ public final class SleepGoal extends Goal {
 			if (!bovine.getNavigation().isDone()) {
 				bovine.getNavigation().stop();
 			}
-			// Morning, or woken up by the bovine itself (fed, hurt): asleep is then already false.
+			// A rider driving the herd wakes it up: checked every 10 ticks, as the player list is scanned.
+			if (bovine.tickCount % 10 == 0 && HerdGoal.findMount(bovine).isPresent()) {
+				bovine.wakeUp();
+			}
+			// Morning, or woken up by the bovine itself (fed, hurt, a rider): asleep is then already false.
 			if (!bovine.isAsleep() || !canSleep()) {
 				bovine.setAsleep(false);
 				lying = false;

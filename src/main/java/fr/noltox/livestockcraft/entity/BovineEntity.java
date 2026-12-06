@@ -102,7 +102,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** Ticks left before a woken bovine may sleep again, so a reload does not put it back to bed at once. */
 	private static final String TAG_AWAKE = "AwakeTicks";
 
-	/** True while panicking or charging, so clients play the run animation instead of the walk. */
+	/** True while panicking, charging, playing or herded, so clients play the run animation instead of the walk. */
 	private static final EntityDataAccessor<Boolean> DATA_RUNNING =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 	/** True while the graze goal runs on the server, so clients play the graze animation. */
@@ -142,6 +142,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final int PLAY_TICKS = 100;
 	/** One chance in this many, per tick, for an idle calf to start playing: about once every 40 s. */
 	private static final int PLAY_CHANCE = 800;
+	/** Speed modifier of a bovine driven by a rider: faster than a panic, to keep up with a horse. */
+	private static final double HERD_SPEED = 2.5;
 	/**
 	 * One chance in this many, per tick, to fall asleep once it is night: about 2 min on average, so a herd lies down
 	 * one by one through the evening rather than all at nightfall.
@@ -196,6 +198,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private float grazeBlendO;
 	/** Server only: true while {@link CalfPlayGoal} runs. */
 	private boolean playing;
+	/** Server only: true while {@link HerdGoal} runs. */
+	private boolean herded;
 	/** Server only: true while the panic goal runs. */
 	private boolean panicking;
 	/** Server only: game time until which a woken bovine stays awake. */
@@ -267,6 +271,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		// Above tempting, following and grazing, so only panic, a charge or being woken up ends the sleep.
 		goalSelector.addGoal(2, new SleepGoal(this, SLEEP_CHANCE, STAND_UP_TICKS));
+		// Same priority as breeding, so a rider does not break up a pair in love. A sleeping bovine is woken up by
+		// SleepGoal itself, then gets up before running.
+		goalSelector.addGoal(2, new HerdGoal(this, HERD_SPEED));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
 		// The vanilla goal sets no flags, so it would run along any other goal: a sleeping calf would slide after its
 		// parent, and a playing calf would be pulled back to it. With MOVE, the sleep interrupts it and the play
@@ -305,7 +312,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	protected void customServerAiStep() {
 		super.customServerAiStep();
 		// Goals only run on the server: tell clients when to use the run animation. Sent only when it changes.
-		entityData.set(DATA_RUNNING, isPanicking() || getTarget() != null || playing);
+		entityData.set(DATA_RUNNING, isPanicking() || getTarget() != null || playing || herded);
 	}
 
 	/** Same result as vanilla, which scans every goal on each call; this runs every tick, so a flag is cheaper. */
@@ -481,6 +488,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 		this.playing = playing;
 	}
 
+	/** Set by {@link HerdGoal} on the server. */
+	void setHerded(boolean herded) {
+		this.herded = herded;
+	}
+
 	public boolean isGrazing() {
 		return entityData.get(DATA_GRAZING);
 	}
@@ -505,7 +517,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	}
 
 	/** Wakes this bovine up, if asleep, and keeps it awake for {@link #WAKE_TICKS}. Server side only. */
-	private void wakeUp() {
+	void wakeUp() {
 		awakeUntil = level().getGameTime() + WAKE_TICKS;
 		setAsleep(false);
 	}
