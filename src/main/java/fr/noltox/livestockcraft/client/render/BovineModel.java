@@ -2,7 +2,6 @@ package fr.noltox.livestockcraft.client.render;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.entity.BovineEntity;
-import fr.noltox.livestockcraft.entity.EyePhase;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
@@ -13,7 +12,7 @@ import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
  * Bovine model: the calf, the wild aurochs, or the tamed aurochs once fed. Adults share the aurochs animations, the
- * calf has its own. Each has a texture per {@link EyePhase}, to close the eyes while asleep. The head bone
+ * calf has its own. Each has a second texture with closed eyes, for sleep. The head bone
  * follows the look direction, except while grazing (the graze animation then drives the head alone) and during a
  * strike (the look is added on top of it).
  */
@@ -41,25 +40,17 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	@Override
 	public ResourceLocation getTextureResource(BovineEntity animatable) {
 		EyeTextures textures = animatable.isBaby() ? babyTextures : animatable.isTamed() ? tamedTextures : wildTextures;
-		return textures.get(animatable.getEyePhase());
+		return animatable.areEyesClosed() ? textures.closed() : textures.open();
 	}
 
-	/** {@code <name>}, {@code <name>_eyes_half_closed} and {@code <name>_eyes_full_closed}. */
+	/** {@code <name>} and {@code <name>_eyes_full_closed}. */
 	private EyeTextures eyeTextures(String name) {
 		return new EyeTextures(buildFormattedTexturePath(LivestockCraft.id(name)),
-			buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_half_closed")),
 			buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed")));
 	}
 
-	/** The textures of one bovine variant, one per {@link EyePhase}. */
-	private record EyeTextures(ResourceLocation open, ResourceLocation halfClosed, ResourceLocation fullClosed) {
-		ResourceLocation get(EyePhase phase) {
-			return switch (phase) {
-				case OPEN -> open;
-				case HALF_CLOSED -> halfClosed;
-				case FULL_CLOSED -> fullClosed;
-			};
-		}
+	/** The textures of one bovine variant: eyes open, and eyes closed while asleep. */
+	private record EyeTextures(ResourceLocation open, ResourceLocation closed) {
 	}
 
 	@Override

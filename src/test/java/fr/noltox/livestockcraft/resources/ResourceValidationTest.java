@@ -39,8 +39,8 @@ class ResourceValidationTest {
 	private static final Path RESOURCES = folder("livestockcraft.resources");
 	private static final Path GENERATED = folder("livestockcraft.generatedResources");
 	private static final Path ASSETS = RESOURCES.resolve("assets").resolve(NAMESPACE);
-	/** Sleeping textures every entity model has, besides its own: BovineModel picks them by eye phase. */
-	private static final List<String> EYE_SUFFIXES = List.of("_eyes_half_closed", "_eyes_full_closed");
+	/** Sleeping textures every entity model has, besides its own: BovineModel shows them with closed eyes. */
+	private static final List<String> EYE_SUFFIXES = List.of("_eyes_full_closed");
 
 	private static Path folder(String property) {
 		String value = Objects.requireNonNull(System.getProperty(property),
@@ -67,8 +67,8 @@ class ResourceValidationTest {
 	 * GeckoLib's DefaultedEntityGeoModel resolves {@code geo/entity/<name>.geo.json},
 	 * {@code textures/entity/<name>.png} and {@code animations/entity/<name>.animation.json}.
 	 * A variant such as {@code aurochs_tame} has its own model and texture and may reuse the
-	 * animations of its base name ({@code aurochs}). Each model also has a texture per closed eye
-	 * phase, such as {@code aurochs_eyes_full_closed}.
+	 * animations of its base name ({@code aurochs}). Each model also has a texture with closed eyes,
+	 * such as {@code aurochs_eyes_full_closed}.
 	 */
 	@Test
 	void entityModelsHaveTheirTextureAndAnimationsAndNothingIsOrphaned() throws IOException {

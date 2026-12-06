@@ -343,9 +343,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return standUpTicks > 0;
 	}
 
-	/** Client only: how open the eyes are, for the renderer. */
-	public EyePhase getEyePhase() {
-		return EyePhase.of(isAsleep(), sleepTicks, standUpTicks, isRunning());
+	/** Client only: whether the eyes are closed, for the renderer. */
+	public boolean areEyesClosed() {
+		return SleepEyes.closed(isAsleep(), sleepTicks, standUpTicks, isRunning());
 	}
 
 	private float breathTicks() {
