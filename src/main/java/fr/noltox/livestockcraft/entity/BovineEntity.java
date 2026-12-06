@@ -679,11 +679,13 @@ public class BovineEntity extends Animal implements GeoEntity {
 		controllers.add(new AnimationController<>(this, "movement", MOVEMENT_TRANSITION_TICKS, state -> {
 			boolean standingUp = !state.isMoving() && !isAsleep() && isStandingUp();
 			state.getController().transitionLength(standingUp ? 0 : MOVEMENT_TRANSITION_TICKS);
-			if (state.isMoving()) {
-				return state.setAndContinue(isRunning() ? DefaultAnimations.RUN : DefaultAnimations.WALK);
-			}
+			// Asleep first: the speed left from walking, or a push, must not switch to the walk and restart
+			// misc.sleep_start when it switches back.
 			if (isAsleep()) {
 				return state.setAndContinue(SLEEP);
+			}
+			if (state.isMoving()) {
+				return state.setAndContinue(isRunning() ? DefaultAnimations.RUN : DefaultAnimations.WALK);
 			}
 			if (standingUp) {
 				return state.setAndContinue(STAND_UP);
