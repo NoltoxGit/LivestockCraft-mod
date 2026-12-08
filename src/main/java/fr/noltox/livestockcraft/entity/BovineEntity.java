@@ -120,8 +120,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final float BABY_SCALE = 0.55F;
 	/** Temporary breeding cap until breeds beyond Bos taurus have models. */
 	private static final int RATE_CAP = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
-	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
-	private static final float VOICE_PITCH = 0.75F;
+	private static final float ADULT_VOICE_PITCH = 0.75F;
+	private static final float CALF_VOICE_PITCH = 0.9F;
 	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
 	private static final int PANIC_TICKS = 160;
 
@@ -767,10 +767,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return 0.4F;
 	}
 
-	/** Deeper than the vanilla cow, for a heavier animal. Keeps the vanilla random variation and the higher calf voice. */
+	/** Keeps the vanilla pitch variation, with a deeper voice for adults. */
 	@Override
 	public float getVoicePitch() {
-		return super.getVoicePitch() * VOICE_PITCH;
+		return super.getVoicePitch() * (isBaby() ? CALF_VOICE_PITCH : ADULT_VOICE_PITCH);
 	}
 
 	// --- GeckoLib ---
