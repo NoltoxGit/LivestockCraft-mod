@@ -325,9 +325,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public boolean doHurtTarget(Entity target) {
 		boolean hit = super.doHurtTarget(target);
-		if (hit) {
+		if (hit && level() instanceof ServerLevel server) {
 			// Sent by GeckoLib to the clients tracking this bovine.
 			triggerAnim(ACTION_CONTROLLER, STRIKE_TRIGGER);
+			server.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.5), target.getZ(),
+				10, 0.25, 0.25, 0.25, 0.1);
 		}
 		return hit;
 	}
