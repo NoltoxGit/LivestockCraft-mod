@@ -10,7 +10,7 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -48,8 +48,8 @@ public interface Platform {
 	/** A builder for a mod creative tab, to register in {@code CREATIVE_MODE_TAB} through {@link #register}. */
 	CreativeModeTab.Builder creativeTabBuilder();
 
-	/** Appends an item to a vanilla creative tab. */
-	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item);
+	/** Appends item stacks to a vanilla creative tab each time it is built. */
+	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items);
 
 	ModLoader loader();
 

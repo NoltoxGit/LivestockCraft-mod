@@ -59,8 +59,13 @@ public class BovinePassportScreen extends Screen {
 			bovine.isBosTaurus() ? Component.translatable("livestockcraft.breed.bos_taurus")
 				: bovine.getType().getDescription()), x, y, TEXT_COLOR, false);
 		y += LINE_HEIGHT;
+		int rate = bovine.getRate();
 		graphics.drawString(font, Component.translatable("livestockcraft.passport.domestication",
-			bovine.getRate()), x, y, TEXT_COLOR, false);
+			rate), x, y, TEXT_COLOR, false);
+		y += LINE_HEIGHT;
+		graphics.drawString(font, Component.translatable("livestockcraft.passport.status", Component.translatable(
+			rate > 0 ? "livestockcraft.passport.status.domesticated" : "livestockcraft.passport.status.wild")),
+			x, y, TEXT_COLOR, false);
 		y += LINE_HEIGHT;
 		graphics.drawString(font, Component.translatable("livestockcraft.passport.age", Component.translatable(
 			bovine.isBaby() ? "livestockcraft.passport.age.juvenile" : "livestockcraft.passport.age.adult")),

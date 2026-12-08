@@ -7,9 +7,9 @@ package fr.noltox.livestockcraft.entity;
 public final class HerdReach {
 
 	/** Distance at which a moving rider starts pushing a bovine, in blocks. */
-	static final double PUSH_RADIUS = 8.0;
+	static final double PUSH_RADIUS = 10.0;
 	/** A pushed bovine keeps running until the rider is this far, so it does not stutter at the edge of the radius. */
-	static final double KEEP_RADIUS = 10.0;
+	static final double KEEP_RADIUS = 12.0;
 	/** Height difference above which the rider is on another level (a bridge, a cliff) and pushes nothing. */
 	static final double MAX_HEIGHT = 2.0;
 	/** Horizontal mount speed, in blocks per tick, below which the rider counts as standing still. */

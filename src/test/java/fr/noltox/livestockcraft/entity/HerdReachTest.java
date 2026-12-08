@@ -13,6 +13,7 @@ class HerdReachTest {
 	@Test
 	void bovineAheadOfAMovingRiderIsPushed() {
 		assertTrue(HerdReach.isPushed(3.0, 0.0, 1.0, MOVE_X, 0.0, HerdReach.PUSH_RADIUS));
+		assertTrue(HerdReach.isPushed(9.5, 0.0, 0.0, MOVE_X, 0.0, HerdReach.PUSH_RADIUS));
 	}
 
 	@Test
@@ -29,8 +30,9 @@ class HerdReachTest {
 
 	@Test
 	void bovineOutOfReachIsNotPushed() {
-		assertFalse(HerdReach.isPushed(9.0, 0.0, 0.0, MOVE_X, 0.0, HerdReach.PUSH_RADIUS));
-		assertTrue(HerdReach.isPushed(9.0, 0.0, 0.0, MOVE_X, 0.0, HerdReach.KEEP_RADIUS));
+		assertFalse(HerdReach.isPushed(11.0, 0.0, 0.0, MOVE_X, 0.0, HerdReach.PUSH_RADIUS));
+		assertTrue(HerdReach.isPushed(11.0, 0.0, 0.0, MOVE_X, 0.0, HerdReach.KEEP_RADIUS));
+		assertFalse(HerdReach.isPushed(12.5, 0.0, 0.0, MOVE_X, 0.0, HerdReach.KEEP_RADIUS));
 		assertFalse(HerdReach.isPushed(2.0, HerdReach.MAX_HEIGHT + 1.0, 0.0, MOVE_X, 0.0, HerdReach.PUSH_RADIUS));
 	}
 

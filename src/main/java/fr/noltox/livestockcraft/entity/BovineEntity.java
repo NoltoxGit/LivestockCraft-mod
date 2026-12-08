@@ -120,8 +120,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final float BABY_SCALE = 0.55F;
 	/** Temporary breeding cap until breeds beyond Bos taurus have models. */
 	private static final int RATE_CAP = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
-	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
-	private static final float VOICE_PITCH = 0.75F;
+	private static final float ADULT_VOICE_PITCH = 0.75F;
+	private static final float CALF_VOICE_PITCH = 0.9F;
 	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
 	private static final int PANIC_TICKS = 160;
 
@@ -144,7 +144,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** One chance in this many, per tick, for an idle calf to start playing: about once every 40 s. */
 	private static final int PLAY_CHANCE = 800;
 	/** Speed modifier of a bovine driven by a rider: faster than a panic, to keep up with a horse. */
-	private static final double HERD_SPEED = 2.5;
+	private static final double HERD_SPEED = 3.0;
 	/**
 	 * One chance in this many, per tick, to fall asleep once it is night: about 2 min on average, so a herd lies down
 	 * one by one through the evening rather than all at nightfall.
@@ -242,7 +242,16 @@ public class BovineEntity extends Animal implements GeoEntity {
 		goalSelector.addGoal(1, new PanicGoal(this, 2.0) {
 			@Override
 			public boolean canUse() {
-				return (!canFightBack() || getTarget() == null) && super.canUse();
+				return canFlee() && super.canUse();
+			}
+
+			@Override
+			public boolean canContinueToUse() {
+				return canFlee() && super.canContinueToUse();
+			}
+
+			private boolean canFlee() {
+				return !canFightBack() || getTarget() == null;
 			}
 
 			// Vanilla panics 2 s after the last hit: keep fleeing a little longer.
@@ -261,6 +270,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 			public void stop() {
 				super.stop();
 				panicking = false;
+				if (!canFlee()) {
+					getNavigation().stop();
+				}
 			}
 		});
 		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
@@ -325,9 +337,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public boolean doHurtTarget(Entity target) {
 		boolean hit = super.doHurtTarget(target);
-		if (hit) {
+		if (hit && level() instanceof ServerLevel server) {
 			// Sent by GeckoLib to the clients tracking this bovine.
 			triggerAnim(ACTION_CONTROLLER, STRIKE_TRIGGER);
+			server.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.5), target.getZ(),
+				10, 0.25, 0.25, 0.25, 0.1);
 		}
 		return hit;
 	}
@@ -724,6 +738,18 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 	}
 
+	/** Initial entity data for a creative spawn egg, using the same fields as a saved bovine. */
+	public static CompoundTag createSpawnEggData(int rate, boolean calf) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("id", LivestockCraft.id("bovine").toString());
+		tag.putBoolean(TAG_TAMED, rate > 0);
+		tag.putInt(TAG_RATE, rate);
+		if (calf) {
+			tag.putInt("Age", BABY_START_AGE);
+		}
+		return tag;
+	}
+
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
@@ -767,10 +793,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return 0.4F;
 	}
 
-	/** Deeper than the vanilla cow, for a heavier animal. Keeps the vanilla random variation and the higher calf voice. */
+	/** Keeps the vanilla pitch variation, with a deeper voice for adults. */
 	@Override
 	public float getVoicePitch() {
-		return super.getVoicePitch() * VOICE_PITCH;
+		return super.getVoicePitch() * (isBaby() ? CALF_VOICE_PITCH : ADULT_VOICE_PITCH);
 	}
 
 	// --- GeckoLib ---

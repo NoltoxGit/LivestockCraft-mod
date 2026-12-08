@@ -17,7 +17,7 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -154,11 +154,11 @@ public final class NeoforgePlatform implements Platform {
 	// Entity types and resource keys are registry singletons: identity is the intended comparison.
 	@Override
 	@SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
-	public void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item) {
+	public void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items) {
 		checkNotBound();
 		creativeTabListeners.add(event -> {
 			if (event.getTabKey() == tab) {
-				event.accept(item.get());
+				event.acceptAll(items.get());
 			}
 		});
 	}
