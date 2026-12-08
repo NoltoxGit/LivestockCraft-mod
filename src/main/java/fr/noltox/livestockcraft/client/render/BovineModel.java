@@ -11,51 +11,52 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Bovine model: the calf, the wild aurochs, or the tamed aurochs once fed. Adults share the aurochs animations, the
- * calf has its own. Each has a second texture with closed eyes, for sleep. The head bone
- * follows the look direction, except while grazing (the graze animation then drives the head alone) and during a
- * strike (the look is added on top of it).
+ * Models and textures for aurochs and Bos taurus adults and calves. The head follows the look direction, except
+ * while grazing (the graze animation then drives the head alone) and during a strike (the look is added on top).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
-	private final ResourceLocation tamedModel = buildFormattedModelPath(LivestockCraft.id("aurochs_tame"));
-	private final ResourceLocation babyModel = buildFormattedModelPath(LivestockCraft.id("aurochs_baby"));
-	private final ResourceLocation babyAnimation = buildFormattedAnimationPath(LivestockCraft.id("aurochs_baby"));
-	private final EyeTextures wildTextures = eyeTextures("aurochs");
-	private final EyeTextures tamedTextures = eyeTextures("aurochs_tame");
-	private final EyeTextures babyTextures = eyeTextures("aurochs_baby");
+	private final Look wild = look("aurochs", "aurochs");
+	private final Look baby = look("aurochs_baby", "aurochs_baby");
+	private final Look tamed = look("aurochs_tame", "aurochs");
+	private final Look bosTaurus = look("bos_taurus", "bos_taurus");
+	private final Look bosTaurusBaby = look("bos_taurus_baby", "aurochs_baby");
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
 	}
 
+	private Look look(String name, String animation) {
+		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id(name));
+		ResourceLocation closedEyes = buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed"));
+		return new Look(buildFormattedModelPath(LivestockCraft.id(name)), openEyes, closedEyes,
+			buildFormattedAnimationPath(LivestockCraft.id(animation)));
+	}
+
+	private Look lookOf(BovineEntity animatable) {
+		if (animatable.isBosTaurus()) {
+			return animatable.isBaby() ? bosTaurusBaby : bosTaurus;
+		}
+		if (animatable.isBaby()) {
+			return baby;
+		}
+		return animatable.isWild() ? wild : tamed;
+	}
+
 	@Override
 	public ResourceLocation getModelResource(BovineEntity animatable) {
-		if (animatable.isBaby()) {
-			return babyModel;
-		}
-		return animatable.isTamed() ? tamedModel : super.getModelResource(animatable);
+		return lookOf(animatable).model();
 	}
 
 	@Override
 	public ResourceLocation getTextureResource(BovineEntity animatable) {
-		EyeTextures textures = animatable.isBaby() ? babyTextures : animatable.isTamed() ? tamedTextures : wildTextures;
-		return animatable.areEyesClosed() ? textures.closed() : textures.open();
-	}
-
-	/** {@code <name>} and {@code <name>_eyes_full_closed}. */
-	private EyeTextures eyeTextures(String name) {
-		return new EyeTextures(buildFormattedTexturePath(LivestockCraft.id(name)),
-			buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed")));
-	}
-
-	/** The textures of one bovine variant: eyes open, and eyes closed while asleep. */
-	private record EyeTextures(ResourceLocation open, ResourceLocation closed) {
+		Look look = lookOf(animatable);
+		return animatable.areEyesClosed() ? look.closedEyesTexture() : look.openEyesTexture();
 	}
 
 	@Override
 	public ResourceLocation getAnimationResource(BovineEntity animatable) {
-		return animatable.isBaby() ? babyAnimation : super.getAnimationResource(animatable);
+		return lookOf(animatable).animation();
 	}
 
 	@Override
@@ -81,5 +82,10 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 			head.setRotX(Mth.lerp(look, head.getRotX(), pitch));
 			head.setRotY(Mth.lerp(look, head.getRotY(), yaw));
 		}
+	}
+
+	/** Resources of one look of the bovine. */
+	private record Look(ResourceLocation model, ResourceLocation openEyesTexture, ResourceLocation closedEyesTexture,
+		ResourceLocation animation) {
 	}
 }

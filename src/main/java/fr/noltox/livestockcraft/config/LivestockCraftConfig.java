@@ -5,7 +5,7 @@ import fr.noltox.livestockcraft.domestication.DomesticationConfig;
 /**
  * All values read from {@code livestockcraft.toml}.
  *
- * @param domestication               stage thresholds and rate inheritance
+ * @param domestication               rate inheritance
  * @param milkCooldownSeconds         seconds before the same bovine can be milked again
  * @param bovineSpawnWeightMultiplier multiplier on the bovine spawn weight, which equals the vanilla cow weight at 1.0
  * @param reduceVanillaCowWeight      halve the vanilla cow weight in bovine biomes so the total cattle share is unchanged

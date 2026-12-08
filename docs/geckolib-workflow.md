@@ -11,7 +11,7 @@ All paths are under `src/main/resources/assets/livestockcraft/`:
 | ------ | ------- | --------- |
 | `geo/` | Models | `<name>.geo.json` |
 | `animations/` | Animations | `<name>.animation.json` |
-| `textures/entity/` | Textures | `<name>.png` |
+| `textures/entity/` | Textures | `<name>.png`, `<name>_eyes_full_closed.png` |
 
 Use the same lowercase `snake_case` name for the three files of one model,
 e.g. `aurochs.geo.json`, `aurochs.animation.json`, `aurochs.png`.
@@ -31,20 +31,29 @@ e.g. `aurochs.geo.json`, `aurochs.animation.json`, `aurochs.png`.
 5. Run the dev client (`./gradlew :1.21.1-fabric:runClient` or
    `:1.21.1-neoforge:runClient`) and check the entity in game.
 
-## Domestication tiers
+## Domestication stages
 
-Each domestication tier can have its own look. Use one model, animation and texture set
-per tier, with the tier as a suffix:
+Each domestication stage of a tamed bovine can have its own adult and calf looks. `BovineModel` picks them from
+the synced stage. `BovineDomestication` defines the thresholds at 0%, 5%, 25%, 50%, and 75%.
 
-```text
-geo/aurochs_wild.geo.json
-geo/aurochs_tier_1.geo.json
-textures/entity/aurochs_wild.png
-textures/entity/aurochs_tier_1.png
-```
+| Look | Model and texture | Animations |
+| ---- | ----------------- | ---------- |
+| Aurochs calf | `aurochs_baby` | `aurochs_baby` |
+| Wild adult | `aurochs` | `aurochs` |
+| Tamed adult, stage 0 or 1 | `aurochs_tame` | `aurochs` |
+| Bos taurus adult, stage 2 | `bos_taurus` | `bos_taurus` |
+| Bos taurus calf, stage 2 | `bos_taurus_baby` | `aurochs_baby` |
 
-When only the texture changes between two tiers, reuse the same model and animation
-files and add a new texture.
+With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%.
+Bos taurus is also the fallback for later stages that have no models yet.
+Each bovine look uses its own `_eyes_full_closed.png` texture while its eyes are closed.
+
+To add another breed, export its adult and calf geometry and textures under its breed ID. Export
+animations when its bones require different tracks, and wire both looks in `BovineModel`.
+
+Every adult model needs a `head` bone (it follows the look direction) and these animations:
+`misc.idle`, `misc.eat`, `move.walk`, `move.run`, `misc.sleep_start`, `misc.sleep_loop` and
+`misc.sleep_stop`. The wild adult also needs `attack.strike`: only wild bovines charge.
 
 ## Notes
 

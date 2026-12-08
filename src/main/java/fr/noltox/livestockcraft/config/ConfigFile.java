@@ -19,21 +19,22 @@ import java.util.Set;
  * Loads and writes {@code livestockcraft.toml}.
  * <p>
  * A missing file is created with defaults and comments. Missing or invalid values fall back to their default,
- * are reported as warnings, and the file is rewritten with the corrected values. A file that cannot be parsed
- * is never overwritten: defaults are used until it is fixed.
+ * are reported as warnings, and the file is rewritten with the corrected values. The retired stage thresholds
+ * option is removed on load. If a rewrite fails, the parsed settings still take effect. A file that cannot be
+ * parsed is never overwritten: defaults are used until it is fixed.
  */
 public final class ConfigFile {
 
 	public static final String FILE_NAME = "livestockcraft.toml";
 
-	static final String KEY_STAGE_THRESHOLDS = "domestication.stageThresholds";
+	private static final String LEGACY_STAGE_THRESHOLDS = "domestication.stageThresholds";
 	static final String KEY_STEPS_GAINED_PER_BIRTH = "domestication.stepsGainedPerBirth";
 	static final String KEY_MILK_COOLDOWN_SECONDS = "milking.cooldownSeconds";
 	static final String KEY_SPAWN_WEIGHT_MULTIPLIER = "spawning.bovineSpawnWeightMultiplier";
 	static final String KEY_REDUCE_VANILLA_COW_WEIGHT = "spawning.reduceVanillaCowWeight";
 
 	private static final Set<String> KNOWN_KEYS = Set.of(
-		KEY_STAGE_THRESHOLDS, KEY_STEPS_GAINED_PER_BIRTH, KEY_MILK_COOLDOWN_SECONDS,
+		LEGACY_STAGE_THRESHOLDS, KEY_STEPS_GAINED_PER_BIRTH, KEY_MILK_COOLDOWN_SECONDS,
 		KEY_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_COW_WEIGHT
 	);
 
@@ -61,10 +62,17 @@ public final class ConfigFile {
 			return new Result(LivestockCraftConfig.DEFAULT, List.of(), true);
 		}
 		Read read = read(Files.readString(file, StandardCharsets.UTF_8));
-		if (read.needsRewrite()) {
-			write(file, read.config());
+		if (!read.needsRewrite()) {
+			return new Result(read.config(), read.warnings(), false);
 		}
-		return new Result(read.config(), read.warnings(), read.needsRewrite());
+		try {
+			write(file, read.config());
+			return new Result(read.config(), read.warnings(), true);
+		} catch (IOException e) {
+			List<String> warnings = new ArrayList<>(read.warnings());
+			warnings.add("Could not rewrite " + file + ": " + e.getMessage());
+			return new Result(read.config(), List.copyOf(warnings), false);
+		}
 	}
 
 	static Read read(String text) {
@@ -79,7 +87,6 @@ public final class ConfigFile {
 		Values reader = new Values(values);
 		LivestockCraftConfig defaults = LivestockCraftConfig.DEFAULT;
 		DomesticationConfig domestication = new DomesticationConfig(
-			reader.thresholds(KEY_STAGE_THRESHOLDS, defaults.domestication().stageThresholds()),
 			reader.integer(KEY_STEPS_GAINED_PER_BIRTH, defaults.domestication().stepsGainedPerBirth(),
 				0, DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH)
 		);
@@ -92,7 +99,8 @@ public final class ConfigFile {
 			reader.bool(KEY_REDUCE_VANILLA_COW_WEIGHT, defaults.reduceVanillaCowWeight())
 		);
 		reader.warnUnknownKeys();
-		return new Read(config, List.copyOf(reader.warnings), reader.needsRewrite);
+		boolean needsRewrite = reader.needsRewrite || values.containsKey(LEGACY_STAGE_THRESHOLDS);
+		return new Read(config, List.copyOf(reader.warnings), needsRewrite);
 	}
 
 	static String render(LivestockCraftConfig config) {
@@ -113,12 +121,6 @@ public final class ConfigFile {
 			# Every bovine has a domestication rate, from 0%% (wild Aurochs) to 100%% (fully domesticated breed).
 			# The rate always moves by steps of 5%%. As it rises, the bovine goes through 5 stages: each stage
 			# changes its look and its yields.
-
-			# Rate (in %%) at which each of the 5 stages starts, from stage 1 (wild) to stage 5 (final breed).
-			# Rules: exactly 5 values, the first one is 0, then increasing multiples of 5, up to 100.
-			# Example: [0, 25, 50, 75, 100] makes the final breed reachable only at 100%%.
-			# Default: [0, 5, 25, 50, 75]
-			stageThresholds = %s
 
 			# How much a calf gains at birth, in steps of 5%%, over the average rate of its two parents.
 			# Example with 1: parents at 20%% and 30%% (average 25%%) give a calf at 30%%.
@@ -144,7 +146,6 @@ public final class ConfigFile {
 			reduceVanillaCowWeight = %s
 			""".formatted(
 			LivestockCraft.DISCORD_URL,
-			domestication.stageThresholds().toString(),
 			DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH,
 			domestication.stepsGainedPerBirth(),
 			LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS,
@@ -230,32 +231,6 @@ public final class ConfigFile {
 			}
 			invalid(key, value, "true or false", fallback);
 			return fallback;
-		}
-
-		List<Integer> thresholds(String key, List<Integer> fallback) {
-			Object value = raw(key);
-			if (value == null) {
-				return fallback;
-			}
-			String expected = "5 increasing multiples of 5 from 0 to 100, starting at 0";
-			if (!(value instanceof List<?> list)) {
-				invalid(key, value, expected, fallback);
-				return fallback;
-			}
-			List<Integer> thresholds = new ArrayList<>();
-			for (Object item : list) {
-				if (!(item instanceof Long number) || number < Integer.MIN_VALUE || number > Integer.MAX_VALUE) {
-					invalid(key, value, expected, fallback);
-					return fallback;
-				}
-				thresholds.add(number.intValue());
-			}
-			try {
-				return new DomesticationConfig(thresholds, DomesticationConfig.DEFAULT.stepsGainedPerBirth()).stageThresholds();
-			} catch (IllegalArgumentException e) {
-				invalid(key, value, expected, fallback);
-				return fallback;
-			}
 		}
 
 		void warnUnknownKeys() {

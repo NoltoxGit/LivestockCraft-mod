@@ -114,14 +114,11 @@ class DomesticationMathTest {
 
 	@Nested
 	class Locks {
-		// Pinned thresholds: the expected caps below depend on them, not on the current defaults.
-		private final DomesticationConfig config = new DomesticationConfig(TEXT_THRESHOLDS, 1);
-
 		@Test
 		void unlockedParentsGiveAnUnlockedChild() {
 			OptionalInt lock = DomesticationMath.inheritLock(OptionalInt.empty(), OptionalInt.empty());
 			assertEquals(OptionalInt.empty(), lock);
-			assertEquals(25, DomesticationMath.childRate(10, 30, lock, config));
+			assertEquals(25, DomesticationMath.childRate(10, 30, lock, 1, TEXT_THRESHOLDS));
 		}
 
 		@Test
@@ -130,22 +127,22 @@ class DomesticationMathTest {
 			assertEquals(OptionalInt.of(1), lock);
 			assertEquals(OptionalInt.of(1), DomesticationMath.inheritLock(OptionalInt.empty(), OptionalInt.of(1)));
 			// 35 + 35 -> 40 without the lock; stage 1 caps at 35.
-			assertEquals(35, DomesticationMath.childRate(35, 35, lock, config));
+			assertEquals(35, DomesticationMath.childRate(35, 35, lock, 1, TEXT_THRESHOLDS));
 			// Below the cap, the rate is not changed.
-			assertEquals(30, DomesticationMath.childRate(20, 30, lock, config));
+			assertEquals(30, DomesticationMath.childRate(20, 30, lock, 1, TEXT_THRESHOLDS));
 		}
 
 		@Test
 		void bothLockedAtDifferentStagesUsesTheLowerStage() {
 			OptionalInt lock = DomesticationMath.inheritLock(OptionalInt.of(3), OptionalInt.of(1));
 			assertEquals(OptionalInt.of(1), lock);
-			assertEquals(35, DomesticationMath.childRate(75, 35, lock, config));
+			assertEquals(35, DomesticationMath.childRate(75, 35, lock, 1, TEXT_THRESHOLDS));
 		}
 
 		@Test
 		void lastStageLockAllowsTheMaximum() {
 			OptionalInt lock = DomesticationMath.inheritLock(OptionalInt.of(4), OptionalInt.of(4));
-			assertEquals(100, DomesticationMath.childRate(95, 100, lock, config));
+			assertEquals(100, DomesticationMath.childRate(95, 100, lock, 1, TEXT_THRESHOLDS));
 		}
 	}
 }

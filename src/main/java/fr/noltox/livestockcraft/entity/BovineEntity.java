@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.entity;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.BreedPath;
 import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.domestication.Climate;
@@ -79,7 +80,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_RATE =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.INT);
-	/** Derived from the rate on the server with the server's thresholds, so clients never compute it. */
+	/** Derived from the rate on the server and synced to clients. */
 	private static final EntityDataAccessor<Integer> DATA_STAGE =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.INT);
 	/** Breed path id, empty when the animal has no path yet. */
@@ -117,8 +118,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * (21.6 px, so 0.74 block): a little larger than a vanilla calf.
 	 */
 	private static final float BABY_SCALE = 0.55F;
-	/** shortcut: the rate stops at stage 2 (25%) because later stages have no model yet; raise it when they do. */
-	private static final int RATE_CAP = 25;
+	/** Temporary breeding cap until breeds beyond Bos taurus have models. */
+	private static final int RATE_CAP = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
 	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
 	private static final float VOICE_PITCH = 0.75F;
 	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
@@ -623,7 +624,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 		BovineEntity child = ModEntities.BOVINE.get().create(level);
 		if (child != null && otherParent instanceof BovineEntity other && isTamed() && other.isTamed()) {
 			OptionalInt lock = DomesticationMath.inheritLock(getLock(), other.getLock());
-			int rate = DomesticationMath.childRate(getRate(), other.getRate(), lock, LivestockCraft.config().domestication());
+			int rate = DomesticationMath.childRate(getRate(), other.getRate(), lock,
+				LivestockCraft.config().domestication().stepsGainedPerBirth(), BovineDomestication.STAGE_THRESHOLDS);
 			child.setTamed(true);
 			child.setLock(lock);
 			child.setRate(Math.min(rate, RATE_CAP));
@@ -653,11 +655,16 @@ public class BovineEntity extends Animal implements GeoEntity {
 	public void setRate(int rate) {
 		int stored = DomesticationMath.quantizeDown(DomesticationMath.clampRate(rate), DomesticationMath.STEP);
 		entityData.set(DATA_RATE, stored);
-		entityData.set(DATA_STAGE, DomesticationMath.stageOf(stored, LivestockCraft.config().domestication().stageThresholds()));
+		entityData.set(DATA_STAGE, DomesticationMath.stageOf(stored, BovineDomestication.STAGE_THRESHOLDS));
 	}
 
 	public int getStage() {
 		return entityData.get(DATA_STAGE);
+	}
+
+	/** Tamed bovines use Bos taurus from its stage onward until later breeds have models. */
+	public boolean isBosTaurus() {
+		return isTamed() && getStage() >= BovineDomestication.BOS_TAURUS_STAGE;
 	}
 
 	public Optional<String> getPathId() {
@@ -721,7 +728,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
 		setTamed(tag.getBoolean(TAG_TAMED));
-		// Recomputes the stage, so a change of thresholds in the config applies to existing animals.
+		// Only the rate is saved. Loading it also resolves the bovine's stage.
 		setRate(tag.getInt(TAG_RATE));
 		setPathId(tag.contains(TAG_PATH, Tag.TAG_STRING) ? tag.getString(TAG_PATH) : null);
 		setFamily(Family.byId(tag.getString(TAG_FAMILY)).orElse(null));
