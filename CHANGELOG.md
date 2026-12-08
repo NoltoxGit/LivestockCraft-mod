@@ -7,6 +7,11 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.50.2-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.1-alpha...v26.50.2-alpha) - 2026-12-08
+
+### ✨ Features
+
+- Improve bovine gameplay and creative testing (#26) ([a3d581b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a3d581ba4c5e4c1f2918d74f45cd5be8aae9bf84))
 ## [26.50.1-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.0-alpha...v26.50.1-alpha) - 2026-12-08
 
 ### ✨ Features
