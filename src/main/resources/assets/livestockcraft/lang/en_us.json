@@ -18,6 +18,7 @@
   "livestockcraft.config.bovineSpawnWeightMultiplier.tooltip": "How often bovines spawn compared to vanilla cows: 1.0 = as often, 0.5 = half as often, 0 = never. 0 to 10. Default: 1.0",
   "livestockcraft.config.reduceVanillaCowWeight": "Fewer vanilla cows",
   "livestockcraft.config.reduceVanillaCowWeight.tooltip": "ON: vanilla cows spawn half as often where bovines spawn, so there are not more cattle overall. Default: OFF",
+  "livestockcraft.breed.bos_taurus": "Bos taurus",
   "livestockcraft.passport.breed": "Breed: %s",
   "livestockcraft.passport.domestication": "Domestication: %s%%",
   "livestockcraft.passport.age": "Stage: %s",

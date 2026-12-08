@@ -2,7 +2,6 @@ package fr.noltox.livestockcraft.client.render;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.entity.BovineEntity;
-import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
@@ -12,41 +11,41 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Bovine model: the calf, the wild aurochs, or the tamed look of its domestication stage. Each look has its own model
- * and textures for open and closed eyes. The tamed aurochs reuses the wild aurochs animations, while later stages
- * and calves have their own. The head bone follows the look direction, except while grazing (the graze animation
- * then drives the head alone) and during a strike (the look is added on top of it).
+ * Models and textures for aurochs and Bos taurus adults and calves. The head follows the look direction, except
+ * while grazing (the graze animation then drives the head alone) and during a strike (the look is added on top).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
 	private final Look wild = look("aurochs", "aurochs");
 	private final Look baby = look("aurochs_baby", "aurochs_baby");
 	private final Look tamed = look("aurochs_tame", "aurochs");
-	/**
-	 * Tamed adult look per stage. A tamed bovine below the stage 2 threshold uses the tamed aurochs. Stages past the
-	 * end of the list use its last look until they get a model of their own.
-	 */
-	private final List<Look> tamedByStage = List.of(tamed, tamed, look("aurochs_stage_2", "aurochs_stage_2"));
+	private final Look bosTaurus = look("bos_taurus", "bos_taurus", false);
+	private final Look bosTaurusBaby = look("bos_taurus_baby", "aurochs_baby", false);
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
 	}
 
 	private Look look(String name, String animation) {
-		return new Look(buildFormattedModelPath(LivestockCraft.id(name)),
-			buildFormattedTexturePath(LivestockCraft.id(name)),
-			buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed")),
+		return look(name, animation, true);
+	}
+
+	private Look look(String name, String animation, boolean hasClosedEyesTexture) {
+		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id(name));
+		ResourceLocation closedEyes = hasClosedEyesTexture
+			? buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed")) : openEyes;
+		return new Look(buildFormattedModelPath(LivestockCraft.id(name)), openEyes, closedEyes,
 			buildFormattedAnimationPath(LivestockCraft.id(animation)));
 	}
 
 	private Look lookOf(BovineEntity animatable) {
+		if (animatable.isBosTaurus()) {
+			return animatable.isBaby() ? bosTaurusBaby : bosTaurus;
+		}
 		if (animatable.isBaby()) {
 			return baby;
 		}
-		if (animatable.isWild()) {
-			return wild;
-		}
-		return tamedByStage.get(Math.min(animatable.getStage(), tamedByStage.size() - 1));
+		return animatable.isWild() ? wild : tamed;
 	}
 
 	@Override

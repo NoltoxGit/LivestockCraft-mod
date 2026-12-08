@@ -33,21 +33,23 @@ e.g. `aurochs.geo.json`, `aurochs.animation.json`, `aurochs.png`.
 
 ## Domestication stages
 
-Each domestication stage of a tamed adult can have its own look. `BovineModel` picks it from
+Each domestication stage of a tamed bovine can have its own adult and calf looks. `BovineModel` picks them from
 the synced stage (the thresholds are in the config, default `0, 5, 25, 50, 75`):
 
 | Look | Model and texture | Animations |
 | ---- | ----------------- | ---------- |
-| Calf | `aurochs_baby` | `aurochs_baby` |
+| Aurochs calf | `aurochs_baby` | `aurochs_baby` |
 | Wild adult | `aurochs` | `aurochs` |
-| Tamed, stage 0 or 1 | `aurochs_tame` | `aurochs` |
-| Tamed, stage 2 | `aurochs_stage_2` | `aurochs_stage_2` |
+| Tamed adult, stage 0 or 1 | `aurochs_tame` | `aurochs` |
+| Bos taurus adult, stage 2 | `bos_taurus` | `bos_taurus` |
+| Bos taurus calf, stage 2 | `bos_taurus_baby` | `aurochs_baby` |
 
-A stage without a look of its own uses the last one in the list. To give the next stage a
-look, export `geo/entity/aurochs_stage_<n>.geo.json` and both textures
-(`textures/entity/aurochs_stage_<n>.png` and `textures/entity/aurochs_stage_<n>_eyes_full_closed.png`).
-If its bones differ from the aurochs, also export `animations/entity/aurochs_stage_<n>.animation.json`.
-Add the look to `tamedByStage` in `BovineModel`.
+With the default thresholds and inheritance, two tamed parents at 20% have a Bos taurus calf at 25%.
+Bos taurus is also the fallback for later stages that have no models yet. It uses the regular texture
+while sleeping until closed-eye textures are available.
+
+To add another breed, export its adult and calf geometry and textures under its breed ID. Export
+animations when its bones require different tracks, and wire both looks in `BovineModel`.
 
 Every adult model needs a `head` bone (it follows the look direction) and these animations:
 `misc.idle`, `misc.eat`, `move.walk`, `move.run`, `misc.sleep_start`, `misc.sleep_loop` and

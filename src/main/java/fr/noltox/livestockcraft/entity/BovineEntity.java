@@ -117,8 +117,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * (21.6 px, so 0.74 block): a little larger than a vanilla calf.
 	 */
 	private static final float BABY_SCALE = 0.55F;
-	/** shortcut: the rate stops at stage 2 (25%) because later stages have no model yet; raise it when they do. */
+	/** Temporary breeding cap until breeds beyond Bos taurus have models. */
 	private static final int RATE_CAP = 25;
+	private static final int BOS_TAURUS_STAGE = 2;
 	/** Multiplier on the vanilla cow voice pitch: below 1 is deeper. */
 	private static final float VOICE_PITCH = 0.75F;
 	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
@@ -658,6 +659,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	public int getStage() {
 		return entityData.get(DATA_STAGE);
+	}
+
+	/** Tamed bovines use Bos taurus from its stage onward until later breeds have models. */
+	public boolean isBosTaurus() {
+		return isTamed() && getStage() >= BOS_TAURUS_STAGE;
 	}
 
 	public Optional<String> getPathId() {

@@ -39,8 +39,11 @@ class ResourceValidationTest {
 	private static final Path RESOURCES = folder("livestockcraft.resources");
 	private static final Path GENERATED = folder("livestockcraft.generatedResources");
 	private static final Path ASSETS = RESOURCES.resolve("assets").resolve(NAMESPACE);
-	/** Sleeping textures every entity model has, besides its own: BovineModel shows them with closed eyes. */
-	private static final List<String> EYE_SUFFIXES = List.of("_eyes_full_closed");
+	private static final Set<String> MODELS_WITHOUT_CLOSED_EYES = Set.of("bos_taurus", "bos_taurus_baby");
+	private static final Map<String, String> SHARED_ANIMATIONS = Map.of(
+		"aurochs_tame", "aurochs",
+		"bos_taurus_baby", "aurochs_baby"
+	);
 
 	private static Path folder(String property) {
 		String value = Objects.requireNonNull(System.getProperty(property),
@@ -66,9 +69,8 @@ class ResourceValidationTest {
 	/**
 	 * GeckoLib's DefaultedEntityGeoModel resolves {@code geo/entity/<name>.geo.json},
 	 * {@code textures/entity/<name>.png} and {@code animations/entity/<name>.animation.json}.
-	 * A variant such as {@code aurochs_tame} has its own model and texture and may reuse the
-	 * animations of its base name ({@code aurochs}). Each model also has a texture with closed eyes,
-	 * such as {@code aurochs_eyes_full_closed}.
+	 * Models may share an animation file. Models with a closed-eye texture use the
+	 * {@code _eyes_full_closed} suffix.
 	 */
 	@Test
 	void entityModelsHaveTheirTextureAndAnimationsAndNothingIsOrphaned() throws IOException {
@@ -131,18 +133,22 @@ class ResourceValidationTest {
 		Set<String> animations = names(ASSETS.resolve("animations/entity"), ".animation.json");
 		List<String> errors = new ArrayList<>();
 		Set<String> expectedTextures = new TreeSet<>();
+		Set<String> expectedAnimations = new TreeSet<>();
 		for (String model : models) {
 			List<String> modelTextures = new ArrayList<>(List.of(model));
-			EYE_SUFFIXES.forEach(suffix -> modelTextures.add(model + suffix));
+			if (!MODELS_WITHOUT_CLOSED_EYES.contains(model)) {
+				modelTextures.add(model + "_eyes_full_closed");
+			}
 			for (String texture : modelTextures) {
 				if (!textures.contains(texture)) {
 					errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + texture + ".png");
 				}
 			}
 			expectedTextures.addAll(modelTextures);
-			if (baseNames(model).stream().noneMatch(animations::contains)) {
-				errors.add("geo/entity/" + model + ".geo.json has no animations/entity/<name>.animation.json for "
-					+ baseNames(model));
+			String animation = SHARED_ANIMATIONS.getOrDefault(model, model);
+			expectedAnimations.add(animation);
+			if (!animations.contains(animation)) {
+				errors.add("geo/entity/" + model + ".geo.json has no animations/entity/" + animation + ".animation.json");
 			}
 		}
 		for (String texture : textures) {
@@ -151,7 +157,7 @@ class ResourceValidationTest {
 			}
 		}
 		for (String animation : animations) {
-			if (models.stream().noneMatch(model -> baseNames(model).contains(animation))) {
+			if (!expectedAnimations.contains(animation)) {
 				errors.add("animations/entity/" + animation + ".animation.json is not used by any geo/entity model");
 			}
 		}
@@ -208,18 +214,6 @@ class ResourceValidationTest {
 			}
 		}
 		return errors;
-	}
-
-	/** {@code aurochs_tame} -> [aurochs_tame, aurochs]. */
-	private static List<String> baseNames(String name) {
-		List<String> names = new ArrayList<>();
-		String current = name;
-		names.add(current);
-		while (current.lastIndexOf('_') > 0) {
-			current = current.substring(0, current.lastIndexOf('_'));
-			names.add(current);
-		}
-		return names;
 	}
 
 	private static JsonObject jsonObject(Path file) throws IOException {

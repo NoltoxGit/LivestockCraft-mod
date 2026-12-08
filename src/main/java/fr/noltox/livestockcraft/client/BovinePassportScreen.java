@@ -53,7 +53,8 @@ public class BovinePassportScreen extends Screen {
 		graphics.drawString(font, bovine.getDisplayName(), x, y, TEXT_COLOR, false);
 		y += LINE_HEIGHT * 2;
 		graphics.drawString(font, Component.translatable("livestockcraft.passport.breed",
-			bovine.getType().getDescription()), x, y, TEXT_COLOR, false);
+			bovine.isBosTaurus() ? Component.translatable("livestockcraft.breed.bos_taurus")
+				: bovine.getType().getDescription()), x, y, TEXT_COLOR, false);
 		y += LINE_HEIGHT;
 		graphics.drawString(font, Component.translatable("livestockcraft.passport.domestication",
 			bovine.getRate()), x, y, TEXT_COLOR, false);

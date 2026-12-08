@@ -18,6 +18,7 @@
   "livestockcraft.config.bovineSpawnWeightMultiplier.tooltip": "Fréquence d'apparition des bovins par rapport aux vaches vanilla : 1.0 = autant, 0.5 = moitié moins, 0 = jamais. 0 à 10. Par défaut : 1.0",
   "livestockcraft.config.reduceVanillaCowWeight": "Moins de vaches vanilla",
   "livestockcraft.config.reduceVanillaCowWeight.tooltip": "ON : les vaches vanilla apparaissent deux fois moins là où apparaissent les bovins, pour ne pas avoir plus de bétail au total. Par défaut : OFF",
+  "livestockcraft.breed.bos_taurus": "Bos taurus",
   "livestockcraft.passport.breed": "Race : %s",
   "livestockcraft.passport.domestication": "Domestication : %s %%",
   "livestockcraft.passport.age": "Stade : %s",
