@@ -133,11 +133,10 @@ jobs:
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           gradle-version: wrapper
-          # A release never reads or writes the shared cache (no cache poisoning).
-          cache-disabled: true
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 
       - name: Build
-        run: ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
+        run: ./gradlew buildAndCollect --build-cache --no-daemon --stacktrace --console=plain
 
       - name: Check jar contents
         run: scripts/check-jar-contents.sh build/libs/*/*.jar
@@ -280,13 +279,14 @@ jobs:
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           gradle-version: wrapper
+          # Keep the rebuild independent of the cache used to produce the attested jars.
           cache-disabled: true
 
       # publishMods uploads the jars built by Gradle: rebuild them from the tag and
       # make sure they are byte-identical to the attested ones before uploading.
       - name: Rebuild and compare with the attested jars
         run: |
-          ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
+          ./gradlew buildAndCollect --no-build-cache --no-daemon --stacktrace --console=plain
           mkdir -p "$RUNNER_TEMP/rebuilt"
           find build/libs -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' \
             -exec cp {} "$RUNNER_TEMP/rebuilt/" \;
