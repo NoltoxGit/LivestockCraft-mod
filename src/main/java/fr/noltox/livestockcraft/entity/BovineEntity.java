@@ -144,7 +144,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** One chance in this many, per tick, for an idle calf to start playing: about once every 40 s. */
 	private static final int PLAY_CHANCE = 800;
 	/** Speed modifier of a bovine driven by a rider: faster than a panic, to keep up with a horse. */
-	private static final double HERD_SPEED = 2.5;
+	private static final double HERD_SPEED = 3.0;
 	/**
 	 * One chance in this many, per tick, to fall asleep once it is night: about 2 min on average, so a herd lies down
 	 * one by one through the evening rather than all at nightfall.
