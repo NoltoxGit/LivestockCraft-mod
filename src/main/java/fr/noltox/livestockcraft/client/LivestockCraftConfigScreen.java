@@ -17,7 +17,6 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -34,7 +33,6 @@ public class LivestockCraftConfigScreen extends Screen {
 
 	private final Screen parent;
 	private final List<Row> rows = new ArrayList<>();
-	private EditBox thresholds;
 	private EditBox steps;
 	private EditBox cooldown;
 	private EditBox multiplier;
@@ -58,8 +56,7 @@ public class LivestockCraftConfigScreen extends Screen {
 		int x = width / 2 + 5;
 		int y = 40;
 
-		thresholds = addField("stageThresholds", x, y, joinThresholds(config), LivestockCraftConfigScreen::validThresholds);
-		steps = addField("stepsGainedPerBirth", x, y += ROW_HEIGHT, String.valueOf(config.domestication().stepsGainedPerBirth()),
+		steps = addField("stepsGainedPerBirth", x, y, String.valueOf(config.domestication().stepsGainedPerBirth()),
 			value -> validInt(value, DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH));
 		cooldown = addField("cooldownSeconds", x, y += ROW_HEIGHT, String.valueOf(config.milkCooldownSeconds()),
 			value -> validInt(value, LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS));
@@ -137,7 +134,7 @@ public class LivestockCraftConfigScreen extends Screen {
 	private @Nullable LivestockCraftConfig parse() {
 		try {
 			return new LivestockCraftConfig(
-				new DomesticationConfig(parseThresholds(thresholds.getValue()), Integer.parseInt(steps.getValue().strip())),
+				new DomesticationConfig(Integer.parseInt(steps.getValue().strip())),
 				Integer.parseInt(cooldown.getValue().strip()),
 				Double.parseDouble(multiplier.getValue().strip()),
 				reduceCows.getValue()
@@ -159,27 +156,6 @@ public class LivestockCraftConfigScreen extends Screen {
 
 	private static Path configDir() {
 		return LivestockCraft.xplat().configDir();
-	}
-
-	private static String joinThresholds(LivestockCraftConfig config) {
-		return String.join(", ", config.domestication().stageThresholds().stream().map(String::valueOf).toList());
-	}
-
-	/** Accepts "0, 5, 25, 50, 75" with or without the TOML brackets. */
-	private static List<Integer> parseThresholds(String value) {
-		return Arrays.stream(value.replace("[", "").replace("]", "").split(","))
-			.map(String::strip)
-			.map(Integer::parseInt)
-			.toList();
-	}
-
-	private static boolean validThresholds(String value) {
-		try {
-			new DomesticationConfig(parseThresholds(value), DomesticationConfig.DEFAULT.stepsGainedPerBirth());
-			return true;
-		} catch (IllegalArgumentException e) {
-			return false;
-		}
 	}
 
 	private static boolean validInt(String value, int max) {

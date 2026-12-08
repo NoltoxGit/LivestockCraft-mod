@@ -82,7 +82,7 @@ flowchart LR
 1. **L'apprivoisement** rend un aurochs sauvage passif et lui donne son apparence apprivoisée.
 2. **La reproduction** de deux bovins au **même taux** donne un veau un palier plus haut.
 3. **Les stades** : quand le taux franchit un seuil, l'animal change de modèle et de texture,
-   un peu plus proche de la race finale à chaque fois.
+   un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 % et 75 %. Le Bos taurus apparaît à 25 %.
 
 ## 🗺️ Feuille de route
 
@@ -135,7 +135,6 @@ sur Fabric). Les changements s'appliquent après un redémarrage du jeu.
 
 | Option | Défaut | Rôle |
 | ------ | ------ | ---- |
-| Stage thresholds | `0, 5, 25, 50, 75` | Taux de domestication (%) auquel commence chacun des 5 stades |
 | Steps gained per birth | `1` | Nombre de paliers de 5 % gagnés par un veau par rapport à ses parents |
 | Bovine spawn rate | `1.0` | Fréquence d'apparition des bovins par rapport aux vaches vanilla (`0` = jamais) |
 | Fewer vanilla cows | `false` | Divise par deux l'apparition des vaches vanilla là où apparaissent les bovins |

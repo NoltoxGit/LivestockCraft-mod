@@ -34,7 +34,7 @@ e.g. `aurochs.geo.json`, `aurochs.animation.json`, `aurochs.png`.
 ## Domestication stages
 
 Each domestication stage of a tamed bovine can have its own adult and calf looks. `BovineModel` picks them from
-the synced stage (the thresholds are in the config, default `0, 5, 25, 50, 75`):
+the synced stage. `BovineDomestication` defines the thresholds at 0%, 5%, 25%, 50%, and 75%.
 
 | Look | Model and texture | Animations |
 | ---- | ----------------- | ---------- |
@@ -44,7 +44,7 @@ the synced stage (the thresholds are in the config, default `0, 5, 25, 50, 75`):
 | Bos taurus adult, stage 2 | `bos_taurus` | `bos_taurus` |
 | Bos taurus calf, stage 2 | `bos_taurus_baby` | `aurochs_baby` |
 
-With the default thresholds and inheritance, two tamed parents at 20% have a Bos taurus calf at 25%.
+With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%.
 Bos taurus is also the fallback for later stages that have no models yet. It uses the regular texture
 while sleeping until closed-eye textures are available.
 

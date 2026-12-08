@@ -80,11 +80,11 @@ public final class DomesticationMath {
 	}
 
 	/** Rate of a child, capped by its inherited lock if it has one (see {@link #inheritLock}). */
-	public static int childRate(int rateA, int rateB, OptionalInt childLock, DomesticationConfig config) {
-		int rate = inherit(rateA, rateB, config.stepsGainedPerBirth());
+	public static int childRate(int rateA, int rateB, OptionalInt childLock, int stepsGainedPerBirth, List<Integer> thresholds) {
+		int rate = inherit(rateA, rateB, stepsGainedPerBirth);
 		if (childLock.isEmpty()) {
 			return rate;
 		}
-		return Math.min(rate, lockCap(childLock.getAsInt(), config.stageThresholds()));
+		return Math.min(rate, lockCap(childLock.getAsInt(), thresholds));
 	}
 }

@@ -77,7 +77,7 @@ flowchart LR
 1. **Taming** makes a wild aurochs passive and gives it its tamed look.
 2. **Breeding** two bovines at the **same rate** gives a calf one step higher.
 3. **Stages**: when the rate crosses a stage threshold, the animal gets a new model and texture,
-   closer to the final breed each time.
+   closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, and 75%, with Bos taurus at 25%.
 
 ## 🗺️ Roadmap
 
@@ -130,7 +130,6 @@ Changes apply after restarting the game.
 
 | Option | Default | What it does |
 | ------ | ------- | ------------ |
-| Stage thresholds | `0, 5, 25, 50, 75` | Domestication rate (%) at which each of the 5 stages starts |
 | Steps gained per birth | `1` | How many 5% steps a calf gains over its parents |
 | Bovine spawn rate | `1.0` | How often bovines spawn compared to vanilla cows (`0` = never) |
 | Fewer vanilla cows | `false` | Halves vanilla cow spawns where bovines spawn |

@@ -1,6 +1,5 @@
 package fr.noltox.livestockcraft.domestication;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,30 +12,25 @@ import org.junit.jupiter.api.Test;
 class DefinitionsTest {
 
 	@Test
-	void defaultConfigUsesTextThresholds() {
-		assertEquals(List.of(0, 5, 25, 50, 75), DomesticationConfig.DEFAULT.stageThresholds());
+	void defaultConfigAddsOneStepPerBirth() {
 		assertEquals(1, DomesticationConfig.DEFAULT.stepsGainedPerBirth());
 	}
 
 	@Test
-	void configAcceptsDiagramThresholds() {
-		assertDoesNotThrow(() -> new DomesticationConfig(List.of(0, 25, 50, 75, 100), 1));
-	}
-
-	@Test
-	void configRejectsInvalidThresholds() {
-		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(List.of(0, 20, 40, 60), 1));
-		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(List.of(5, 20, 40, 60, 80), 1));
-		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(List.of(0, 40, 20, 60, 80), 1));
-		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(List.of(0, 20, 20, 60, 80), 1));
-		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(List.of(0, 22, 40, 60, 80), 1));
-		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(List.of(0, 20, 40, 60, 105), 1));
+	void bovinesEnterTheBosTaurusStageAtTwentyFivePercent() {
+		List<Integer> thresholds = BovineDomestication.STAGE_THRESHOLDS;
+		assertEquals(DomesticationMath.STAGE_COUNT, thresholds.size());
+		assertEquals(List.of(0, 5, 25, 50, 75), thresholds);
+		assertEquals(1, DomesticationMath.stageOf(20, thresholds));
+		assertEquals(2, BovineDomestication.BOS_TAURUS_STAGE);
+		assertEquals(BovineDomestication.BOS_TAURUS_STAGE, DomesticationMath.stageOf(25, thresholds));
+		assertEquals(20, DomesticationMath.lockCap(1, thresholds));
 	}
 
 	@Test
 	void configRejectsOutOfRangeSteps() {
-		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(List.of(0, 20, 40, 60, 80), -1));
-		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(List.of(0, 20, 40, 60, 80), 21));
+		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(-1));
+		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(21));
 	}
 
 	@Test

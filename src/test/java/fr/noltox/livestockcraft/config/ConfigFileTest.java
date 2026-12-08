@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ConfigFileTest {
 
 	private static final LivestockCraftConfig CUSTOM = new LivestockCraftConfig(
-		new DomesticationConfig(List.of(0, 25, 50, 75, 100), 3), 120, 0.5, true);
+		new DomesticationConfig(3), 120, 0.5, true);
 
 	@TempDir
 	Path dir;
@@ -38,8 +38,8 @@ class ConfigFileTest {
 		assertTrue(result.written());
 		assertTrue(result.warnings().isEmpty());
 		String text = Files.readString(dir.resolve(ConfigFile.FILE_NAME));
-		assertTrue(text.contains("# Rate (in %) at which each of the 5 stages starts"));
-		assertTrue(text.contains("stageThresholds = [0, 5, 25, 50, 75]"));
+		assertTrue(text.contains("# How much a calf gains at birth"));
+		assertFalse(text.contains("stageThresholds"));
 		assertTrue(text.contains("cooldownSeconds = 60"));
 	}
 
@@ -67,13 +67,13 @@ class ConfigFileTest {
 		Path file = dir.resolve(ConfigFile.FILE_NAME);
 		ConfigFile.load(dir);
 		String edited = Files.readString(file)
-			.replace("stageThresholds = [0, 5, 25, 50, 75]", "stageThresholds = [0, 25, 50, 75, 100] # quarters")
+			.replace("stepsGainedPerBirth = 1", "stepsGainedPerBirth = 3")
 			.replace("cooldownSeconds = 60", "cooldownSeconds = 30")
 			.replace("bovineSpawnWeightMultiplier = 1.0", "bovineSpawnWeightMultiplier = 2");
 		Files.writeString(file, edited, StandardCharsets.UTF_8);
 
 		ConfigFile.Result result = ConfigFile.load(dir);
-		assertEquals(List.of(0, 25, 50, 75, 100), result.config().domestication().stageThresholds());
+		assertEquals(3, result.config().domestication().stepsGainedPerBirth());
 		assertEquals(30, result.config().milkCooldownSeconds());
 		assertEquals(2.0, result.config().bovineSpawnWeightMultiplier());
 		assertFalse(result.written());
@@ -81,11 +81,49 @@ class ConfigFileTest {
 	}
 
 	@Test
+	void removesLegacyStageThresholdsAndPreservesCurrentOptions() throws IOException {
+		Path file = dir.resolve(ConfigFile.FILE_NAME);
+		Files.writeString(file, legacyConfig());
+
+		ConfigFile.Result migrated = ConfigFile.load(dir);
+		assertEquals(CUSTOM, migrated.config());
+		assertTrue(migrated.written());
+		assertTrue(migrated.warnings().isEmpty());
+		String updated = Files.readString(file);
+		assertFalse(updated.contains("stageThresholds"));
+
+		ConfigFile.Result reloaded = ConfigFile.load(dir);
+		assertEquals(CUSTOM, reloaded.config());
+		assertFalse(reloaded.written());
+		assertTrue(reloaded.warnings().isEmpty());
+		assertEquals(updated, Files.readString(file));
+	}
+
+	@Test
+	void retainsParsedSettingsWhenLegacyCleanupCannotWrite() throws IOException {
+		Path file = dir.resolve(ConfigFile.FILE_NAME);
+		String original = legacyConfig();
+		Files.writeString(file, original);
+		Files.createDirectory(dir.resolve(ConfigFile.FILE_NAME + ".tmp"));
+
+		ConfigFile.Result result = ConfigFile.load(dir);
+		assertEquals(CUSTOM, result.config());
+		assertFalse(result.written());
+		assertTrue(result.warnings().getFirst().contains("Could not rewrite"));
+		assertEquals(original, Files.readString(file));
+	}
+
+	private static String legacyConfig() {
+		return ConfigFile.render(CUSTOM).replace("[domestication]", """
+			[domestication]
+			stageThresholds = [0, 20, 40, 60, 80]""");
+	}
+
+	@Test
 	void invalidValuesFallBackAndAreRewritten() throws IOException {
 		Path file = dir.resolve(ConfigFile.FILE_NAME);
 		Files.writeString(file, """
 			[domestication]
-			stageThresholds = [0, 30, 20, 60, 80]
 			stepsGainedPerBirth = 2
 			[milking]
 			cooldownSeconds = -5
@@ -96,12 +134,11 @@ class ConfigFileTest {
 
 		ConfigFile.Result result = ConfigFile.load(dir);
 		LivestockCraftConfig config = result.config();
-		assertEquals(DomesticationConfig.DEFAULT.stageThresholds(), config.domestication().stageThresholds());
 		assertEquals(2, config.domestication().stepsGainedPerBirth());
 		assertEquals(60, config.milkCooldownSeconds());
 		assertEquals(1.5, config.bovineSpawnWeightMultiplier());
 		assertFalse(config.reduceVanillaCowWeight());
-		assertEquals(3, result.warnings().size());
+		assertEquals(2, result.warnings().size());
 		assertTrue(result.written());
 		assertEquals(config, ConfigFile.read(Files.readString(file)).config());
 	}
@@ -116,7 +153,7 @@ class ConfigFileTest {
 		assertEquals(10, read.config().milkCooldownSeconds());
 		assertEquals(LivestockCraftConfig.DEFAULT.domestication(), read.config().domestication());
 		assertTrue(read.needsRewrite());
-		assertEquals(5, read.warnings().size());
+		assertEquals(4, read.warnings().size());
 		assertTrue(read.warnings().getLast().contains("milking.legacyOption"));
 	}
 

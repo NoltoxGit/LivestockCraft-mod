@@ -1,0 +1,13 @@
+package fr.noltox.livestockcraft.domestication;
+
+import java.util.List;
+
+/** Fixed domestication stages for bovines. */
+public final class BovineDomestication {
+
+	public static final List<Integer> STAGE_THRESHOLDS = List.of(0, 5, 25, 50, 75);
+	public static final int BOS_TAURUS_STAGE = 2;
+
+	private BovineDomestication() {
+	}
+}
