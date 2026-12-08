@@ -22,6 +22,7 @@ out/
 !**/src/test/**/out/
 
 ### Eclipse ###
+/versions/**/.eclipse/configurations/*.launch
 .apt_generated
 .classpath
 .factorypath
