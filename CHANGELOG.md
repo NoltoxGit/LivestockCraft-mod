@@ -7,6 +7,18 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.50.1-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.0-alpha...v26.50.1-alpha) - 2026-12-08
+
+### ✨ Features
+
+- Add a stage 2 look for tamed bovines (#13) ([1dbae00](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1dbae00cf84e1c883f4760beacec4f815e9cc224))
+
+### 👷 CI
+
+- Enable Gradle caching for release builds ([25535b5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/25535b59bb81424d08bb4e6877256ac17076b0c7))
+- Publish attested jars without rebuilding in release workflow ([91316c8](https://github.com/NoltoxGit/LivestockCraft-mod/commit/91316c85be90b0d4462f4eeefe5d9b1ee1342cef))
+- Speed up CI builds and protect the cache quota (#24) ([000b092](https://github.com/NoltoxGit/LivestockCraft-mod/commit/000b09215411384f889108cae24c970d27aaeafb))
+- Install git-cliff without a third-party action (#25) ([36f58ff](https://github.com/NoltoxGit/LivestockCraft-mod/commit/36f58ff81b9e09d4cfb8d45a09e796d736271f3a))
 ## [26.50.0-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.5-alpha...v26.50.0-alpha) - 2026-12-08
 
 ### ✨ Features
