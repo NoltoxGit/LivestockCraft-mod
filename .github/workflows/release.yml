@@ -12,7 +12,7 @@ name: release
 #    release with the jars.
 # 4. publish: publishes to Modrinth/CurseForge when vars.PUB_MODS_ENABLE is "true".
 #    Runs in the "publish" environment, the only place the publishing tokens live.
-#    The jars are rebuilt from the tag and must be identical to the attested ones.
+#    It uploads the attested jars themselves (checked against SHA256SUMS): nothing is rebuilt.
 #
 # "dry-run" stops after the build: nothing is attested, committed, tagged or uploaded.
 
@@ -34,9 +34,6 @@ permissions: {}
 concurrency:
   group: release
   cancel-in-progress: false
-
-env:
-  GIT_CLIFF_VERSION: "2.13.1"
 
 jobs:
   build:
@@ -111,13 +108,17 @@ jobs:
             stonecutter.properties.toml
           grep -E '^(version|channel_tag) = ' stonecutter.properties.toml
 
+      - name: Install git-cliff
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: git-cliff@2.13.1
+
       - name: Generate changelog and release notes
         env:
           TAG: ${{ steps.version.outputs.tag }}
           GITHUB_TOKEN: ${{ github.token }} # lets git-cliff resolve GitHub usernames (read-only)
         run: |
           mkdir -p "$(dirname "$NOTES_FILE")"
-          pipx install "git-cliff==${GIT_CLIFF_VERSION}"
           git-cliff --tag "$TAG" --output CHANGELOG.md
           git-cliff --unreleased --tag "$TAG" --strip all \
             --body "$(cat .github/release-notes.tera)" --output "$NOTES_FILE"
@@ -135,8 +136,29 @@ jobs:
           gradle-version: wrapper
           cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 
+      # Loom keeps its remapped Minecraft and mod jars in the project's .gradle, which
+      # setup-gradle does not cache.
+      - name: Restore Loom cache
+        id: loom-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .gradle/loom-cache
+            versions/*/.gradle/loom-cache
+          key: ${{ runner.os }}-loom-${{ hashFiles('gradle.properties', 'stonecutter.properties.toml', 'gradle/libs.versions.toml', '**/build*.gradle.kts') }}
+
+      # 2 workers keep the parallel Loom/ModDevGradle builds under the runner's 7 GB of RAM.
       - name: Build
-        run: ./gradlew buildAndCollect --build-cache --no-daemon --stacktrace --console=plain
+        run: ./gradlew buildAndCollect --build-cache -Dorg.gradle.workers.max=2 --no-daemon --stacktrace --console=plain
+
+      - name: Save Loom cache
+        if: github.ref == 'refs/heads/main' && steps.loom-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .gradle/loom-cache
+            versions/*/.gradle/loom-cache
+          key: ${{ steps.loom-cache.outputs.cache-primary-key }}
 
       - name: Check jar contents
         run: scripts/check-jar-contents.sh build/libs/*/*.jar
@@ -146,16 +168,20 @@ jobs:
 
       - name: Collect release files
         run: |
-          mkdir -p "$RUNNER_TEMP/release/jars"
-          # Only the playable mod jars (one per loader): no -sources / -javadoc jars.
+          mkdir -p "$RUNNER_TEMP/release/jars" "$RUNNER_TEMP/release/sources"
+          # jars/: the playable mod jars (one per loader), attached to the GitHub release.
+          # sources/: their -sources jars, only uploaded to Modrinth and CurseForge.
           find build/libs -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' \
             -exec cp {} "$RUNNER_TEMP/release/jars/" \;
-          if [[ -z "$(ls -A "$RUNNER_TEMP/release/jars")" ]]; then
-            echo "::error::No mod jar found in build/libs."
-            exit 1
-          fi
+          find build/libs -name '*-sources.jar' -exec cp {} "$RUNNER_TEMP/release/sources/" \;
+          for dir in jars sources; do
+            if [[ -z "$(ls -A "$RUNNER_TEMP/release/$dir")" ]]; then
+              echo "::error::No jar found in build/libs for release/$dir."
+              exit 1
+            fi
+          done
           cp stonecutter.properties.toml CHANGELOG.md "$NOTES_FILE" "$RUNNER_TEMP/release/"
-          (cd "$RUNNER_TEMP/release/jars" && sha256sum -- *.jar | tee ../SHA256SUMS)
+          (cd "$RUNNER_TEMP/release" && sha256sum -- jars/*.jar sources/*.jar | tee SHA256SUMS)
 
       - name: Upload release files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -185,7 +211,9 @@ jobs:
       - name: Attest jars
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: release/jars/*.jar
+          subject-path: |
+            release/jars/*.jar
+            release/sources/*.jar
 
   github-release:
     name: Tag and create GitHub release
@@ -275,22 +303,30 @@ jobs:
           java-version: 25
           distribution: 'microsoft'
 
+      # Gradle only configures the projects here (Loom sets up Minecraft at configuration
+      # time): reuse main's caches, read-only. Nothing is compiled, so they cannot change
+      # the uploaded files.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           gradle-version: wrapper
-          # Keep the rebuild independent of the cache used to produce the attested jars.
-          cache-disabled: true
+          cache-read-only: true
 
-      # publishMods uploads the jars built by Gradle: rebuild them from the tag and
-      # make sure they are byte-identical to the attested ones before uploading.
-      - name: Rebuild and compare with the attested jars
+      - name: Restore Loom cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .gradle/loom-cache
+            versions/*/.gradle/loom-cache
+          key: ${{ runner.os }}-loom-${{ hashFiles('gradle.properties', 'stonecutter.properties.toml', 'gradle/libs.versions.toml', '**/build*.gradle.kts') }}
+
+      # publishMods uploads the files of PUB_PREBUILT_DIR instead of building the jars:
+      # these are the attested jars of the build job, checked against its SHA256SUMS.
+      - name: Check the attested jars
         run: |
-          ./gradlew buildAndCollect --no-build-cache --no-daemon --stacktrace --console=plain
-          mkdir -p "$RUNNER_TEMP/rebuilt"
-          find build/libs -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' \
-            -exec cp {} "$RUNNER_TEMP/rebuilt/" \;
-          (cd "$RUNNER_TEMP/rebuilt" && sha256sum -c "$RUNNER_TEMP/release/SHA256SUMS")
+          (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
+          mkdir -p "$RUNNER_TEMP/prebuilt"
+          cp "$RUNNER_TEMP"/release/jars/*.jar "$RUNNER_TEMP"/release/sources/*.jar "$RUNNER_TEMP/prebuilt/"
 
       - name: Publish
         env:
@@ -302,4 +338,5 @@ jobs:
           PUB_MODRINTH_TOKEN: ${{ secrets.PUB_MODRINTH_TOKEN }}
           PUB_CURSEFORGE_TOKEN: ${{ secrets.PUB_CURSEFORGE_TOKEN }}
           PUB_CHANGELOG_FILE: ${{ runner.temp }}/release/RELEASE_NOTES.md
+          PUB_PREBUILT_DIR: ${{ runner.temp }}/prebuilt
         run: ./gradlew publishMods --no-daemon --stacktrace --console=plain
