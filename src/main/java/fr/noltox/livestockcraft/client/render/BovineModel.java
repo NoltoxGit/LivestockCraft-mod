@@ -19,21 +19,16 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	private final Look wild = look("aurochs", "aurochs");
 	private final Look baby = look("aurochs_baby", "aurochs_baby");
 	private final Look tamed = look("aurochs_tame", "aurochs");
-	private final Look bosTaurus = look("bos_taurus", "bos_taurus", false);
-	private final Look bosTaurusBaby = look("bos_taurus_baby", "aurochs_baby", false);
+	private final Look bosTaurus = look("bos_taurus", "bos_taurus");
+	private final Look bosTaurusBaby = look("bos_taurus_baby", "aurochs_baby");
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
 	}
 
 	private Look look(String name, String animation) {
-		return look(name, animation, true);
-	}
-
-	private Look look(String name, String animation, boolean hasClosedEyesTexture) {
 		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id(name));
-		ResourceLocation closedEyes = hasClosedEyesTexture
-			? buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed")) : openEyes;
+		ResourceLocation closedEyes = buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed"));
 		return new Look(buildFormattedModelPath(LivestockCraft.id(name)), openEyes, closedEyes,
 			buildFormattedAnimationPath(LivestockCraft.id(animation)));
 	}

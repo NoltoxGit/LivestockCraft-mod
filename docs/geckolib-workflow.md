@@ -45,8 +45,8 @@ the synced stage. `BovineDomestication` defines the thresholds at 0%, 5%, 25%, 5
 | Bos taurus calf, stage 2 | `bos_taurus_baby` | `aurochs_baby` |
 
 With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%.
-Bos taurus is also the fallback for later stages that have no models yet. It uses the regular texture
-while sleeping until closed-eye textures are available.
+Bos taurus is also the fallback for later stages that have no models yet.
+Each bovine look uses its own `_eyes_full_closed.png` texture while its eyes are closed.
 
 To add another breed, export its adult and calf geometry and textures under its breed ID. Export
 animations when its bones require different tracks, and wire both looks in `BovineModel`.
