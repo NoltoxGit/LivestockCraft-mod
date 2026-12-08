@@ -19,6 +19,9 @@
   "livestockcraft.breed.bos_taurus": "Bos taurus",
   "livestockcraft.passport.breed": "Race : %s",
   "livestockcraft.passport.domestication": "Domestication : %s %%",
+  "livestockcraft.passport.status": "État : %s",
+  "livestockcraft.passport.status.wild": "Sauvage",
+  "livestockcraft.passport.status.domesticated": "Domestiqué",
   "livestockcraft.passport.age": "Stade : %s",
   "livestockcraft.passport.age.adult": "Adulte",
   "livestockcraft.passport.age.juvenile": "Juvénile"
