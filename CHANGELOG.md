@@ -7,6 +7,25 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.50.0-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.5-alpha...v26.50.0-alpha) - 2026-12-08
+
+### ✨ Features
+
+- Let mounted players drive tamed bovines like a herd ([0c4b939](https://github.com/NoltoxGit/LivestockCraft-mod/commit/0c4b939dddd4989c8194e3d16d69d4e98dd4c044))
+
+### 🎨 Models, textures and assets
+
+- Update bovine horn and excellence pouch textures ([c98410d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c98410d31c06a83c9d02896f075cd7cc1dce07eb))
+
+### 🔧 Configuration
+
+- Ignore generated Eclipse launch configurations ([873be2c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/873be2cbaafffe0478dafe6d516eb3d0581c8af6))
+
+### 🪛 Build and dependencies
+
+- Bump the gradle-minor-patch group with 2 updates ([a44d65e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a44d65e2d2274a8dc9cd84b1776bfcf1e9627c11))
+- Delete versions/1.21.1-neoforge/.eclipse/configurations/NeoForge Client (1.21.1).launch ([8bc8603](https://github.com/NoltoxGit/LivestockCraft-mod/commit/8bc86033b08a977c7c2e6d0a8c41cf0d23d98a55))
+- Delete versions/1.21.1-neoforge/.eclipse/configurations/NeoForge Server (1.21.1).launch ([7775ed5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7775ed5ed4ed1c032c6141cd62d3f544d642b494))
 ## [26.49.5-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.49.4-alpha...v26.49.5-alpha) - 2026-12-06
 
 ### ✨ Features
