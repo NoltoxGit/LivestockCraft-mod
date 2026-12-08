@@ -137,28 +137,19 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 
       # Loom keeps its remapped Minecraft and mod jars in the project's .gradle, which
-      # setup-gradle does not cache.
+      # setup-gradle does not cache. The version bump above changes the key hash, so this
+      # restores the latest entry saved by the build workflow on main; nothing is saved here.
       - name: Restore Loom cache
-        id: loom-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             .gradle/loom-cache
             versions/*/.gradle/loom-cache
-          key: ${{ runner.os }}-loom-${{ hashFiles('gradle.properties', 'stonecutter.properties.toml', 'gradle/libs.versions.toml', '**/build*.gradle.kts') }}
+          key: ${{ runner.os }}-loom-build-${{ hashFiles('gradle.properties', 'stonecutter.properties.toml', 'gradle/libs.versions.toml', '**/build*.gradle.kts') }}
+          restore-keys: ${{ runner.os }}-loom-build-
 
-      # 2 workers keep the parallel Loom/ModDevGradle builds under the runner's 7 GB of RAM.
       - name: Build
-        run: ./gradlew buildAndCollect --build-cache -Dorg.gradle.workers.max=2 --no-daemon --stacktrace --console=plain
-
-      - name: Save Loom cache
-        if: github.ref == 'refs/heads/main' && steps.loom-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            .gradle/loom-cache
-            versions/*/.gradle/loom-cache
-          key: ${{ steps.loom-cache.outputs.cache-primary-key }}
+        run: ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
 
       - name: Check jar contents
         run: scripts/check-jar-contents.sh build/libs/*/*.jar
@@ -318,7 +309,8 @@ jobs:
           path: |
             .gradle/loom-cache
             versions/*/.gradle/loom-cache
-          key: ${{ runner.os }}-loom-${{ hashFiles('gradle.properties', 'stonecutter.properties.toml', 'gradle/libs.versions.toml', '**/build*.gradle.kts') }}
+          key: ${{ runner.os }}-loom-build-${{ hashFiles('gradle.properties', 'stonecutter.properties.toml', 'gradle/libs.versions.toml', '**/build*.gradle.kts') }}
+          restore-keys: ${{ runner.os }}-loom-build-
 
       # publishMods uploads the files of PUB_PREBUILT_DIR instead of building the jars:
       # these are the attested jars of the build job, checked against its SHA256SUMS.
