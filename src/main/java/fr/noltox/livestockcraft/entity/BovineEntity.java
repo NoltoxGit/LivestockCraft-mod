@@ -724,6 +724,18 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 	}
 
+	/** Initial entity data for a creative spawn egg, using the same fields as a saved bovine. */
+	public static CompoundTag createSpawnEggData(int rate, boolean calf) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("id", LivestockCraft.id("bovine").toString());
+		tag.putBoolean(TAG_TAMED, rate > 0);
+		tag.putInt(TAG_RATE, rate);
+		if (calf) {
+			tag.putInt("Age", BABY_START_AGE);
+		}
+		return tag;
+	}
+
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);

@@ -1,13 +1,20 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.domestication.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.DomesticationMath;
+import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+
+import java.util.List;
 
 import java.util.function.Supplier;
 
@@ -41,7 +48,7 @@ public final class ModItems {
 			.title(Component.translatable("itemGroup.livestockcraft"))
 			.icon(() -> new ItemStack(AUROCHS_SPAWN_EGG.get()))
 			.displayItems((parameters, output) -> {
-				output.accept(AUROCHS_SPAWN_EGG.get());
+				output.acceptAll(bovineSpawnEggs());
 				output.accept(BOVINE_PASSPORT.get());
 				output.accept(EXCELLENCE_POUCH.get());
 				output.accept(BOVINE_HORN.get());
@@ -53,6 +60,26 @@ public final class ModItems {
 	}
 
 	public static void init() {
-		LivestockCraft.xplat().addToCreativeTab(CreativeModeTabs.SPAWN_EGGS, AUROCHS_SPAWN_EGG);
+		LivestockCraft.xplat().addToCreativeTab(CreativeModeTabs.SPAWN_EGGS, ModItems::bovineSpawnEggs);
+	}
+
+	private static List<ItemStack> bovineSpawnEggs() {
+		int tamedRate = BovineDomestication.STAGE_THRESHOLDS.get(1);
+		int bosTaurusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
+		return List.of(
+			new ItemStack(AUROCHS_SPAWN_EGG.get()),
+			bovineSpawnEgg("aurochs_calf", DomesticationMath.MIN_RATE, true),
+			bovineSpawnEgg("tamed_aurochs", tamedRate, false),
+			bovineSpawnEgg("tamed_aurochs_calf", tamedRate, true),
+			bovineSpawnEgg("bos_taurus", bosTaurusRate, false),
+			bovineSpawnEgg("bos_taurus_calf", bosTaurusRate, true)
+		);
+	}
+
+	private static ItemStack bovineSpawnEgg(String variant, int rate, boolean calf) {
+		ItemStack stack = new ItemStack(AUROCHS_SPAWN_EGG.get());
+		stack.set(DataComponents.ITEM_NAME, Component.translatable("item.livestockcraft." + variant + "_spawn_egg"));
+		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate, calf)));
+		return stack;
 	}
 }
