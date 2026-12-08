@@ -242,7 +242,16 @@ public class BovineEntity extends Animal implements GeoEntity {
 		goalSelector.addGoal(1, new PanicGoal(this, 2.0) {
 			@Override
 			public boolean canUse() {
-				return (!canFightBack() || getTarget() == null) && super.canUse();
+				return canFlee() && super.canUse();
+			}
+
+			@Override
+			public boolean canContinueToUse() {
+				return canFlee() && super.canContinueToUse();
+			}
+
+			private boolean canFlee() {
+				return !canFightBack() || getTarget() == null;
 			}
 
 			// Vanilla panics 2 s after the last hit: keep fleeing a little longer.
@@ -261,6 +270,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 			public void stop() {
 				super.stop();
 				panicking = false;
+				if (!canFlee()) {
+					getNavigation().stop();
+				}
 			}
 		});
 		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
