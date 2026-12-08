@@ -69,11 +69,22 @@ fun Project.configureModPublishing(ctx: Context) {
 			dryRun = true
 		}
 
-		val jarTask = ctx.extension.jarTask.flatMap { name -> tasks.named(name).map { it as Jar } }
-		val srcJarTask = ctx.extension.sourcesJarTask.flatMap { name -> tasks.named(name).map { it as Jar } }
+		// The release workflow sets PUB_PREBUILT_DIR to the jars it built and attested: publish
+		// those files as they are, with no dependency on the jar tasks, so nothing is rebuilt.
+		val prebuiltDir = env("PUB_PREBUILT_DIR")?.takeIf { it.isNotBlank() }?.let { rootProject.file(it) }
+		if (prebuiltDir != null) {
+			fun prebuilt(taskName: Property<String>) = taskName.map { name ->
+				layout.projectDirectory.file(prebuiltDir.resolve((tasks.getByName(name) as Jar).archiveFileName.get()).path)
+			}
+			file.set(prebuilt(ctx.extension.jarTask))
+			additionalFiles.from(prebuilt(ctx.extension.sourcesJarTask))
+		} else {
+			val jarTask = ctx.extension.jarTask.flatMap { name -> tasks.named(name).map { it as Jar } }
+			val srcJarTask = ctx.extension.sourcesJarTask.flatMap { name -> tasks.named(name).map { it as Jar } }
 
-		file.set(jarTask.flatMap(Jar::getArchiveFile))
-		additionalFiles.from(srcJarTask.flatMap(Jar::getArchiveFile))
+			file.set(jarTask.flatMap(Jar::getArchiveFile))
+			additionalFiles.from(srcJarTask.flatMap(Jar::getArchiveFile))
+		}
 		type = releaseType
 		version = ctx.fullVersion
 		changelog.set(rootProject.releaseChangelog())
