@@ -109,8 +109,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** True while the graze goal runs on the server, so clients play the graze animation. */
 	private static final EntityDataAccessor<Boolean> DATA_GRAZING =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
-	/** True while the sleep goal runs on the server, so clients play the sleep animation. */
+	private static final int STANDING = 0;
+	private static final int SLEEPING = 1;
+	private static final int RESTING_IN_RAIN = 2;
 	private static final EntityDataAccessor<Boolean> DATA_ASLEEP =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_RESTING_IN_RAIN =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 
 	/**
@@ -210,13 +214,17 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * restarts at 0 when the entity is loaded again, cannot make a reloaded bovine flee for minutes.
 	 */
 	private long panicUntil;
-	/** Client only: ticks left of the stand-up animation after waking up. */
+	/** Client only: ticks left of the stand-up animation. */
 	private int standUpTicks;
-	/** Client only: ticks since this bovine fell asleep, to time its breaths with misc.sleep_loop. */
-	private int sleepTicks;
+	/** Client only: posture before the last synced update, for animation transitions. */
+	private int clientLyingState;
+	/** Client only: whether the stand-up animation starts from sleep. */
+	private boolean standingUpFromSleep;
+	/** Client only: ticks since this bovine lay down. */
+	private int lyingTicks;
 	/** Client only: ticks since this bovine started grazing, 0 when it does not graze. */
 	private int grazeTicks;
-	/** Client only: value of {@link #sleepTicks} at the next breath out. */
+	/** Client only: value of {@link #lyingTicks} at the next breath out. */
 	private float nextBreathTick;
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
@@ -288,7 +296,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		// SleepGoal itself, then gets up before running.
 		goalSelector.addGoal(2, new HerdGoal(this, HERD_SPEED));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
-		goalSelector.addGoal(4, new RainShelterGoal(this));
+		goalSelector.addGoal(4, new RainShelterGoal(this, STAND_UP_TICKS));
 		// The vanilla goal sets no flags, so it would run along any other goal: a sleeping calf would slide after its
 		// parent, and a playing calf would be pulled back to it. With MOVE, the sleep interrupts it and the play
 		// (same priority) cannot be interrupted by it, nor interrupt it.
@@ -315,6 +323,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_RUNNING, false);
 		builder.define(DATA_GRAZING, false);
 		builder.define(DATA_ASLEEP, false);
+		builder.define(DATA_RESTING_IN_RAIN, false);
 	}
 
 	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
@@ -358,9 +367,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 				standUpTicks--;
 			}
 			updateGrazeBlend();
-			if (isAsleep()) {
-				tickSleepBreath();
-				if (sleepTicks == LIE_DOWN_DUST_TICK) {
+			if (isLyingDown()) {
+				lyingTicks++;
+				if (isAsleep()) {
+					tickSleepBreath();
+				}
+				if (lyingTicks == LIE_DOWN_DUST_TICK) {
 					raiseBodyDust();
 				}
 			}
@@ -387,14 +399,27 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
 		super.onSyncedDataUpdated(key);
-		if (DATA_ASLEEP.equals(key) && level().isClientSide) {
-			if (isAsleep()) {
-				// A bovine already asleep when this client loads it lies with its eyes closed at once.
-				sleepTicks = tickCount == 0 ? SLEEP_LOOP_START_TICKS : 0;
-				nextBreathTick = SLEEP_LOOP_START_TICKS + EXHALE_PHASE * breathTicks();
+		if (level().isClientSide && (DATA_ASLEEP.equals(key) || DATA_RESTING_IN_RAIN.equals(key))) {
+			int posture = isAsleep() ? SLEEPING : isRestingInRain() ? RESTING_IN_RAIN : STANDING;
+			if (posture == clientLyingState) {
+				return;
+			}
+			if (posture != STANDING) {
+				if (clientLyingState == STANDING) {
+					// Skip the lie-down timing when this client starts tracking an already resting bovine.
+					lyingTicks = tickCount == 0 ? SLEEP_LOOP_START_TICKS : 0;
+				}
+				standUpTicks = 0;
+				if (posture == SLEEPING) {
+					float period = breathTicks();
+					float firstBreath = SLEEP_LOOP_START_TICKS + EXHALE_PHASE * period;
+					nextBreathTick = firstBreath + Math.max(0, Mth.ceil((lyingTicks - firstBreath) / period)) * period;
+				}
 			} else {
+				standingUpFromSleep = clientLyingState == SLEEPING;
 				standUpTicks = STAND_UP_TICKS;
 			}
+			clientLyingState = posture;
 		}
 	}
 
@@ -402,7 +427,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private void updateGrazeBlend() {
 		grazeBlendO = grazeBlend;
 		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
-		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() || isAsleep() || isStandingUp() ? step : -step), 0.0F, 1.0F);
+		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() || isLyingDown() || isStandingUp() ? step : -step), 0.0F, 1.0F);
 	}
 
 	/** Client only: whether the bovine is getting up after a sleep. */
@@ -412,7 +437,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	/** Client only: whether the eyes are closed, for the renderer. */
 	public boolean areEyesClosed() {
-		return SleepEyes.closed(isAsleep(), sleepTicks, standUpTicks, isRunning());
+		return SleepEyes.closed(isAsleep(), lyingTicks, standingUpFromSleep ? standUpTicks : 0, isRunning());
 	}
 
 	private float breathTicks() {
@@ -421,8 +446,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	/** Client side, while asleep: breathes out once per misc.sleep_loop, when the body sinks back. */
 	private void tickSleepBreath() {
-		sleepTicks++;
-		if (sleepTicks >= nextBreathTick) {
+		if (lyingTicks >= nextBreathTick) {
 			nextBreathTick += breathTicks();
 			breatheOut();
 		}
@@ -527,15 +551,29 @@ public class BovineEntity extends Animal implements GeoEntity {
 		entityData.set(DATA_ASLEEP, asleep);
 	}
 
+	private boolean isLyingDown() {
+		return isAsleep() || isRestingInRain();
+	}
+
+	boolean isRestingInRain() {
+		return entityData.get(DATA_RESTING_IN_RAIN);
+	}
+
+	/** Set by {@link RainShelterGoal} on the server. */
+	void setRestingInRain(boolean resting) {
+		entityData.set(DATA_RESTING_IN_RAIN, resting);
+	}
+
 	/** Whether a bovine woken up at night must stay awake a little longer before sleeping again. */
 	boolean isWakeCooldownActive() {
 		return level().getGameTime() < awakeUntil;
 	}
 
-	/** Wakes this bovine up, if asleep, and keeps it awake for {@link #WAKE_TICKS}. Server side only. */
+	/** Gets this bovine up and keeps it awake for {@link #WAKE_TICKS}. Server side only. */
 	void wakeUp() {
 		awakeUntil = level().getGameTime() + WAKE_TICKS;
 		setAsleep(false);
+		setRestingInRain(false);
 	}
 
 	/**
@@ -807,14 +845,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 		// Base movement: run (panic or charge), walk, sleep, stand up, graze or idle. 10 ticks blend the switches
 		// smoothly, except into the stand-up, which starts from the sleeping pose.
 		controllers.add(new AnimationController<>(this, "movement", MOVEMENT_TRANSITION_TICKS, state -> {
-			boolean standingUp = !state.isMoving() && !isAsleep() && isStandingUp();
+			boolean standingUp = !state.isMoving() && !isLyingDown() && isStandingUp();
 			// Between misc.sleep_start and misc.sleep_loop, GeckoLib transitions from the bone snapshots taken before
 			// lying down, which snaps the bovine up and lies it down again: no transition once the entry one is over.
-			boolean lyingDown = isAsleep() && sleepTicks >= MOVEMENT_TRANSITION_TICKS;
+			boolean lyingDown = isLyingDown() && lyingTicks >= MOVEMENT_TRANSITION_TICKS;
 			state.getController().transitionLength(standingUp || lyingDown ? 0 : MOVEMENT_TRANSITION_TICKS);
-			// Asleep first: the speed left from walking, or a push, must not switch to the walk and restart
+			// Lying first: the speed left from walking, or a push, must not switch to the walk and restart
 			// misc.sleep_start when it switches back.
-			if (isAsleep()) {
+			if (isLyingDown()) {
 				return state.setAndContinue(SLEEP);
 			}
 			if (state.isMoving()) {

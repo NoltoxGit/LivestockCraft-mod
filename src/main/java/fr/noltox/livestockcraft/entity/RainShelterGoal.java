@@ -16,7 +16,7 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
-/** Walks to a nearby dry spot in the rain and waits there until the weather clears. */
+/** Waits under cover in the rain, or lies down outside when no dry spot is reachable. */
 public final class RainShelterGoal extends Goal {
 
 	private static final int SEARCH_RADIUS = 8;
@@ -26,13 +26,17 @@ public final class RainShelterGoal extends Goal {
 	private static final double SPEED = 1.15;
 
 	private final BovineEntity bovine;
+	private final int standUpTicks;
 	private final BlockPos.MutableBlockPos candidate = new BlockPos.MutableBlockPos();
 	private final BlockPos.MutableBlockPos floor = new BlockPos.MutableBlockPos();
 	private Optional<Path> route = Optional.empty();
 	private long nextSearch;
+	private boolean resting;
+	private int standingUp;
 
-	public RainShelterGoal(BovineEntity bovine) {
+	public RainShelterGoal(BovineEntity bovine, int standUpTicks) {
 		this.bovine = bovine;
+		this.standUpTicks = standUpTicks;
 		setFlags(EnumSet.of(Flag.MOVE));
 	}
 
@@ -46,24 +50,38 @@ public final class RainShelterGoal extends Goal {
 		}
 		// Stagger the searches so a whole herd does not scan and pathfind on the same tick.
 		nextSearch = now + RETRY_TICKS;
-		BlockPos head = candidate.set(bovine.getX(), Math.nextDown(bovine.getBoundingBox().maxY), bovine.getZ());
-		if (level.getBiome(head).value().getPrecipitationAt(head) != Biome.Precipitation.RAIN) {
+		if (!canRainHere(level)) {
 			return false;
 		}
 		if (isUnderCover()) {
 			return true;
 		}
 		route = findRoute(level);
-		return route.isPresent();
+		resting = route.isEmpty() && !bovine.isWakeCooldownActive();
+		return route.isPresent() || resting;
 	}
 
 	@Override
 	public boolean canContinueToUse() {
-		return canShelter() && (!bovine.getNavigation().isDone() || isUnderCover());
+		if (!canWait()) {
+			return false;
+		}
+		if (resting) {
+			return bovine.isRestingInRain();
+		}
+		return standingUp > 0
+			|| (bovine.level().isRaining() && (!bovine.getNavigation().isDone() || isUnderCover()));
 	}
 
 	@Override
 	public void start() {
+		startRoute();
+		if (resting) {
+			bovine.setRestingInRain(true);
+		}
+	}
+
+	private void startRoute() {
 		PathNavigation navigation = bovine.getNavigation();
 		if (route.isPresent()) {
 			navigation.moveTo(route.get(), SPEED);
@@ -74,13 +92,64 @@ public final class RainShelterGoal extends Goal {
 	}
 
 	@Override
+	public boolean requiresUpdateEveryTick() {
+		return true;
+	}
+
+	@Override
+	public void tick() {
+		Level level = bovine.level();
+		// A delayed navigation recompute can restore an old path after stop().
+		if ((resting || standingUp > 0) && !bovine.getNavigation().isDone()) {
+			bovine.getNavigation().stop();
+		}
+		if (resting) {
+			if (!level.isRaining()) {
+				beginStandingUp();
+			} else if (level.getGameTime() >= nextSearch) {
+				nextSearch = level.getGameTime() + RETRY_TICKS;
+				if (!canRainHere(level) || isUnderCover()) {
+					beginStandingUp();
+				} else {
+					route = findRoute(level);
+					if (route.isPresent()) {
+						beginStandingUp();
+					}
+				}
+			}
+		} else if (standingUp > 0 && --standingUp == 0 && level.isRaining()) {
+			startRoute();
+		}
+	}
+
+	private void beginStandingUp() {
+		bovine.setRestingInRain(false);
+		resting = false;
+		standingUp = standUpTicks;
+	}
+
+	@Override
 	public void stop() {
+		if (resting && bovine.isRestingInRain()) {
+			bovine.setRestingInRain(false);
+		}
+		resting = false;
+		standingUp = 0;
+		route = Optional.empty();
 		bovine.getNavigation().stop();
 	}
 
 	private boolean canShelter() {
-		return bovine.level().isRaining() && !bovine.isInWater() && !bovine.isPassenger()
-			&& !bovine.isLeashed() && !bovine.isInLove();
+		return bovine.level().isRaining() && canWait();
+	}
+
+	private boolean canWait() {
+		return !bovine.isInWater() && !bovine.isPassenger() && !bovine.isLeashed() && !bovine.isInLove();
+	}
+
+	private boolean canRainHere(Level level) {
+		BlockPos head = candidate.set(bovine.getX(), Math.nextDown(bovine.getBoundingBox().maxY), bovine.getZ());
+		return level.getBiome(head).value().getPrecipitationAt(head) == Biome.Precipitation.RAIN;
 	}
 
 	private boolean isUnderCover() {
