@@ -48,8 +48,7 @@ class DefinitionsTest {
 		PathRegistry registry = BuiltinPathRegistry.INSTANCE;
 		BreedPath path = registry.byId("black_angus").orElseThrow();
 		assertEquals(Family.BEEF, path.family());
-		assertEquals(List.of("aurochs", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus"),
-			path.skinIds());
+		assertEquals(List.of("aurochs", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus"), path.skinIds());
 		assertEquals("black_angus", path.skinId(4));
 		assertEquals(Optional.of(path), registry.defaultFor(Family.BEEF));
 		assertTrue(registry.defaultFor(Family.YIELD).isEmpty());

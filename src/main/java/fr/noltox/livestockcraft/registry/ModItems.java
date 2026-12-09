@@ -66,8 +66,7 @@ public final class ModItems {
 	private static List<ItemStack> bovineSpawnEggs() {
 		int tamedRate = BovineDomestication.STAGE_THRESHOLDS.get(1);
 		int bosTaurusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
-		int aberdeenshireHummliesRate = BovineDomestication.STAGE_THRESHOLDS.get(
-			BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
+		int aberdeenshireHummliesRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
 		return List.of(
 			new ItemStack(AUROCHS_SPAWN_EGG.get()),
 			bovineSpawnEgg("aurochs_calf", DomesticationMath.MIN_RATE, true),

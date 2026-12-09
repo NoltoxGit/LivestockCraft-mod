@@ -123,8 +123,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 */
 	private static final float BABY_SCALE = 0.55F;
 	/** Temporary breeding cap until breeds beyond Aberdeenshire Hummlies have models. */
-	private static final int RATE_CAP = BovineDomestication.STAGE_THRESHOLDS.get(
-		BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
+	private static final int RATE_CAP = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
 	private static final float ADULT_VOICE_PITCH = 0.75F;
 	private static final float CALF_VOICE_PITCH = 0.9F;
 	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
