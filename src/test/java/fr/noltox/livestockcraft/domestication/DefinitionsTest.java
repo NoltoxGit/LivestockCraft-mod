@@ -28,6 +28,16 @@ class DefinitionsTest {
 	}
 
 	@Test
+	void bovinesEnterTheAberdeenshireHummliesStageAtFiftyPercent() {
+		List<Integer> thresholds = BovineDomestication.STAGE_THRESHOLDS;
+		assertEquals(BovineDomestication.BOS_TAURUS_STAGE, DomesticationMath.stageOf(45, thresholds));
+		assertEquals(3, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
+		assertEquals(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, DomesticationMath.stageOf(50, thresholds));
+		assertEquals(45, DomesticationMath.lockCap(BovineDomestication.BOS_TAURUS_STAGE, thresholds));
+		assertEquals(50, DomesticationMath.inherit(45, 45, DomesticationConfig.DEFAULT.stepsGainedPerBirth()));
+	}
+
+	@Test
 	void configRejectsOutOfRangeSteps() {
 		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(-1));
 		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(21));
@@ -38,7 +48,8 @@ class DefinitionsTest {
 		PathRegistry registry = BuiltinPathRegistry.INSTANCE;
 		BreedPath path = registry.byId("black_angus").orElseThrow();
 		assertEquals(Family.BEEF, path.family());
-		assertEquals(List.of("aurochs", "bos_taurus", "buchan_humlie", "angus_doddie", "black_angus"), path.skinIds());
+		assertEquals(List.of("aurochs", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus"),
+			path.skinIds());
 		assertEquals("black_angus", path.skinId(4));
 		assertEquals(Optional.of(path), registry.defaultFor(Family.BEEF));
 		assertTrue(registry.defaultFor(Family.YIELD).isEmpty());
