@@ -11,8 +11,9 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Models and textures for aurochs and Bos taurus adults and calves. The head follows the look direction, except
- * while grazing (the graze animation then drives the head alone) and during a strike (the look is added on top).
+ * Models and textures for aurochs, Bos taurus and Aberdeenshire Hummlies adults and calves. The head follows the look
+ * direction, except while grazing (the graze animation then drives the head alone) and during a strike (the look is
+ * added on top).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
@@ -21,19 +22,29 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	private final Look tamed = look("aurochs_tame", "aurochs");
 	private final Look bosTaurus = look("bos_taurus", "bos_taurus");
 	private final Look bosTaurusBaby = look("bos_taurus_baby", "aurochs_baby");
+	private final Look aberdeenshireHummlies = look("aberdeenshire_hummlies", "aurochs", false);
+	private final Look aberdeenshireHummliesBaby = look("aberdeenshire_hummlies_baby", "aurochs_baby", false);
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
 	}
 
 	private Look look(String name, String animation) {
+		return look(name, animation, true);
+	}
+
+	private Look look(String name, String animation, boolean hasClosedEyesTexture) {
 		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id(name));
-		ResourceLocation closedEyes = buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed"));
+		ResourceLocation closedEyes = hasClosedEyesTexture
+			? buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed")) : openEyes;
 		return new Look(buildFormattedModelPath(LivestockCraft.id(name)), openEyes, closedEyes,
 			buildFormattedAnimationPath(LivestockCraft.id(animation)));
 	}
 
 	private Look lookOf(BovineEntity animatable) {
+		if (animatable.isAberdeenshireHummlies()) {
+			return animatable.isBaby() ? aberdeenshireHummliesBaby : aberdeenshireHummlies;
+		}
 		if (animatable.isBosTaurus()) {
 			return animatable.isBaby() ? bosTaurusBaby : bosTaurus;
 		}

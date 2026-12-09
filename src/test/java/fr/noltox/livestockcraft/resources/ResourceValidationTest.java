@@ -39,9 +39,15 @@ class ResourceValidationTest {
 	private static final Path RESOURCES = folder("livestockcraft.resources");
 	private static final Path GENERATED = folder("livestockcraft.generatedResources");
 	private static final Path ASSETS = RESOURCES.resolve("assets").resolve(NAMESPACE);
+	private static final Set<String> MODELS_WITHOUT_CLOSED_EYES = Set.of(
+		"aberdeenshire_hummlies",
+		"aberdeenshire_hummlies_baby"
+	);
 	private static final Map<String, String> SHARED_ANIMATIONS = Map.of(
 		"aurochs_tame", "aurochs",
-		"bos_taurus_baby", "aurochs_baby"
+		"bos_taurus_baby", "aurochs_baby",
+		"aberdeenshire_hummlies", "aurochs",
+		"aberdeenshire_hummlies_baby", "aurochs_baby"
 	);
 
 	private static Path folder(String property) {
@@ -68,7 +74,7 @@ class ResourceValidationTest {
 	/**
 	 * GeckoLib's DefaultedEntityGeoModel resolves {@code geo/entity/<name>.geo.json},
 	 * {@code textures/entity/<name>.png} and {@code animations/entity/<name>.animation.json}.
-	 * Models may share an animation file. Each bovine model also has a closed-eye texture with the
+	 * Models may share an animation file. Models with a closed-eye texture use the
 	 * {@code _eyes_full_closed} suffix.
 	 */
 	@Test
@@ -134,7 +140,10 @@ class ResourceValidationTest {
 		Set<String> expectedTextures = new TreeSet<>();
 		Set<String> expectedAnimations = new TreeSet<>();
 		for (String model : models) {
-			List<String> modelTextures = List.of(model, model + "_eyes_full_closed");
+			List<String> modelTextures = new ArrayList<>(List.of(model));
+			if (!MODELS_WITHOUT_CLOSED_EYES.contains(model)) {
+				modelTextures.add(model + "_eyes_full_closed");
+			}
 			for (String texture : modelTextures) {
 				if (!textures.contains(texture)) {
 					errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + texture + ".png");

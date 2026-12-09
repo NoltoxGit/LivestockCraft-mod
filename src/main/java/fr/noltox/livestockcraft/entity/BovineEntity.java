@@ -122,8 +122,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * (21.6 px, so 0.74 block): a little larger than a vanilla calf.
 	 */
 	private static final float BABY_SCALE = 0.55F;
-	/** Temporary breeding cap until breeds beyond Bos taurus have models. */
-	private static final int RATE_CAP = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
+	/** Temporary breeding cap until breeds beyond Aberdeenshire Hummlies have models. */
+	private static final int RATE_CAP = BovineDomestication.STAGE_THRESHOLDS.get(
+		BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
 	private static final float ADULT_VOICE_PITCH = 0.75F;
 	private static final float CALF_VOICE_PITCH = 0.9F;
 	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
@@ -715,9 +716,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return entityData.get(DATA_STAGE);
 	}
 
-	/** Tamed bovines use Bos taurus from its stage onward until later breeds have models. */
+	/** Tamed bovines at stage 2 are Bos taurus. */
 	public boolean isBosTaurus() {
-		return isTamed() && getStage() >= BovineDomestication.BOS_TAURUS_STAGE;
+		return isTamed() && getStage() == BovineDomestication.BOS_TAURUS_STAGE;
+	}
+
+	/** Tamed bovines use Aberdeenshire Hummlies from its stage onward until later breeds have models. */
+	public boolean isAberdeenshireHummlies() {
+		return isTamed() && getStage() >= BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE;
 	}
 
 	public Optional<String> getPathId() {

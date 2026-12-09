@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 
 /**
  * The passport of one bovine, as an open book: the bovine in 3D on the left page, following the mouse, and its
@@ -19,6 +20,8 @@ public class BovinePassportScreen extends Screen {
 	private static final int HEIGHT = 180;
 	/** Horizontal center of the right page in the book texture. */
 	private static final int RIGHT_PAGE_CENTER_X = 189;
+	/** Maximum line width on the right page before wrapping to the next ruled line. */
+	private static final int RIGHT_PAGE_WIDTH = 104;
 	/** Pixels per block of the 3D bovine. */
 	private static final int ENTITY_SCALE = 35;
 	private static final int TEXT_COLOR = 0x3F2A14;
@@ -55,21 +58,32 @@ public class BovinePassportScreen extends Screen {
 		Component title = getTitle();
 		graphics.drawString(font, title, left + RIGHT_PAGE_CENTER_X - font.width(title) / 2, y, TEXT_COLOR, false);
 		y += LINE_HEIGHT * 2;
-		graphics.drawString(font, Component.translatable("livestockcraft.passport.breed",
-			bovine.isBosTaurus() ? Component.translatable("livestockcraft.breed.bos_taurus")
-				: bovine.getType().getDescription()), x, y, TEXT_COLOR, false);
-		y += LINE_HEIGHT;
+		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", breedName()), x, y);
 		int rate = bovine.getRate();
-		graphics.drawString(font, Component.translatable("livestockcraft.passport.domestication",
-			rate), x, y, TEXT_COLOR, false);
-		y += LINE_HEIGHT;
-		graphics.drawString(font, Component.translatable("livestockcraft.passport.status", Component.translatable(
-			rate > 0 ? "livestockcraft.passport.status.domesticated" : "livestockcraft.passport.status.wild")),
-			x, y, TEXT_COLOR, false);
-		y += LINE_HEIGHT;
-		graphics.drawString(font, Component.translatable("livestockcraft.passport.age", Component.translatable(
-			bovine.isBaby() ? "livestockcraft.passport.age.juvenile" : "livestockcraft.passport.age.adult")),
-			x, y, TEXT_COLOR, false);
+		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.domestication", rate), x, y);
+		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.status", Component.translatable(
+			rate > 0 ? "livestockcraft.passport.status.domesticated" : "livestockcraft.passport.status.wild")), x, y);
+		drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.age", Component.translatable(
+			bovine.isBaby() ? "livestockcraft.passport.age.juvenile" : "livestockcraft.passport.age.adult")), x, y);
+	}
+
+	private int drawWrappedLine(GuiGraphics graphics, Component text, int x, int y) {
+		int nextY = y;
+		for (FormattedCharSequence line : font.split(text, RIGHT_PAGE_WIDTH)) {
+			graphics.drawString(font, line, x, nextY, TEXT_COLOR, false);
+			nextY += LINE_HEIGHT;
+		}
+		return nextY;
+	}
+
+	private Component breedName() {
+		if (bovine.isAberdeenshireHummlies()) {
+			return Component.translatable("livestockcraft.breed.aberdeenshire_hummlies");
+		}
+		if (bovine.isBosTaurus()) {
+			return Component.translatable("livestockcraft.breed.bos_taurus");
+		}
+		return bovine.getType().getDescription();
 	}
 
 	@Override
