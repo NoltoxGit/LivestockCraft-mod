@@ -282,23 +282,24 @@ public class BovineEntity extends Animal implements GeoEntity {
 			}
 		});
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-		// Above tempting, following and grazing, so only panic, a charge or being woken up ends the sleep.
+		// Above tempting, seeking shelter, following and grazing. Rain wakes a bovine up if it is exposed.
 		goalSelector.addGoal(2, new SleepGoal(this, SLEEP_CHANCE, STAND_UP_TICKS));
 		// Same priority as breeding, so a rider does not break up a pair in love. A sleeping bovine is woken up by
 		// SleepGoal itself, then gets up before running.
 		goalSelector.addGoal(2, new HerdGoal(this, HERD_SPEED));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
+		goalSelector.addGoal(4, new RainShelterGoal(this));
 		// The vanilla goal sets no flags, so it would run along any other goal: a sleeping calf would slide after its
 		// parent, and a playing calf would be pulled back to it. With MOVE, the sleep interrupts it and the play
 		// (same priority) cannot be interrupted by it, nor interrupt it.
 		FollowParentGoal followParent = new FollowParentGoal(this, 1.25);
 		followParent.setFlags(EnumSet.of(Goal.Flag.MOVE));
-		goalSelector.addGoal(4, followParent);
-		goalSelector.addGoal(4, new CalfPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
-		goalSelector.addGoal(5, new GrazeGoal(this, GRAZE_TICKS, GRAZE_BITE_TICK, GRAZE_CHANCE));
-		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
-		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
-		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+		goalSelector.addGoal(5, followParent);
+		goalSelector.addGoal(5, new CalfPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
+		goalSelector.addGoal(6, new GrazeGoal(this, GRAZE_TICKS, GRAZE_BITE_TICK, GRAZE_CHANCE));
+		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
+		goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
+		goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 	}
 
 	@Override

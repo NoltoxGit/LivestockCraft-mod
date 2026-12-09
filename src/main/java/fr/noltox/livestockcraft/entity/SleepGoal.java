@@ -1,5 +1,6 @@
 package fr.noltox.livestockcraft.entity;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -8,16 +9,16 @@ import net.minecraft.world.level.Level;
 import java.util.EnumSet;
 
 /**
- * At night a bovine lies down and sleeps until morning, or until it is woken up (fed, hurt, put in love, driven by a
- * rider). Once awake
- * it stays still while it gets up, so the stand-up animation plays fully, then the goal ends. A woken bovine stays
- * awake for a while, then lies down again if it is still night.
+ * At night a bovine lies down and sleeps until morning, or until it is woken up (exposed to rain, fed, hurt,
+ * put in love, driven by a rider). It stays still while it gets up, so the stand-up animation plays fully.
+ * A woken bovine stays awake for a while, then lies down again if it is still night.
  */
 public final class SleepGoal extends Goal {
 
 	private final BovineEntity bovine;
 	private final int chance;
 	private final int standUpTicks;
+	private final BlockPos.MutableBlockPos head = new BlockPos.MutableBlockPos();
 	/** True from falling asleep until waking up. */
 	private boolean lying;
 	/** Ticks left to get up once awake. */
@@ -55,7 +56,13 @@ public final class SleepGoal extends Goal {
 		// Day time, not Level.isNight: that one follows the sky light, which a daytime thunderstorm darkens enough.
 		return !level.dimensionType().hasFixedTime() && SleepSchedule.isNight(level.getDayTime())
 			&& !bovine.isWakeCooldownActive() && !bovine.isInLove() && !bovine.isInWater() && !bovine.isPassenger()
-			&& !isPulledByLeash() && bovine.getTarget() == null && bovine.getLastHurtByMob() == null;
+			&& !isPulledByLeash() && bovine.getTarget() == null && bovine.getLastHurtByMob() == null
+			&& !isExposedToRain(level);
+	}
+
+	private boolean isExposedToRain(Level level) {
+		return level.isRaining()
+			&& level.isRainingAt(head.set(bovine.getX(), Math.nextDown(bovine.getBoundingBox().maxY), bovine.getZ()));
 	}
 
 	/** Whether the leash is taut enough to drag the bovine: it would slide lying down, so it gets up instead. */
