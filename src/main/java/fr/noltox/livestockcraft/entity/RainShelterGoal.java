@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
@@ -9,10 +10,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 /** Walks to a nearby dry spot in the rain and waits there until the weather clears. */
@@ -27,8 +28,7 @@ public final class RainShelterGoal extends Goal {
 	private final BovineEntity bovine;
 	private final BlockPos.MutableBlockPos candidate = new BlockPos.MutableBlockPos();
 	private final BlockPos.MutableBlockPos floor = new BlockPos.MutableBlockPos();
-	@Nullable
-	private Path route;
+	private Optional<Path> route = Optional.empty();
 	private long nextSearch;
 
 	public RainShelterGoal(BovineEntity bovine) {
@@ -54,7 +54,7 @@ public final class RainShelterGoal extends Goal {
 			return true;
 		}
 		route = findRoute(level);
-		return route != null;
+		return route.isPresent();
 	}
 
 	@Override
@@ -65,11 +65,11 @@ public final class RainShelterGoal extends Goal {
 	@Override
 	public void start() {
 		PathNavigation navigation = bovine.getNavigation();
-		if (route == null) {
-			navigation.stop();
+		if (route.isPresent()) {
+			navigation.moveTo(route.get(), SPEED);
+			route = Optional.empty();
 		} else {
-			navigation.moveTo(route, SPEED);
-			route = null;
+			navigation.stop();
 		}
 	}
 
@@ -91,18 +91,18 @@ public final class RainShelterGoal extends Goal {
 		return level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
 	}
 
-	@Nullable
-	private Path findRoute(Level level) {
+	private Optional<Path> findRoute(Level level) {
 		BlockPos origin = bovine.blockPosition();
 		Set<BlockPos> targets = new HashSet<>();
 		int minY = Math.max(origin.getY() - SEARCH_HEIGHT, level.getMinBuildHeight() + 1);
 		int maxY = Math.min(origin.getY() + SEARCH_HEIGHT, level.getMaxBuildHeight() - 1);
 		for (BlockPos column : BlockPos.withinManhattan(origin, SEARCH_RADIUS, 0, SEARCH_RADIUS)) {
-			if (column.distSqr(origin) > SEARCH_RADIUS * SEARCH_RADIUS || !level.hasChunkAt(column)) {
-				continue;
-			}
 			int x = column.getX();
 			int z = column.getZ();
+			if (column.distSqr(origin) > SEARCH_RADIUS * SEARCH_RADIUS
+				|| !level.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) {
+				continue;
+			}
 			int roofHeight = rainHeight(level, x, z);
 			// A covered standing spot must be below the rain height, and have a floor and room to stand.
 			for (int y = minY; y <= maxY && y < roofHeight; y++) {
@@ -113,11 +113,11 @@ public final class RainShelterGoal extends Goal {
 			}
 		}
 		if (targets.isEmpty()) {
-			return null;
+			return Optional.empty();
 		}
 		// One search for all candidate spots. A partial path can end outside, e.g. at the fence of a closed pen.
 		Path path = bovine.getNavigation().createPath(targets, 0);
-		return path != null && path.canReach() ? path : null;
+		return Optional.ofNullable(path).filter(Path::canReach);
 	}
 
 	private boolean canStandUnderCover(Level level, BlockPos pos, int roofHeight) {
