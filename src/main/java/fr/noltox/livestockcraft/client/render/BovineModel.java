@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.client.render;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -37,16 +38,18 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	}
 
 	private Look lookOf(BovineEntity animatable) {
-		if (animatable.isAberdeenshireHummlies()) {
-			return animatable.isBaby() ? aberdeenshireHummliesBaby : aberdeenshireHummlies;
+		boolean calf = animatable.isBaby();
+		if (animatable.isWild()) {
+			return calf ? baby : wild;
 		}
-		if (animatable.isBosTaurus()) {
-			return animatable.isBaby() ? bosTaurusBaby : bosTaurus;
+		int stage = animatable.getStage();
+		if (stage >= BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE) {
+			return calf ? aberdeenshireHummliesBaby : aberdeenshireHummlies;
 		}
-		if (animatable.isBaby()) {
-			return baby;
+		if (stage == BovineDomestication.BOS_TAURUS_STAGE) {
+			return calf ? bosTaurusBaby : bosTaurus;
 		}
-		return animatable.isWild() ? wild : tamed;
+		return calf ? baby : tamed;
 	}
 
 	@Override

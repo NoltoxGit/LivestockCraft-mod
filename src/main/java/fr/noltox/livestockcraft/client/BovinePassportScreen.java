@@ -26,6 +26,12 @@ public class BovinePassportScreen extends Screen {
 	private static final int ENTITY_SCALE = 35;
 	private static final int TEXT_COLOR = 0x3F2A14;
 	private static final int LINE_HEIGHT = 14;
+	private static final Component BREED_BOS_TAURUS = Component.translatable("livestockcraft.breed.bos_taurus");
+	private static final Component BREED_ABERDEENSHIRE_HUMMLIES = Component.translatable("livestockcraft.breed.aberdeenshire_hummlies");
+	private static final Component STATUS_DOMESTICATED = Component.translatable("livestockcraft.passport.status.domesticated");
+	private static final Component STATUS_WILD = Component.translatable("livestockcraft.passport.status.wild");
+	private static final Component AGE_JUVENILE = Component.translatable("livestockcraft.passport.age.juvenile");
+	private static final Component AGE_ADULT = Component.translatable("livestockcraft.passport.age.adult");
 
 	private final BovineEntity bovine;
 
@@ -58,13 +64,11 @@ public class BovinePassportScreen extends Screen {
 		Component title = getTitle();
 		graphics.drawString(font, title, left + RIGHT_PAGE_CENTER_X - font.width(title) / 2, y, TEXT_COLOR, false);
 		y += LINE_HEIGHT * 2;
-		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", breedName()), x, y);
 		int rate = bovine.getRate();
+		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", breedName()), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.domestication", rate), x, y);
-		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.status", Component.translatable(
-			rate > 0 ? "livestockcraft.passport.status.domesticated" : "livestockcraft.passport.status.wild")), x, y);
-		drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.age", Component.translatable(
-			bovine.isBaby() ? "livestockcraft.passport.age.juvenile" : "livestockcraft.passport.age.adult")), x, y);
+		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.status", rate > 0 ? STATUS_DOMESTICATED : STATUS_WILD), x, y);
+		drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.age", bovine.isBaby() ? AGE_JUVENILE : AGE_ADULT), x, y);
 	}
 
 	private int drawWrappedLine(GuiGraphics graphics, Component text, int x, int y) {
@@ -78,10 +82,10 @@ public class BovinePassportScreen extends Screen {
 
 	private Component breedName() {
 		if (bovine.isAberdeenshireHummlies()) {
-			return Component.translatable("livestockcraft.breed.aberdeenshire_hummlies");
+			return BREED_ABERDEENSHIRE_HUMMLIES;
 		}
 		if (bovine.isBosTaurus()) {
-			return Component.translatable("livestockcraft.breed.bos_taurus");
+			return BREED_BOS_TAURUS;
 		}
 		return bovine.getType().getDescription();
 	}
