@@ -39,6 +39,7 @@
   "livestockcraft.passport.age.adult": "Adult",
   "livestockcraft.passport.age.juvenile": "Juvenile",
   "livestockcraft.passport.rodeoRecord": "Rodeo record: %s",
+  "livestockcraft.passport.rodeoRecordBy": "Rodeo record: %s (%s)",
   "livestockcraft.passport.rodeoRecord.none": "None",
   "livestockcraft.rodeo.needTamed": "Only domesticated bovines can be ridden for rodeo",
   "livestockcraft.rodeo.tooYoung": "This calf is too young for rodeo",

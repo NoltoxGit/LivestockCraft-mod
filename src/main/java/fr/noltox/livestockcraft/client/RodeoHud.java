@@ -12,8 +12,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Renders the hybrid rodeo HUD: replaces the vanilla XP bar slot with the grip gauge and slim QTE timer bar
- * (in both Survival and Creative), and updates the vanilla action bar with the live millisecond timer and key prompt.
+ * Renders the hybrid rodeo HUD: replaces the vanilla XP bar slot with the grip gauge (in both Survival and
+ * Creative), and updates the vanilla action bar with the live millisecond timer and key prompt.
  */
 public final class RodeoHud {
 
@@ -24,7 +24,6 @@ public final class RodeoHud {
 
 	private static final int BAR_WIDTH = 182;
 	private static final int BAR_HEIGHT = 5;
-	private static final int PROMPT_BAR_HEIGHT = 2;
 
 	private RodeoHud() {
 	}
@@ -48,7 +47,7 @@ public final class RodeoHud {
 		RodeoPrompt prompt = RodeoClientState.currentPrompt();
 
 		updateActionBar(minecraft, elapsedMs, prompt, promptRatio);
-		renderGripBar(graphics, grip, promptRatio);
+		renderGripBar(graphics, grip);
 	}
 
 	private static void updateActionBar(Minecraft minecraft, int elapsedMs, RodeoPrompt prompt, float promptRatio) {
@@ -71,20 +70,11 @@ public final class RodeoHud {
 		minecraft.gui.setOverlayMessage(message, false);
 	}
 
-	private static void renderGripBar(GuiGraphics graphics, float grip, float promptRatio) {
+	private static void renderGripBar(GuiGraphics graphics, float grip) {
 		int x = graphics.guiWidth() / 2 - BAR_WIDTH / 2;
 		int y = graphics.guiHeight() - 32 + 3;
 
 		RenderSystem.enableBlend();
-		// Slim QTE prompt countdown bar directly above the grip gauge.
-		int promptY = y - PROMPT_BAR_HEIGHT - 1;
-		graphics.fill(x, promptY, x + BAR_WIDTH, promptY + PROMPT_BAR_HEIGHT, 0x80000000);
-		int promptWidth = Math.round(promptRatio * BAR_WIDTH);
-		if (promptWidth > 0) {
-			int promptFillColor = promptRatio < 0.35F ? 0xFFFF4444 : promptRatio < 0.65F ? 0xFFFFAA00 : 0xFF55FFFF;
-			graphics.fill(x, promptY, x + promptWidth, promptY + PROMPT_BAR_HEIGHT, promptFillColor);
-		}
-
 		// Main grip gauge in the vanilla XP bar slot.
 		graphics.blitSprite(EXPERIENCE_BAR_BG, x, y, BAR_WIDTH, BAR_HEIGHT);
 		int fillWidth = Math.round(grip * BAR_WIDTH);

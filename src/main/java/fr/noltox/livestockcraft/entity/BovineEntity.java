@@ -129,7 +129,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_BEST_RODEO_MS =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<String> DATA_BEST_RODEO_PLAYER =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.STRING);
 	private static final String TAG_BEST_RODEO_MS = "BestRodeoTimeMs";
+	private static final String TAG_BEST_RODEO_PLAYER = "BestRodeoPlayer";
 
 	/**
 	 * Calf scale, against 0.5 for vanilla babies. Scales the hitbox (0.5 x 0.77) and, through GeckoLib, the calf model
@@ -363,6 +366,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_RESTING_IN_RAIN, false);
 		builder.define(DATA_RODEO, false);
 		builder.define(DATA_BEST_RODEO_MS, 0);
+		builder.define(DATA_BEST_RODEO_PLAYER, "");
 	}
 
 	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
@@ -832,6 +836,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 		if (getBestRodeoTimeMs() > 0) {
 			tag.putInt(TAG_BEST_RODEO_MS, getBestRodeoTimeMs());
+			if (!getBestRodeoPlayer().isEmpty()) {
+				tag.putString(TAG_BEST_RODEO_PLAYER, getBestRodeoPlayer());
+			}
 		}
 		if (pausedInLoveTime > 0) {
 			tag.putInt("InLove", pausedInLoveTime);
@@ -863,6 +870,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
 		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
 		setBestRodeoTimeMs(Math.max(0, tag.getInt(TAG_BEST_RODEO_MS)));
+		setBestRodeoPlayer(tag.contains(TAG_BEST_RODEO_PLAYER, Tag.TAG_STRING) ? tag.getString(TAG_BEST_RODEO_PLAYER) : "");
 	}
 
 	// --- Rodeo ---
@@ -877,6 +885,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	public void setBestRodeoTimeMs(int bestTimeMs) {
 		entityData.set(DATA_BEST_RODEO_MS, Math.max(0, bestTimeMs));
+	}
+
+	public String getBestRodeoPlayer() {
+		return entityData.get(DATA_BEST_RODEO_PLAYER);
+	}
+
+	public void setBestRodeoPlayer(@Nullable String playerName) {
+		entityData.set(DATA_BEST_RODEO_PLAYER, playerName == null ? "" : playerName);
 	}
 
 	/** Starts a rodeo ride with {@code player} mounted on this domesticated adult bovine. Server side only. */
@@ -1003,6 +1019,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		boolean newRecord = elapsedMs > getBestRodeoTimeMs();
 		if (newRecord) {
 			setBestRodeoTimeMs(elapsedMs);
+			previous.ifPresent(ride -> setBestRodeoPlayer(ride.rider.getScoreboardName()));
 		}
 		endingRodeo = true;
 		try {

@@ -39,6 +39,7 @@
   "livestockcraft.passport.age.adult": "Adulte",
   "livestockcraft.passport.age.juvenile": "Juvénile",
   "livestockcraft.passport.rodeoRecord": "Record rodéo : %s",
+  "livestockcraft.passport.rodeoRecordBy": "Record rodéo : %s (%s)",
   "livestockcraft.passport.rodeoRecord.none": "Aucun",
   "livestockcraft.rodeo.needTamed": "Seuls les bovins domestiqués peuvent faire du rodéo",
   "livestockcraft.rodeo.tooYoung": "Ce veau est trop jeune pour le rodéo",
