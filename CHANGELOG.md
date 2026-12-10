@@ -7,6 +7,29 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.50.3-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.2-alpha...v26.50.3-alpha) - 2026-12-10
+
+### ✨ Features
+
+- Add rain shelter behavior for bovines ([500c393](https://github.com/NoltoxGit/LivestockCraft-mod/commit/500c39347bf9e6cf8dd77895e1b8cab7d2fca71e))
+- Let bovines rest when no rain shelter is reachable ([00f2882](https://github.com/NoltoxGit/LivestockCraft-mod/commit/00f2882072a04985121995fa41602546fe9959eb))
+- Add Aberdeenshire Hummlies for stage 3 bovines ([4eb8067](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4eb8067f664bc1e8c2206f83e7e7506b376ad255))
+
+### 🐛 Bug fixes
+
+- Use an optional route for rain shelter ([f23d7d2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f23d7d2c9420c4ab67312557183d95dcad412f5c))
+
+### 🎨 Models, textures and assets
+
+- Add closed-eye textures for Aberdeenshire Hummlies ([a82176a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a82176a6f18ea935744a98abd236cf85a9c516f1))
+
+### ♻️ Refactoring
+
+- Compact and optimize stage 3 bovine code ([9d8f5b4](https://github.com/NoltoxGit/LivestockCraft-mod/commit/9d8f5b4736b0d5876fe97b1467669ffb79523123))
+
+### 🪛 Build and dependencies
+
+- Bump org.jetbrains.kotlin.jvm from 2.4.21 to 2.5.0 in the gradle-minor-patch group (#27) ([89f9d2d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/89f9d2de51b8ad37f30878f8e6beb8e38a869846))
 ## [26.50.2-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.1-alpha...v26.50.2-alpha) - 2026-12-08
 
 ### ✨ Features
