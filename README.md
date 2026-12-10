@@ -28,8 +28,8 @@
 </div>
 
 > [!WARNING]
-> **Early alpha.** The first bovine breed path is playable up to 100%, while breed lines and
-> yields are still in development. Expect changes between versions and keep backups of your worlds.
+> **Early alpha.** The first bovine breed path is playable up to 100%, while other breed paths
+> and yields are still in development. Expect changes between versions and keep backups of your worlds.
 
 ## 🐂 About
 
