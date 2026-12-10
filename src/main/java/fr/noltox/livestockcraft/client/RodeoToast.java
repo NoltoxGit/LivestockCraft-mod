@@ -57,7 +57,7 @@ public final class RodeoToast implements Toast {
 			playedSound = true;
 			if (newRecord) {
 				toastComponent.getMinecraft().getSoundManager().play(
-					SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F));
+					SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.25F, 0.45F));
 			}
 		}
 

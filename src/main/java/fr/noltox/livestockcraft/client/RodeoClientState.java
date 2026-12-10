@@ -104,7 +104,7 @@ public final class RodeoClientState {
 		byte event = payload.event();
 		if (event == RodeoSyncPayload.EVENT_END_BUCKED) {
 			clear();
-			playUiSound(minecraft, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.85F, 0.9F);
+			playUiSound(minecraft, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.85F, 0.35F);
 			minecraft.getToasts().addToast(new RodeoToast(payload.elapsedMs(), payload.bestTimeMs(), payload.newRecord()));
 			Component message = payload.newRecord()
 				? Component.translatable("livestockcraft.rodeo.newRecord", RodeoMath.formatDuration(payload.elapsedMs()))
@@ -153,11 +153,11 @@ public final class RodeoClientState {
 
 		if (event == RodeoSyncPayload.EVENT_HIT) {
 			float pitch = Mth.clamp(0.9F + combo * 0.08F, 0.9F, 1.8F);
-			playUiSound(minecraft, SoundEvents.EXPERIENCE_ORB_PICKUP, pitch, 0.7F);
+			playUiSound(minecraft, SoundEvents.EXPERIENCE_ORB_PICKUP, pitch, 0.45F);
 			feedbackKind = FEEDBACK_HIT;
 			feedbackUntilNanos = lastUpdateNanos + HIT_FEEDBACK_NANOS;
 		} else if (event == RodeoSyncPayload.EVENT_MISS) {
-			playUiSound(minecraft, SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F, 0.85F);
+			playUiSound(minecraft, SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F, 0.50F);
 			feedbackKind = FEEDBACK_MISS;
 			feedbackUntilNanos = lastUpdateNanos + MISS_FEEDBACK_NANOS;
 		}
@@ -195,11 +195,11 @@ public final class RodeoClientState {
 
 		float promptRatio = displayPromptRatio(false);
 		if (!urgentSoundPlayedForPrompt && promptRatio < URGENT_PROMPT_RATIO) {
-			playUiSound(minecraft, SoundEvents.NOTE_BLOCK_HAT.value(), 1.5F, 0.6F);
+			playUiSound(minecraft, SoundEvents.NOTE_BLOCK_HAT.value(), 1.5F, 0.35F);
 			urgentSoundPlayedForPrompt = true;
 		}
 		if (displayGrip(false) < CRITICAL_GRIP_RATIO && ++criticalTickCounter % 10 == 0) {
-			playUiSound(minecraft, SoundEvents.NOTE_BLOCK_HAT.value(), 0.85F, 0.5F);
+			playUiSound(minecraft, SoundEvents.NOTE_BLOCK_HAT.value(), 0.85F, 0.30F);
 		}
 	}
 

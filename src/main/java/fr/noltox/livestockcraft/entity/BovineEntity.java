@@ -1042,7 +1042,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		} finally {
 			endingRodeo = false;
 		}
-		playSound(SoundEvents.COW_HURT, 0.9F, 0.65F);
+		playSound(SoundEvents.COW_HURT, 0.5F, 0.65F);
 		if (level() instanceof ServerLevel server) {
 			server.sendParticles(newRecord ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.CLOUD,
 				getX(), getY() + 1.4, getZ(), 14, 0.5, 0.4, 0.5, 0.08);
