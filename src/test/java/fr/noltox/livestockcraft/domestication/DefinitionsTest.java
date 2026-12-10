@@ -20,7 +20,7 @@ class DefinitionsTest {
 	void bovinesEnterTheBosTaurusStageAtTwentyFivePercent() {
 		List<Integer> thresholds = BovineDomestication.STAGE_THRESHOLDS;
 		assertEquals(DomesticationMath.STAGE_COUNT, thresholds.size());
-		assertEquals(List.of(0, 5, 25, 50, 75), thresholds);
+		assertEquals(List.of(0, 5, 25, 50, 75, 100), thresholds);
 		assertEquals(1, DomesticationMath.stageOf(20, thresholds));
 		assertEquals(2, BovineDomestication.BOS_TAURUS_STAGE);
 		assertEquals(BovineDomestication.BOS_TAURUS_STAGE, DomesticationMath.stageOf(25, thresholds));
@@ -38,6 +38,28 @@ class DefinitionsTest {
 	}
 
 	@Test
+	void bovinesEnterTheAngusDoddieStageAtSeventyFivePercent() {
+		List<Integer> thresholds = BovineDomestication.STAGE_THRESHOLDS;
+		assertEquals(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, DomesticationMath.stageOf(70, thresholds));
+		assertEquals(4, BovineDomestication.ANGUS_DODDIE_STAGE);
+		assertEquals(BovineDomestication.ANGUS_DODDIE_STAGE, DomesticationMath.stageOf(75, thresholds));
+		assertEquals(BovineDomestication.ANGUS_DODDIE_STAGE, DomesticationMath.stageOf(95, thresholds));
+		assertEquals(70, DomesticationMath.lockCap(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, thresholds));
+		assertEquals(95, DomesticationMath.lockCap(BovineDomestication.ANGUS_DODDIE_STAGE, thresholds));
+		assertEquals(75, DomesticationMath.inherit(70, 70, DomesticationConfig.DEFAULT.stepsGainedPerBirth()));
+	}
+
+	@Test
+	void bovinesEnterTheBlackAngusStageAtOneHundredPercent() {
+		List<Integer> thresholds = BovineDomestication.STAGE_THRESHOLDS;
+		assertEquals(BovineDomestication.ANGUS_DODDIE_STAGE, DomesticationMath.stageOf(95, thresholds));
+		assertEquals(5, BovineDomestication.BLACK_ANGUS_STAGE);
+		assertEquals(BovineDomestication.BLACK_ANGUS_STAGE, DomesticationMath.stageOf(100, thresholds));
+		assertEquals(DomesticationMath.MAX_RATE, DomesticationMath.lockCap(BovineDomestication.BLACK_ANGUS_STAGE, thresholds));
+		assertEquals(100, DomesticationMath.inherit(95, 95, DomesticationConfig.DEFAULT.stepsGainedPerBirth()));
+	}
+
+	@Test
 	void configRejectsOutOfRangeSteps() {
 		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(-1));
 		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(21));
@@ -48,21 +70,24 @@ class DefinitionsTest {
 		PathRegistry registry = BuiltinPathRegistry.INSTANCE;
 		BreedPath path = registry.byId("black_angus").orElseThrow();
 		assertEquals(Family.BEEF, path.family());
-		assertEquals(List.of("aurochs", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus"), path.skinIds());
-		assertEquals("black_angus", path.skinId(4));
+		assertEquals(
+			List.of("aurochs", "aurochs_tame", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus"),
+			path.skinIds());
+		assertEquals("angus_doddie", path.skinId(4));
+		assertEquals("black_angus", path.skinId(5));
 		assertEquals(Optional.of(path), registry.defaultFor(Family.BEEF));
 		assertTrue(registry.defaultFor(Family.YIELD).isEmpty());
 	}
 
 	@Test
 	void pathRejectsWrongSizesAndIds() {
-		List<Double> yields = List.of(1.0, 1.0, 1.0, 1.0, 1.0);
-		List<String> skins = List.of("a", "b", "c", "d", "e");
+		List<Double> yields = List.of(1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+		List<String> skins = List.of("a", "b", "c", "d", "e", "f");
 		assertThrows(IllegalArgumentException.class, () -> new BreedPath("Bad Id", Family.BEEF, skins, yields));
 		assertThrows(IllegalArgumentException.class, () -> new BreedPath("p", Family.BEEF, List.of("a"), yields));
 		assertThrows(IllegalArgumentException.class, () -> new BreedPath("p", Family.BEEF, skins, List.of(1.0)));
 		assertThrows(IllegalArgumentException.class,
-			() -> new BreedPath("p", Family.BEEF, skins, List.of(1.0, 1.0, -1.0, 1.0, 1.0)));
+			() -> new BreedPath("p", Family.BEEF, skins, List.of(1.0, 1.0, -1.0, 1.0, 1.0, 1.0)));
 	}
 
 	@Test
