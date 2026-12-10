@@ -14,36 +14,38 @@ import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
  * Models and textures for aurochs, Bos taurus, Aberdeenshire Hummlies, Angus Doddie and Black Angus adults and calves.
- * The head follows the look direction, except while grazing (the graze animation then drives the head alone) and during
- * a strike (the look is added on top).
+ * Every adult shares {@code bovine.animation.json} and every calf {@code bovine_baby.animation.json}. The head follows
+ * the look direction, except while grazing (the graze animation then drives the head alone) and during a strike (the
+ * look is added on top).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
-	private final Look wild = look("aurochs", "aurochs");
-	private final Look baby = look("aurochs_baby", "aurochs_baby");
-	private final Look tamed = look("aurochs_tame", "aurochs");
+	private final ResourceLocation calfAnimation = buildFormattedAnimationPath(LivestockCraft.id("bovine_baby"));
+	private final Look wild = look("aurochs");
+	private final Look baby = look("aurochs_baby");
+	private final Look tamed = look("aurochs_tame");
 	/** Tamed adult looks, one per stage of {@link BovineDomestication#STAGE_THRESHOLDS}. */
 	private final List<Look> tamedAdults = List.of(tamed, tamed,
-		look("bos_taurus", "bos_taurus"),
-		look("aberdeenshire_hummlies", "aurochs"),
-		look("angus_doddie", "aurochs"),
-		look("black_angus", "aurochs"));
+		look("bos_taurus"),
+		look("aberdeenshire_hummlies"),
+		look("angus_doddie"),
+		look("black_angus"));
 	/** Tamed calf looks, one per stage of {@link BovineDomestication#STAGE_THRESHOLDS}. */
 	private final List<Look> tamedCalves = List.of(baby, baby,
-		look("bos_taurus_baby", "aurochs_baby"),
-		look("aberdeenshire_hummlies_baby", "aurochs_baby"),
-		look("angus_doddie_baby", "aurochs_baby"),
-		look("black_angus_baby", "aurochs_baby"));
+		look("bos_taurus_baby"),
+		look("aberdeenshire_hummlies_baby"),
+		look("angus_doddie_baby"),
+		look("black_angus_baby"));
 
+	/** The {@code bovine} id makes GeckoLib's default animation file {@code bovine.animation.json}, the adults' one. */
 	public BovineModel() {
-		super(LivestockCraft.id("aurochs"), "head");
+		super(LivestockCraft.id("bovine"), "head");
 	}
 
-	private Look look(String name, String animation) {
+	private Look look(String name) {
 		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id(name));
 		ResourceLocation closedEyes = buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed"));
-		return new Look(buildFormattedModelPath(LivestockCraft.id(name)), openEyes, closedEyes,
-			buildFormattedAnimationPath(LivestockCraft.id(animation)));
+		return new Look(buildFormattedModelPath(LivestockCraft.id(name)), openEyes, closedEyes);
 	}
 
 	private Look lookOf(BovineEntity animatable) {
@@ -69,7 +71,7 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
 	@Override
 	public ResourceLocation getAnimationResource(BovineEntity animatable) {
-		return lookOf(animatable).animation();
+		return animatable.isBaby() ? calfAnimation : super.getAnimationResource(animatable);
 	}
 
 	@Override
@@ -98,7 +100,6 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	}
 
 	/** Resources of one look of the bovine. */
-	private record Look(ResourceLocation model, ResourceLocation openEyesTexture, ResourceLocation closedEyesTexture,
-		ResourceLocation animation) {
+	private record Look(ResourceLocation model, ResourceLocation openEyesTexture, ResourceLocation closedEyesTexture) {
 	}
 }
