@@ -52,24 +52,14 @@ public final class RodeoSession {
 			inputGraceTicks--;
 		}
 		grip -= RodeoMath.gripDrainPerTick(elapsedTicks, domesticationRate, difficultyMultiplier);
-		promptRemainingTicks--;
-		if (promptRemainingTicks <= 0) {
+		Outcome outcome = Outcome.NONE;
+		if (--promptRemainingTicks <= 0) {
 			grip -= RodeoMath.timeoutPenalty(domesticationRate, difficultyMultiplier);
 			combo = 0;
 			rollNextPrompt(randomInt);
-			if (grip <= 0.0) {
-				grip = 0.0;
-				finished = true;
-				return Outcome.BUCKED;
-			}
-			return Outcome.TIMEOUT;
+			outcome = Outcome.TIMEOUT;
 		}
-		if (grip <= 0.0) {
-			grip = 0.0;
-			finished = true;
-			return Outcome.BUCKED;
-		}
-		return Outcome.NONE;
+		return buckIfOutOfGrip(outcome);
 	}
 
 	/** Processes one movement key press from the rider. */
@@ -90,12 +80,17 @@ public final class RodeoSession {
 		}
 		grip -= RodeoMath.wrongKeyPenalty(domesticationRate, difficultyMultiplier);
 		combo = 0;
-		if (grip <= 0.0) {
-			grip = 0.0;
-			finished = true;
-			return Outcome.BUCKED;
+		return buckIfOutOfGrip(Outcome.MISS);
+	}
+
+	/** Ends the ride when the grip is gone, otherwise returns {@code outcome}. */
+	private Outcome buckIfOutOfGrip(Outcome outcome) {
+		if (grip > 0.0) {
+			return outcome;
 		}
-		return Outcome.MISS;
+		grip = 0.0;
+		finished = true;
+		return Outcome.BUCKED;
 	}
 
 	private void rollNextPrompt(IntUnaryOperator randomInt) {

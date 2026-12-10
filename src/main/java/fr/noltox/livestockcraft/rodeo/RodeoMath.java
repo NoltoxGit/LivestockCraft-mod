@@ -1,5 +1,7 @@
 package fr.noltox.livestockcraft.rodeo;
 
+import fr.noltox.livestockcraft.domestication.DomesticationMath;
+
 import java.util.Locale;
 import java.util.function.IntUnaryOperator;
 
@@ -11,18 +13,19 @@ public final class RodeoMath {
 
 	public static final int MS_PER_TICK = 50;
 	public static final int TICKS_PER_SECOND = 20;
-	public static final int MIN_TAMED_RATE = 5;
-	public static final int MAX_RATE = 100;
 	public static final int MIN_PROMPT_TICKS = 7;
 
+	/** Taming sets the rate to one step, so this is the lowest rate a rideable bovine can have. */
+	private static final int MIN_TAMED_RATE = DomesticationMath.STEP;
+	private static final int MAX_RATE = DomesticationMath.MAX_RATE;
 	private static final double MAX_GRIP_DRAIN_PER_TICK = 0.06;
 
 	private RodeoMath() {
 	}
 
 	/**
-	 * How wild a domesticated bovine still is, from {@code 1.0} at {@value #MIN_TAMED_RATE}% (hardest)
-	 * down to {@code 0.0} at {@value #MAX_RATE}% (easiest).
+	 * How wild a domesticated bovine still is, from {@code 1.0} at the tamed rate (hardest)
+	 * down to {@code 0.0} at the maximum rate (easiest).
 	 */
 	public static double wildness(int domesticationRate) {
 		int clamped = Math.clamp(domesticationRate, MIN_TAMED_RATE, MAX_RATE);
