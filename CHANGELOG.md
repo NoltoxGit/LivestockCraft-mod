@@ -7,6 +7,29 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.50.4-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.3-alpha...v26.50.4-alpha) - 2026-12-10
+
+### ✨ Features
+
+- Add Angus Doddie and Black Angus for stages 4 and 5 (#50) ([1938227](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1938227afe8950758a4ac38874fed41cdf00b8f1))
+- Add bovine rodeo mini-game (#43) ([bdb7d04](https://github.com/NoltoxGit/LivestockCraft-mod/commit/bdb7d046fdd8dbace192f16b56f693f7e664657e))
+
+### ♻️ Refactoring
+
+- Extract bovine rodeo ride state from BovineEntity (#54) ([7ac71bf](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7ac71bf2be684a87e9e271a33a06afedd52a3866))
+
+### 🪛 Build and dependencies
+
+- Update Java distribution to Temurin in CI workflows ([9ea375f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/9ea375f5a8446d210e7bbb08b124081a7afd8656))
+- Bump com.google.devtools.ksp (#52) ([d206333](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d2063332ffcfe2401dc00255d3e12cc8cd9a3c61))
+- Upgrade runner from sengi-premium-4 to sengi-premium-8 ([8366f3a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/8366f3a98a596b3bd1eceff675977f4ae110a790))
+- Upgrade runner from 2604 to 2404 ([ea9653f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ea9653f2042f631d5f79f7c777e676c4fad4cfb1))
+- Change runner from sengi-premium-8 to sengi-premium-4 ([ceae174](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ceae1746821934a372acf0d3c07a01c520ba47fa))
+- Update Gradle to 9.9.4 and CodeQL action to v4.39.6 (#53) ([f6a4742](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f6a4742600309398ad631c4fcce5f3b271f250f3))
+
+### ✅ Tests
+
+- Add test that keeps client-only imports out of common code (#55) ([4a88cd8](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4a88cd827f9622a58c9123ce1c03df422ef75e9c))
 ## [26.50.3-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.2-alpha...v26.50.3-alpha) - 2026-12-10
 
 ### ✨ Features
