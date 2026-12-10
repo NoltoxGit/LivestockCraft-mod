@@ -80,7 +80,7 @@ jobs:
     # always(): otherwise the job is skipped on pushes, where `changes` is skipped.
     if: ${{ always() && !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.build == 'true') }}
     runs-on: sengi-premium-4-ubuntu-2404
-    timeout-minutes: 20
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -147,7 +147,7 @@ jobs:
     # always(): otherwise the job is skipped on pushes, where `changes` is skipped.
     if: ${{ always() && !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.build == 'true') }}
     runs-on: sengi-premium-4-ubuntu-2404
-    timeout-minutes: 30
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
