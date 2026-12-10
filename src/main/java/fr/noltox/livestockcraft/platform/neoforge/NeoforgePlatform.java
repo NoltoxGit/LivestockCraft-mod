@@ -7,7 +7,11 @@ import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.platform.Platform;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -29,6 +33,9 @@ import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -37,6 +44,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -48,6 +56,7 @@ public final class NeoforgePlatform implements Platform {
 	private final List<Consumer<BuildCreativeModeTabContentsEvent>> creativeTabListeners = new ArrayList<>();
 	private final List<Consumer<RegisterSpawnPlacementsEvent>> spawnPlacementListeners = new ArrayList<>();
 	private final List<Consumer<List<SpawnerData>>> creatureSpawnEdits = new ArrayList<>();
+	private final List<Consumer<PayloadRegistrar>> payloadRegistrations = new ArrayList<>();
 	private boolean bound;
 
 	// How biome spawns are edited on NeoForge:
@@ -90,6 +99,10 @@ public final class NeoforgePlatform implements Platform {
 		modBus.addListener(EntityAttributeCreationEvent.class, event -> attributeListeners.forEach(listener -> listener.accept(event)));
 		modBus.addListener(BuildCreativeModeTabContentsEvent.class, event -> creativeTabListeners.forEach(listener -> listener.accept(event)));
 		modBus.addListener(RegisterSpawnPlacementsEvent.class, event -> spawnPlacementListeners.forEach(listener -> listener.accept(event)));
+		modBus.addListener(RegisterPayloadHandlersEvent.class, event -> {
+			PayloadRegistrar registrar = event.registrar("1");
+			payloadRegistrations.forEach(registration -> registration.accept(registrar));
+		});
 	}
 
 	private void checkNotBound() {
@@ -161,6 +174,38 @@ public final class NeoforgePlatform implements Platform {
 				event.acceptAll(items.get());
 			}
 		});
+	}
+
+	@Override
+	public <T extends CustomPacketPayload> void registerS2CPayload(CustomPacketPayload.Type<T> type,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, Consumer<T> clientHandler) {
+		checkNotBound();
+		payloadRegistrations.add(registrar -> registrar.playToClient(type, codec,
+			(payload, context) -> context.enqueueWork(() -> clientHandler.accept(payload))
+				.exceptionally(error -> {
+					LivestockCraft.LOGGER.error("Failed to handle client payload {}", type.id(), error);
+					return null;
+				})));
+	}
+
+	@Override
+	public <T extends CustomPacketPayload> void registerC2SPayload(CustomPacketPayload.Type<T> type,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> serverHandler) {
+		checkNotBound();
+		payloadRegistrations.add(registrar -> registrar.playToServer(type, codec,
+			(payload, context) -> context.enqueueWork(() -> {
+				if (context.player() instanceof ServerPlayer serverPlayer) {
+					serverHandler.accept(payload, serverPlayer);
+				}
+			}).exceptionally(error -> {
+				LivestockCraft.LOGGER.error("Failed to handle server payload {}", type.id(), error);
+				return null;
+			})));
+	}
+
+	@Override
+	public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+		PacketDistributor.sendToPlayer(player, payload);
 	}
 
 	@Override

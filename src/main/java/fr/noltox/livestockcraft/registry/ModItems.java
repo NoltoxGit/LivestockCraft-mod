@@ -5,6 +5,7 @@ import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
+import fr.noltox.livestockcraft.item.BullRopeItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -42,6 +43,11 @@ public final class ModItems {
 		BuiltInRegistries.ITEM, "bovine_horn", () -> new Item(new Item.Properties())
 	);
 
+	/** Right-click a domesticated adult bovine to mount it for a rodeo mini-game. */
+	public static final Supplier<Item> BULL_ROPE = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "bull_rope", () -> new BullRopeItem(new Item.Properties().stacksTo(1))
+	);
+
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
 		BuiltInRegistries.CREATIVE_MODE_TAB, "main",
 		() -> LivestockCraft.xplat().creativeTabBuilder()
@@ -52,6 +58,7 @@ public final class ModItems {
 				output.accept(BOVINE_PASSPORT.get());
 				output.accept(EXCELLENCE_POUCH.get());
 				output.accept(BOVINE_HORN.get());
+				output.accept(BULL_ROPE.get());
 			})
 			.build()
 	);

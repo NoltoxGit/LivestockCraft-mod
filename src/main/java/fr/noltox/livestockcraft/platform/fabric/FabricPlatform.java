@@ -9,11 +9,17 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -30,6 +36,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -89,6 +97,26 @@ public class FabricPlatform implements Platform {
 	@Override
 	public void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items) {
 		ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> entries.acceptAll(items.get()));
+	}
+
+	@Override
+	public <T extends CustomPacketPayload> void registerS2CPayload(CustomPacketPayload.Type<T> type,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, Consumer<T> clientHandler) {
+		// Client receiver is registered in FabricClientEntrypoint so this common class never touches client APIs.
+		PayloadTypeRegistry.playS2C().register(type, codec);
+	}
+
+	@Override
+	public <T extends CustomPacketPayload> void registerC2SPayload(CustomPacketPayload.Type<T> type,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> serverHandler) {
+		PayloadTypeRegistry.playC2S().register(type, codec);
+		ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) ->
+			context.server().execute(() -> serverHandler.accept(payload, context.player())));
+	}
+
+	@Override
+	public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+		ServerPlayNetworking.send(player, payload);
 	}
 
 	@Override

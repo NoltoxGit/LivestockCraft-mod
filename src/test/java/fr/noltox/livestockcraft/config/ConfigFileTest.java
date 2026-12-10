@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.noltox.livestockcraft.domestication.DomesticationConfig;
+import fr.noltox.livestockcraft.rodeo.RodeoConfig;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ConfigFileTest {
 
 	private static final LivestockCraftConfig CUSTOM = new LivestockCraftConfig(
-		new DomesticationConfig(3), 120, 0.5, true);
+		new DomesticationConfig(3), new RodeoConfig(false, 1.5), 120, 0.5, true);
 
 	@TempDir
 	Path dir;
@@ -41,6 +42,8 @@ class ConfigFileTest {
 		assertTrue(text.contains("# How much a calf gains at birth"));
 		assertFalse(text.contains("stageThresholds"));
 		assertTrue(text.contains("cooldownSeconds = 60"));
+		assertTrue(text.contains("enabled = true"));
+		assertTrue(text.contains("difficultyMultiplier = 1.0"));
 	}
 
 	@Test
@@ -68,12 +71,14 @@ class ConfigFileTest {
 		ConfigFile.load(dir);
 		String edited = Files.readString(file)
 			.replace("stepsGainedPerBirth = 1", "stepsGainedPerBirth = 3")
+			.replace("difficultyMultiplier = 1.0", "difficultyMultiplier = 2.0")
 			.replace("cooldownSeconds = 60", "cooldownSeconds = 30")
 			.replace("bovineSpawnWeightMultiplier = 1.0", "bovineSpawnWeightMultiplier = 2");
 		Files.writeString(file, edited, StandardCharsets.UTF_8);
 
 		ConfigFile.Result result = ConfigFile.load(dir);
 		assertEquals(3, result.config().domestication().stepsGainedPerBirth());
+		assertEquals(2.0, result.config().rodeo().difficultyMultiplier());
 		assertEquals(30, result.config().milkCooldownSeconds());
 		assertEquals(2.0, result.config().bovineSpawnWeightMultiplier());
 		assertFalse(result.written());
@@ -125,6 +130,9 @@ class ConfigFileTest {
 		Files.writeString(file, """
 			[domestication]
 			stepsGainedPerBirth = 2
+			[rodeo]
+			enabled = true
+			difficultyMultiplier = 9.0
 			[milking]
 			cooldownSeconds = -5
 			[spawning]
@@ -135,10 +143,11 @@ class ConfigFileTest {
 		ConfigFile.Result result = ConfigFile.load(dir);
 		LivestockCraftConfig config = result.config();
 		assertEquals(2, config.domestication().stepsGainedPerBirth());
+		assertEquals(RodeoConfig.DEFAULT, config.rodeo());
 		assertEquals(60, config.milkCooldownSeconds());
 		assertEquals(1.5, config.bovineSpawnWeightMultiplier());
 		assertFalse(config.reduceVanillaCowWeight());
-		assertEquals(2, result.warnings().size());
+		assertEquals(3, result.warnings().size());
 		assertTrue(result.written());
 		assertEquals(config, ConfigFile.read(Files.readString(file)).config());
 	}
@@ -152,9 +161,17 @@ class ConfigFileTest {
 			""");
 		assertEquals(10, read.config().milkCooldownSeconds());
 		assertEquals(LivestockCraftConfig.DEFAULT.domestication(), read.config().domestication());
+		assertEquals(LivestockCraftConfig.DEFAULT.rodeo(), read.config().rodeo());
 		assertTrue(read.needsRewrite());
-		assertEquals(4, read.warnings().size());
+		assertEquals(6, read.warnings().size());
 		assertTrue(read.warnings().getLast().contains("milking.legacyOption"));
+	}
+
+	@Test
+	void rodeoConfigRejectsOutOfRangeDifficulty() {
+		assertThrows(IllegalArgumentException.class, () -> new RodeoConfig(true, 0.24));
+		assertThrows(IllegalArgumentException.class, () -> new RodeoConfig(true, 4.01));
+		assertThrows(IllegalArgumentException.class, () -> new RodeoConfig(true, Double.NaN));
 	}
 
 	@Test

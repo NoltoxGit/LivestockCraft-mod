@@ -144,7 +144,7 @@ public final class RainShelterGoal extends Goal {
 	}
 
 	private boolean canWait() {
-		return !bovine.isInWater() && !bovine.isPassenger() && !bovine.isLeashed() && !bovine.isInLove();
+		return !bovine.isInRodeo() && !bovine.isInWater() && !bovine.isPassenger() && !bovine.isLeashed() && !bovine.isInLove();
 	}
 
 	private boolean canRainHere(Level level) {

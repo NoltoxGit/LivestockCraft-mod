@@ -55,9 +55,9 @@ public final class SleepGoal extends Goal {
 		Level level = bovine.level();
 		// Day time, not Level.isNight: that one follows the sky light, which a daytime thunderstorm darkens enough.
 		return !level.dimensionType().hasFixedTime() && SleepSchedule.isNight(level.getDayTime())
-			&& !bovine.isWakeCooldownActive() && !bovine.isInLove() && !bovine.isInWater() && !bovine.isPassenger()
-			&& !isPulledByLeash() && bovine.getTarget() == null && bovine.getLastHurtByMob() == null
-			&& !isExposedToRain(level);
+			&& !bovine.isInRodeo() && !bovine.isWakeCooldownActive() && !bovine.isInLove() && !bovine.isInWater()
+			&& !bovine.isPassenger() && !isPulledByLeash() && bovine.getTarget() == null
+			&& bovine.getLastHurtByMob() == null && !isExposedToRain(level);
 	}
 
 	private boolean isExposedToRain(Level level) {

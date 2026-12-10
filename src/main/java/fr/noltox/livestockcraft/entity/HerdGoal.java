@@ -40,7 +40,7 @@ public final class HerdGoal extends Goal {
 
 	/** The mount of a rider driving this bovine, if any. Also wakes a sleeping bovine up, see {@link SleepGoal}. */
 	static Optional<LivingEntity> findMount(BovineEntity bovine) {
-		if (!bovine.isTamed()) {
+		if (!bovine.isTamed() || bovine.isInRodeo()) {
 			return Optional.empty();
 		}
 		// The few players of the level, not an entity search: this runs for every tamed bovine.

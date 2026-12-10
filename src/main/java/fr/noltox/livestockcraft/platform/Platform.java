@@ -1,7 +1,11 @@
 package fr.noltox.livestockcraft.platform;
 
 import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -16,6 +20,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -50,6 +56,17 @@ public interface Platform {
 
 	/** Appends item stacks to a vanilla creative tab each time it is built. */
 	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items);
+
+	/** Registers a server-to-client play payload. Client receiver is registered separately on client setup if needed. */
+	<T extends CustomPacketPayload> void registerS2CPayload(CustomPacketPayload.Type<T> type,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, Consumer<T> clientHandler);
+
+	/** Registers a client-to-server play payload and its server-thread handler. */
+	<T extends CustomPacketPayload> void registerC2SPayload(CustomPacketPayload.Type<T> type,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> serverHandler);
+
+	/** Sends a payload from the server to a specific player. */
+	void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
 
 	ModLoader loader();
 

@@ -3,6 +3,7 @@ package fr.noltox.livestockcraft.client;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.rodeo.RodeoMath;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -38,6 +39,7 @@ public class BovinePassportScreen extends Screen {
 	private static final Component STATUS_WILD = Component.translatable("livestockcraft.passport.status.wild");
 	private static final Component AGE_JUVENILE = Component.translatable("livestockcraft.passport.age.juvenile");
 	private static final Component AGE_ADULT = Component.translatable("livestockcraft.passport.age.adult");
+	private static final Component RODEO_RECORD_NONE = Component.translatable("livestockcraft.passport.rodeoRecord.none");
 
 	private final BovineEntity bovine;
 
@@ -74,7 +76,22 @@ public class BovinePassportScreen extends Screen {
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", breedName()), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.domestication", rate), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.status", rate > 0 ? STATUS_DOMESTICATED : STATUS_WILD), x, y);
-		drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.age", bovine.isBaby() ? AGE_JUVENILE : AGE_ADULT), x, y);
+		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.age", bovine.isBaby() ? AGE_JUVENILE : AGE_ADULT), x, y);
+		int bestRodeoMs = bovine.getBestRodeoTimeMs();
+		if ((bovine.isTamed() && !bovine.isBaby()) || bestRodeoMs > 0) {
+			String recordHolder = bovine.getBestRodeoPlayer();
+			Component line = bestRodeoMs > 0 && isMultiplayer() && !recordHolder.isEmpty()
+				? Component.translatable("livestockcraft.passport.rodeoRecordBy",
+					RodeoMath.formatDuration(bestRodeoMs), recordHolder)
+				: Component.translatable("livestockcraft.passport.rodeoRecord", bestRodeoMs > 0
+					? Component.literal(RodeoMath.formatDuration(bestRodeoMs))
+					: RODEO_RECORD_NONE);
+			drawWrappedLine(graphics, line, x, y);
+		}
+	}
+
+	private boolean isMultiplayer() {
+		return minecraft != null && !minecraft.isSingleplayer();
 	}
 
 	private int drawWrappedLine(GuiGraphics graphics, Component text, int x, int y) {

@@ -75,8 +75,9 @@ To add another breed, export its adult and calf geometry and textures under its 
 one line for each look to the stage lists in `BovineModel`. The animations need no change.
 
 `bovine_adult.animation.json` has `misc.idle`, `misc.eat`, `move.walk`, `move.run`, `misc.sleep_start`,
-`misc.sleep_loop`, `misc.sleep_stop` and `attack.strike` (only wild adults charge).
-`bovine_baby.animation.json` has the same animations except `attack.strike`: calves never charge.
+`misc.sleep_loop`, `misc.sleep_stop`, `misc.rodeo` (bucking under a rider) and `attack.strike` (only wild adults
+charge). `bovine_baby.animation.json` has the same animations except `misc.rodeo` and `attack.strike`: calves are
+never ridden and never charge.
 The `head` bone also follows the look direction in code.
 
 ## Notes

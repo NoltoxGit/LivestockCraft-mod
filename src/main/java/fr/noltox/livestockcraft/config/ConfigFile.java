@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.config;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.domestication.DomesticationConfig;
+import fr.noltox.livestockcraft.rodeo.RodeoConfig;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -29,13 +30,15 @@ public final class ConfigFile {
 
 	private static final String LEGACY_STAGE_THRESHOLDS = "domestication.stageThresholds";
 	static final String KEY_STEPS_GAINED_PER_BIRTH = "domestication.stepsGainedPerBirth";
+	static final String KEY_RODEO_ENABLED = "rodeo.enabled";
+	static final String KEY_RODEO_DIFFICULTY = "rodeo.difficultyMultiplier";
 	static final String KEY_MILK_COOLDOWN_SECONDS = "milking.cooldownSeconds";
 	static final String KEY_SPAWN_WEIGHT_MULTIPLIER = "spawning.bovineSpawnWeightMultiplier";
 	static final String KEY_REDUCE_VANILLA_COW_WEIGHT = "spawning.reduceVanillaCowWeight";
 
 	private static final Set<String> KNOWN_KEYS = Set.of(
-		LEGACY_STAGE_THRESHOLDS, KEY_STEPS_GAINED_PER_BIRTH, KEY_MILK_COOLDOWN_SECONDS,
-		KEY_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_COW_WEIGHT
+		LEGACY_STAGE_THRESHOLDS, KEY_STEPS_GAINED_PER_BIRTH, KEY_RODEO_ENABLED, KEY_RODEO_DIFFICULTY,
+		KEY_MILK_COOLDOWN_SECONDS, KEY_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_COW_WEIGHT
 	);
 
 	private ConfigFile() {
@@ -90,8 +93,14 @@ public final class ConfigFile {
 			reader.integer(KEY_STEPS_GAINED_PER_BIRTH, defaults.domestication().stepsGainedPerBirth(),
 				0, DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH)
 		);
+		RodeoConfig rodeo = new RodeoConfig(
+			reader.bool(KEY_RODEO_ENABLED, defaults.rodeo().enabled()),
+			reader.decimal(KEY_RODEO_DIFFICULTY, defaults.rodeo().difficultyMultiplier(),
+				RodeoConfig.MIN_DIFFICULTY, RodeoConfig.MAX_DIFFICULTY)
+		);
 		LivestockCraftConfig config = new LivestockCraftConfig(
 			domestication,
+			rodeo,
 			reader.integer(KEY_MILK_COOLDOWN_SECONDS, defaults.milkCooldownSeconds(),
 				0, LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS),
 			reader.decimal(KEY_SPAWN_WEIGHT_MULTIPLIER, defaults.bovineSpawnWeightMultiplier(),
@@ -105,6 +114,7 @@ public final class ConfigFile {
 
 	static String render(LivestockCraftConfig config) {
 		DomesticationConfig domestication = config.domestication();
+		RodeoConfig rodeo = config.rodeo();
 		return """
 			# LivestockCraft configuration
 			# Questions and help on Discord: %s
@@ -127,6 +137,16 @@ public final class ConfigFile {
 			# 0 means breeding never raises the rate. Range: 0 to %d. Default: 1
 			stepsGainedPerBirth = %d
 
+			[rodeo]
+			# Optional rodeo mini-game on domesticated adult bovines using a bull rope.
+
+			# true = players can start a rodeo ride. false = rodeo is disabled. Default: true
+			enabled = %s
+
+			# Multiplier on QTE speed and grip drain: 1.0 = normal, 0.5 = easier, 2.0 = harder.
+			# Range: %s to %s. Default: 1.0
+			difficultyMultiplier = %s
+
 			[milking]
 			# Seconds to wait before the same bovine can be milked again. Range: 0 to %d. Default: 60
 			# Not used yet: milking comes in a later version.
@@ -148,6 +168,10 @@ public final class ConfigFile {
 			LivestockCraft.DISCORD_URL,
 			DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH,
 			domestication.stepsGainedPerBirth(),
+			rodeo.enabled(),
+			RodeoConfig.MIN_DIFFICULTY,
+			RodeoConfig.MAX_DIFFICULTY,
+			rodeo.difficultyMultiplier(),
 			LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS,
 			config.milkCooldownSeconds(),
 			LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER,
