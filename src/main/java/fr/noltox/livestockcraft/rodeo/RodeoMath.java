@@ -1,0 +1,98 @@
+package fr.noltox.livestockcraft.rodeo;
+
+import java.util.Locale;
+import java.util.function.IntUnaryOperator;
+
+/**
+ * Pure math for the rodeo mini-game: difficulty scaling by domestication rate, exponential QTE acceleration,
+ * grip drain/recovery, prompt selection, and timer formatting.
+ */
+public final class RodeoMath {
+
+	public static final int MS_PER_TICK = 50;
+	public static final int TICKS_PER_SECOND = 20;
+	public static final int MIN_TAMED_RATE = 5;
+	public static final int MAX_RATE = 100;
+	public static final int MIN_PROMPT_TICKS = 7;
+
+	private static final double MAX_GRIP_DRAIN_PER_TICK = 0.06;
+
+	private RodeoMath() {
+	}
+
+	/**
+	 * How wild a domesticated bovine still is, from {@code 1.0} at {@value #MIN_TAMED_RATE}% (hardest)
+	 * down to {@code 0.0} at {@value #MAX_RATE}% (easiest).
+	 */
+	public static double wildness(int domesticationRate) {
+		int clamped = Math.clamp(domesticationRate, MIN_TAMED_RATE, MAX_RATE);
+		return (MAX_RATE - clamped) / (double) (MAX_RATE - MIN_TAMED_RATE);
+	}
+
+	/**
+	 * Reaction window (in ticks) for a QTE prompt at {@code elapsedTicks}. Shrinks exponentially over time
+	 * down to {@value #MIN_PROMPT_TICKS} ticks (0.35 s).
+	 */
+	public static int promptWindowTicks(int elapsedTicks, int domesticationRate, double difficultyMultiplier) {
+		double t = Math.max(0, elapsedTicks) / (double) TICKS_PER_SECOND;
+		double w = wildness(domesticationRate);
+		double diff = Math.max(RodeoConfig.MIN_DIFFICULTY, difficultyMultiplier);
+		double baseSec = lerp(2.20, 1.45, w) / diff;
+		double decayPerSec = lerp(0.045, 0.085, w) * diff;
+		double sec = Math.max(0.35, baseSec * Math.exp(-decayPerSec * t));
+		return Math.max(MIN_PROMPT_TICKS, (int) Math.round(sec * TICKS_PER_SECOND));
+	}
+
+	/**
+	 * Passive grip lost per tick at {@code elapsedTicks}, growing exponentially as the ride goes on.
+	 */
+	public static double gripDrainPerTick(int elapsedTicks, int domesticationRate, double difficultyMultiplier) {
+		double t = Math.max(0, elapsedTicks) / (double) TICKS_PER_SECOND;
+		double w = wildness(domesticationRate);
+		double diff = Math.max(RodeoConfig.MIN_DIFFICULTY, difficultyMultiplier);
+		double drainPerSec = lerp(0.05, 0.09, w) * diff * Math.exp(0.05 * t * Math.sqrt(diff));
+		return Math.min(MAX_GRIP_DRAIN_PER_TICK, drainPerSec / TICKS_PER_SECOND);
+	}
+
+	/** Grip lost when pressing a wrong movement key. */
+	public static double wrongKeyPenalty(int domesticationRate, double difficultyMultiplier) {
+		double w = wildness(domesticationRate);
+		double diff = Math.max(RodeoConfig.MIN_DIFFICULTY, difficultyMultiplier);
+		return Math.clamp(lerp(0.22, 0.32, w) * Math.sqrt(diff), 0.10, 0.60);
+	}
+
+	/** Grip lost when a QTE prompt expires before being answered. */
+	public static double timeoutPenalty(int domesticationRate, double difficultyMultiplier) {
+		double w = wildness(domesticationRate);
+		double diff = Math.max(RodeoConfig.MIN_DIFFICULTY, difficultyMultiplier);
+		return Math.clamp(lerp(0.28, 0.40, w) * Math.sqrt(diff), 0.12, 0.70);
+	}
+
+	/** Grip recovered when hitting the requested movement key in time. */
+	public static double hitRecovery(int domesticationRate) {
+		return lerp(0.20, 0.16, wildness(domesticationRate));
+	}
+
+	/**
+	 * Picks the next QTE prompt, never repeating {@code previous} so consecutive prompts are unambiguous.
+	 */
+	public static RodeoPrompt nextPrompt(RodeoPrompt previous, IntUnaryOperator randomInt) {
+		RodeoPrompt[] values = RodeoPrompt.values();
+		int pick = randomInt.applyAsInt(values.length - 1);
+		RodeoPrompt candidate = values[pick];
+		return candidate == previous ? values[values.length - 1] : candidate;
+	}
+
+	/** Formats a non-negative duration in milliseconds as {@code MM:SS.SSS}. */
+	public static String formatDuration(int totalMillis) {
+		int clamped = Math.max(0, totalMillis);
+		int minutes = clamped / 60_000;
+		int seconds = (clamped % 60_000) / 1_000;
+		int millis = clamped % 1_000;
+		return String.format(Locale.ROOT, "%02d:%02d.%03d", minutes, seconds, millis);
+	}
+
+	private static double lerp(double a, double b, double t) {
+		return a + (b - a) * t;
+	}
+}

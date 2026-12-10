@@ -8,10 +8,14 @@ import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.domestication.PathRegistry;
+import fr.noltox.livestockcraft.network.ModNetworking;
+import fr.noltox.livestockcraft.network.RodeoSyncPayload;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
+import fr.noltox.livestockcraft.rodeo.RodeoPrompt;
+import fr.noltox.livestockcraft.rodeo.RodeoSession;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -23,6 +27,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -33,6 +38,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -54,6 +60,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -65,6 +72,8 @@ import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -116,6 +125,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_RESTING_IN_RAIN =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_RODEO =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> DATA_BEST_RODEO_MS =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.INT);
+	private static final String TAG_BEST_RODEO_MS = "BestRodeoTimeMs";
 
 	/**
 	 * Calf scale, against 0.5 for vanilla babies. Scales the hitbox (0.5 x 0.77) and, through GeckoLib, the calf model
@@ -135,6 +149,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** Lies down, then breathes slowly until woken up. */
 	private static final RawAnimation SLEEP = RawAnimation.begin().thenPlay("misc.sleep_start").thenLoop("misc.sleep_loop");
 	private static final RawAnimation STAND_UP = RawAnimation.begin().thenPlay("misc.sleep_stop");
+	private static final RawAnimation RODEO = RawAnimation.begin().thenLoop("misc.rodeo");
+	private static final int RODEO_SYNC_INTERVAL_TICKS = 10;
 	/** Length of misc.eat (4.5 s). */
 	private static final int GRAZE_TICKS = 90;
 	/** Tick of misc.eat at which the grass is eaten: 2 s in, while the head is down (0.7 s to 4.2 s). */
@@ -226,6 +242,25 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private int grazeTicks;
 	/** Client only: value of {@link #lyingTicks} at the next breath out. */
 	private float nextBreathTick;
+	/** Server only: active rodeo ride state, never persisted across saves. */
+	private Optional<ActiveRodeo> activeRodeo = Optional.empty();
+	/** Server only: remaining love ticks saved while breeding is paused during rodeo. */
+	private int pausedInLoveTime;
+	/** Server only: guards {@link #removePassenger} while deliberately bucking/cancelling. */
+	private boolean endingRodeo;
+	/** Server only: goal registered during {@link #registerGoals} (before subclass field initializers). */
+	private @Nullable RodeoGoal rodeoGoal;
+
+	private static final class ActiveRodeo {
+		final RodeoSession session;
+		final ServerPlayer rider;
+		int syncCooldown = RODEO_SYNC_INTERVAL_TICKS;
+
+		ActiveRodeo(RodeoSession session, ServerPlayer rider) {
+			this.session = session;
+			this.rider = rider;
+		}
+	}
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -239,6 +274,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
+		rodeoGoal = new RodeoGoal(this);
+		goalSelector.addGoal(0, rodeoGoal);
 		// Wild adults charge whoever hurt them; tamed bovines and calves flee like a vanilla cow.
 		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.5, true) {
 			@Override
@@ -259,7 +296,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 			}
 
 			private boolean canFlee() {
-				return !canFightBack() || getTarget() == null;
+				return !isInRodeo() && (!canFightBack() || getTarget() == null);
 			}
 
 			// Vanilla panics 2 s after the last hit: keep fleeing a little longer.
@@ -324,18 +361,21 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_GRAZING, false);
 		builder.define(DATA_ASLEEP, false);
 		builder.define(DATA_RESTING_IN_RAIN, false);
+		builder.define(DATA_RODEO, false);
+		builder.define(DATA_BEST_RODEO_MS, 0);
 	}
 
 	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
 	private boolean canFightBack() {
-		return isWild() && !isBaby();
+		return !isInRodeo() && isWild() && !isBaby();
 	}
 
 	@Override
 	protected void customServerAiStep() {
 		super.customServerAiStep();
+		tickRodeoServer();
 		// Goals only run on the server: tell clients when to use the run animation. Sent only when it changes.
-		entityData.set(DATA_RUNNING, isPanicking() || getTarget() != null || playing || herded);
+		entityData.set(DATA_RUNNING, !isInRodeo() && (isPanicking() || getTarget() != null || playing || herded));
 	}
 
 	/** Same result as vanilla, which scans every goal on each call; this runs every tick, so a flag is cheaper. */
@@ -377,6 +417,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 				}
 			}
 			tickGrazeCrumbs();
+			if (isInRodeo() && onGround() && tickCount % 6 == 0) {
+				raiseBodyDust();
+			}
 		}
 	}
 
@@ -423,11 +466,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 	}
 
-	/** Client side: fades the head look out while grazing, asleep or getting up, and back in afterwards. */
+	/** Client side: fades the head look out while grazing, asleep, getting up or bucking, and back in afterwards. */
 	private void updateGrazeBlend() {
 		grazeBlendO = grazeBlend;
 		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
-		grazeBlend = Mth.clamp(grazeBlend + (isGrazing() || isLyingDown() || isStandingUp() ? step : -step), 0.0F, 1.0F);
+		grazeBlend = Mth.clamp(
+			grazeBlend + (isGrazing() || isLyingDown() || isStandingUp() || isInRodeo() ? step : -step), 0.0F, 1.0F);
 	}
 
 	/** Client only: whether the bovine is getting up after a sleep. */
@@ -613,6 +657,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** Palier 0 to palier 1: one taming food item tames a wild bovine. It does not start love mode. */
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
+		if (isInRodeo()) {
+			return InteractionResult.PASS;
+		}
 		ItemStack stack = player.getItemInHand(hand);
 		// Feeding wakes a sleeping bovine up, so it can be tamed or bred at night like during the day.
 		if (!level().isClientSide && (isFood(stack) || stack.is(ModTags.BOVINE_TAMING_FOOD))) {
@@ -662,6 +709,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** Two bovines breed only at the same rate: two wild ones (0%), two at 5%, two at 10%... */
 	@Override
 	public boolean canMate(Animal otherAnimal) {
+		if (isInRodeo() || (otherAnimal instanceof BovineEntity otherBovine && otherBovine.isInRodeo())) {
+			return false;
+		}
 		return otherAnimal instanceof BovineEntity other && other.isTamed() == isTamed() && other.getRate() == getRate()
 			&& super.canMate(otherAnimal);
 	}
@@ -780,6 +830,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 		if (awake > 0) {
 			tag.putInt(TAG_AWAKE, (int) awake);
 		}
+		if (getBestRodeoTimeMs() > 0) {
+			tag.putInt(TAG_BEST_RODEO_MS, getBestRodeoTimeMs());
+		}
+		if (pausedInLoveTime > 0) {
+			tag.putInt("InLove", pausedInLoveTime);
+		}
 	}
 
 	/** Initial entity data for a creative spawn egg, using the same fields as a saved bovine. */
@@ -806,6 +862,239 @@ public class BovineEntity extends Animal implements GeoEntity {
 		int lock = tag.contains(TAG_LOCK, Tag.TAG_INT) ? tag.getInt(TAG_LOCK) : -1;
 		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
 		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
+		setBestRodeoTimeMs(Math.max(0, tag.getInt(TAG_BEST_RODEO_MS)));
+	}
+
+	// --- Rodeo ---
+
+	public boolean isInRodeo() {
+		return entityData.get(DATA_RODEO);
+	}
+
+	public int getBestRodeoTimeMs() {
+		return entityData.get(DATA_BEST_RODEO_MS);
+	}
+
+	public void setBestRodeoTimeMs(int bestTimeMs) {
+		entityData.set(DATA_BEST_RODEO_MS, Math.max(0, bestTimeMs));
+	}
+
+	/** Starts a rodeo ride with {@code player} mounted on this domesticated adult bovine. Server side only. */
+	public void startRodeo(ServerPlayer player) {
+		if (level().isClientSide || !isTamed() || isBaby() || isInRodeo() || isVehicle() || !isAlive()) {
+			return;
+		}
+		if (!player.startRiding(this)) {
+			return;
+		}
+		if (getInLoveTime() > 0) {
+			pausedInLoveTime = getInLoveTime();
+			setInLoveTime(0);
+		}
+		wakeUp();
+		setGrazing(false);
+		setTarget(null);
+		setLastHurtByMob(null);
+		panicUntil = 0;
+		getNavigation().stop();
+		RodeoSession session = new RodeoSession(getRate(), LivestockCraft.config().rodeo().difficultyMultiplier(), random::nextInt);
+		ActiveRodeo ride = new ActiveRodeo(session, player);
+		activeRodeo = Optional.of(ride);
+		entityData.set(DATA_RODEO, true);
+		playSound(SoundEvents.LEASH_KNOT_PLACE, 1.0F, 1.0F);
+		playSound(SoundEvents.COW_AMBIENT, 0.8F, 0.7F);
+		sendRodeoSync(ride, RodeoSyncPayload.EVENT_UPDATE);
+	}
+
+	/** Processes one movement key press received from {@code player}. Server side only. */
+	public void handleRodeoInput(ServerPlayer player, RodeoPrompt prompt) {
+		if (level().isClientSide || !isInRodeo() || activeRodeo.isEmpty()) {
+			return;
+		}
+		ActiveRodeo ride = activeRodeo.get();
+		if (!Objects.equals(player, ride.rider)) {
+			return;
+		}
+		RodeoSession.Outcome outcome = ride.session.handleInput(prompt, random::nextInt);
+		if (outcome == RodeoSession.Outcome.HIT) {
+			sendRodeoSync(ride, RodeoSyncPayload.EVENT_HIT);
+			ride.syncCooldown = RODEO_SYNC_INTERVAL_TICKS;
+		} else if (outcome == RodeoSession.Outcome.MISS) {
+			if (rodeoGoal != null) {
+				rodeoGoal.triggerJolt();
+			}
+			playSound(SoundEvents.COW_HURT, 0.65F, 0.7F);
+			sendRodeoSync(ride, RodeoSyncPayload.EVENT_MISS);
+			ride.syncCooldown = RODEO_SYNC_INTERVAL_TICKS;
+		} else if (outcome == RodeoSession.Outcome.BUCKED) {
+			endRodeoBucked();
+		}
+	}
+
+	/** Cancels the rodeo immediately when {@code player} disconnects so they reconnect safely dismounted. */
+	public void cancelRodeoForDisconnect(ServerPlayer player) {
+		if (level().isClientSide) {
+			return;
+		}
+		if (isInRodeo() && activeRodeo.filter(ride -> Objects.equals(player, ride.rider)).isPresent()) {
+			cancelRodeo(false);
+		} else if (Objects.equals(player.getVehicle(), this)) {
+			player.stopRiding();
+		}
+	}
+
+	private void tickRodeoServer() {
+		if (!isInRodeo()) {
+			// Safeguard after an unexpected server stop/crash: players reconnecting onto a bovine are dismounted.
+			if (isVehicle()) {
+				for (Entity passenger : List.copyOf(getPassengers())) {
+					if (passenger instanceof Player) {
+						passenger.stopRiding();
+					}
+				}
+			}
+			return;
+		}
+		if (activeRodeo.isEmpty()) {
+			cancelRodeo(true);
+			return;
+		}
+		ActiveRodeo ride = activeRodeo.get();
+		ServerPlayer rider = ride.rider;
+		if (!rider.isAlive() || rider.hasDisconnected() || !Objects.equals(rider.getVehicle(), this)) {
+			cancelRodeo(true);
+			return;
+		}
+		RodeoSession.Outcome outcome = ride.session.tick(random::nextInt);
+		if (outcome == RodeoSession.Outcome.BUCKED) {
+			endRodeoBucked();
+		} else if (outcome == RodeoSession.Outcome.TIMEOUT) {
+			if (rodeoGoal != null) {
+				rodeoGoal.triggerJolt();
+			}
+			playSound(SoundEvents.COW_HURT, 0.65F, 0.7F);
+			sendRodeoSync(ride, RodeoSyncPayload.EVENT_MISS);
+			ride.syncCooldown = RODEO_SYNC_INTERVAL_TICKS;
+		} else if (--ride.syncCooldown <= 0) {
+			sendRodeoSync(ride, RodeoSyncPayload.EVENT_UPDATE);
+			ride.syncCooldown = RODEO_SYNC_INTERVAL_TICKS;
+		}
+	}
+
+	private void sendRodeoSync(ActiveRodeo ride, byte event) {
+		ModNetworking.sendRodeoSync(ride.rider, RodeoSyncPayload.update(
+			event,
+			getId(),
+			ride.session.elapsedMs(),
+			getBestRodeoTimeMs(),
+			(float) ride.session.grip(),
+			(float) ride.session.gripDrainPerSec(),
+			ride.session.currentPrompt().id(),
+			ride.session.promptWindowMs(),
+			ride.session.promptRemainingMs(),
+			ride.session.combo()
+		));
+	}
+
+	private void endRodeoBucked() {
+		Optional<ActiveRodeo> previous = activeRodeo;
+		activeRodeo = Optional.empty();
+		int elapsedMs = previous.map(ride -> ride.session.elapsedMs()).orElse(0);
+		boolean newRecord = elapsedMs > getBestRodeoTimeMs();
+		if (newRecord) {
+			setBestRodeoTimeMs(elapsedMs);
+		}
+		endingRodeo = true;
+		try {
+			entityData.set(DATA_RODEO, false);
+			restorePausedLove();
+			if (previous.isPresent()) {
+				ServerPlayer player = previous.get().rider;
+				if (!player.hasDisconnected()) {
+					ModNetworking.sendRodeoSync(player,
+						RodeoSyncPayload.endBucked(getId(), elapsedMs, getBestRodeoTimeMs(), newRecord));
+				}
+				if (Objects.equals(player.getVehicle(), this)) {
+					player.stopRiding();
+				}
+				float rad = yBodyRot * Mth.DEG_TO_RAD;
+				player.setDeltaMovement(Mth.sin(rad) * 0.55, 0.50, -Mth.cos(rad) * 0.55);
+				player.resetFallDistance();
+				player.hurtMarked = true;
+			}
+		} finally {
+			endingRodeo = false;
+		}
+		playSound(SoundEvents.COW_HURT, 0.9F, 0.65F);
+		if (level() instanceof ServerLevel server) {
+			server.sendParticles(newRecord ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.CLOUD,
+				getX(), getY() + 1.4, getZ(), 14, 0.5, 0.4, 0.5, 0.08);
+		}
+	}
+
+	private void cancelRodeo(boolean notifyClient) {
+		Optional<ActiveRodeo> previous = activeRodeo;
+		activeRodeo = Optional.empty();
+		endingRodeo = true;
+		try {
+			entityData.set(DATA_RODEO, false);
+			restorePausedLove();
+			if (previous.isPresent()) {
+				ServerPlayer player = previous.get().rider;
+				if (notifyClient && !player.hasDisconnected()) {
+					ModNetworking.sendRodeoSync(player, RodeoSyncPayload.endCancelled(getId()));
+					playSound(SoundEvents.LEASH_KNOT_BREAK, 0.8F, 1.0F);
+				}
+				if (Objects.equals(player.getVehicle(), this)) {
+					player.stopRiding();
+				}
+				player.resetFallDistance();
+			}
+		} finally {
+			endingRodeo = false;
+		}
+	}
+
+	private void restorePausedLove() {
+		if (pausedInLoveTime > 0) {
+			setInLoveTime(pausedInLoveTime);
+			pausedInLoveTime = 0;
+		}
+	}
+
+	@Override
+	protected boolean canAddPassenger(Entity passenger) {
+		return passenger instanceof Player && isTamed() && !isBaby() && !isVehicle();
+	}
+
+	@Override
+	protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
+		return super.getPassengerAttachmentPoint(entity, dimensions, partialTick).add(0.0, 0.14 * getScale(), 0.0);
+	}
+
+	@Override
+	protected void removePassenger(Entity passenger) {
+		super.removePassenger(passenger);
+		if (!level().isClientSide && !endingRodeo && isInRodeo()
+			&& activeRodeo.filter(ride -> Objects.equals(passenger, ride.rider)).isPresent()) {
+			cancelRodeo(true);
+		}
+	}
+
+	@Override
+	public void die(DamageSource source) {
+		if (!level().isClientSide && isInRodeo()) {
+			cancelRodeo(true);
+		}
+		super.die(source);
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		if (!level().isClientSide && isInRodeo()) {
+			cancelRodeo(true);
+		}
+		super.remove(reason);
 	}
 
 	// --- Sounds (vanilla cow) ---
@@ -857,6 +1146,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 			state.getController().transitionLength(standingUp || lyingDown ? 0 : MOVEMENT_TRANSITION_TICKS);
 			// Lying first: the speed left from walking, or a push, must not switch to the walk and restart
 			// misc.sleep_start when it switches back.
+			if (isInRodeo()) {
+				return state.setAndContinue(RODEO);
+			}
 			if (isLyingDown()) {
 				return state.setAndContinue(SLEEP);
 			}

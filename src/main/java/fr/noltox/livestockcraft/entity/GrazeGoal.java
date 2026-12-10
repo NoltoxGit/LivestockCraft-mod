@@ -38,7 +38,8 @@ public final class GrazeGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		return bovine.getRandom().nextInt(reducedTickDelay(chance)) == 0
+		return !bovine.isInRodeo()
+			&& bovine.getRandom().nextInt(reducedTickDelay(chance)) == 0
 			&& bovine.onGround()
 			&& isOnGrass();
 	}

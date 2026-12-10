@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft;
 
 import fr.noltox.livestockcraft.config.ConfigFile;
 import fr.noltox.livestockcraft.config.LivestockCraftConfig;
+import fr.noltox.livestockcraft.network.ModNetworking;
 import fr.noltox.livestockcraft.platform.Platform;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
@@ -44,6 +45,7 @@ public class LivestockCraft {
 		ModItems.init();
 		ModSounds.init();
 		ModParticles.init();
+		ModNetworking.init();
 	}
 
 	/** Values from {@code livestockcraft.toml}, loaded once at startup. */
