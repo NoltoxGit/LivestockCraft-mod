@@ -55,14 +55,17 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 - 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
   and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Feeding wakes it up.
 - 🥩 **Drops** leather, beef and, rarely, a **bovine horn**.
+- 🤠 **Rodeo**: ride a domesticated adult with a bull rope and press the movement key shown
+  to keep your grip. The lower its rate, the wilder the ride. Each bovine keeps its best time.
 
 **Items:**
 
 | Item | Use |
 | ---- | --- |
-| 📘 Bovine Passport | Right-click a bovine to see it in 3D with its breed, domestication rate and age |
+| 📘 Bovine Passport | Right-click a bovine to see it in 3D with its breed, domestication rate, age and rodeo record |
 | 🎁 Excellence Pouch | Will pick the quality ("show cattle") family when breeding. Not used yet |
 | 📯 Bovine Horn | Rare drop from adult bovines |
+| 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
 
 ## 🧬 How domestication works
 
@@ -133,6 +136,8 @@ Changes apply after restarting the game.
 | Steps gained per birth | `1` | How many 5% steps a calf gains over its parents |
 | Bovine spawn rate | `1.0` | How often bovines spawn compared to vanilla cows (`0` = never) |
 | Fewer vanilla cows | `false` | Halves vanilla cow spawns where bovines spawn |
+| Rodeo mini-game | `true` | Lets players ride domesticated adult bovines with a bull rope |
+| Rodeo difficulty | `1.0` | Multiplier on rodeo speed and grip loss, from `0.25` (easier) to `4.0` (harder) |
 | Milking cooldown | `60` s | Not used yet: milking comes in a later version |
 
 ## 🛠️ Building from source
