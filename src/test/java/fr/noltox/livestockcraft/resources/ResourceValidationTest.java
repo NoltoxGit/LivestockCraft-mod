@@ -66,7 +66,7 @@ class ResourceValidationTest {
 	/**
 	 * Each {@code geo/entity/<name>.geo.json} has {@code textures/entity/<name>.png} and a closed-eye
 	 * {@code <name>_eyes_full_closed.png}. Calf models ({@code _baby} suffix) share
-	 * {@code animations/entity/bovine_baby.animation.json}, adults {@code bovine.animation.json}; every
+	 * {@code animations/entity/bovine_baby.animation.json}, adults {@code bovine_adult.animation.json}; every
 	 * animated bone must exist in each model, or that part of the animation is lost on it.
 	 */
 	@Test
@@ -139,7 +139,7 @@ class ResourceValidationTest {
 				}
 			}
 			expectedTextures.addAll(modelTextures);
-			String animation = model.endsWith("_baby") ? "bovine_baby" : "bovine";
+			String animation = model.endsWith("_baby") ? "bovine_baby" : "bovine_adult";
 			expectedAnimations.add(animation);
 			if (animations.contains(animation)) {
 				errors.addAll(geometryErrors(model, animation));

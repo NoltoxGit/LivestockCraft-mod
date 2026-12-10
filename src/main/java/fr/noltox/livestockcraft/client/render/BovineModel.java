@@ -14,7 +14,7 @@ import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
  * Models and textures for aurochs, Bos taurus, Aberdeenshire Hummlies, Angus Doddie and Black Angus adults and calves.
- * Every adult shares {@code bovine.animation.json} and every calf {@code bovine_baby.animation.json}. The head follows
+ * Every adult shares {@code bovine_adult.animation.json} and every calf {@code bovine_baby.animation.json}. The head follows
  * the look direction, except while grazing (the graze animation then drives the head alone) and during a strike (the
  * look is added on top).
  */
@@ -37,9 +37,9 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 		look("angus_doddie_baby"),
 		look("black_angus_baby"));
 
-	/** The {@code bovine} id makes GeckoLib's default animation file {@code bovine.animation.json}, the adults' one. */
+	/** The {@code bovine_adult} id makes GeckoLib's default animation file {@code bovine_adult.animation.json}. */
 	public BovineModel() {
-		super(LivestockCraft.id("bovine"), "head");
+		super(LivestockCraft.id("bovine_adult"), "head");
 	}
 
 	private Look look(String name) {

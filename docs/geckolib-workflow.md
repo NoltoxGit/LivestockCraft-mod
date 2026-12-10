@@ -10,14 +10,14 @@ All paths are under `src/main/resources/assets/livestockcraft/`:
 | Folder | Content | File name |
 | ------ | ------- | --------- |
 | `geo/entity/` | Models | `<name>.geo.json`, `<name>_baby.geo.json` for a calf |
-| `animations/entity/` | Shared animations | `bovine.animation.json` (adults), `bovine_baby.animation.json` (calves) |
+| `animations/entity/` | Shared animations | `bovine_adult.animation.json` (adults), `bovine_baby.animation.json` (calves) |
 | `textures/entity/` | Textures | `<name>.png`, `<name>_eyes_full_closed.png` |
 
 Use the same lowercase `snake_case` name for the model and its textures, e.g. `aurochs.geo.json`,
 `aurochs.png` and `aurochs_eyes_full_closed.png`.
 
 The two animation files are the single source of truth for bovine animations: every adult model
-uses `bovine.animation.json`, every calf model `bovine_baby.animation.json`. Edit them only to add
+uses `bovine_adult.animation.json`, every calf model `bovine_baby.animation.json`. Edit them only to add
 or change an animation, never per breed.
 
 Every model must follow the same skeleton, checked by unit tests:
@@ -42,7 +42,7 @@ brings the old names back.
    - the model (`.geo.json`) into `geo/entity/`
    - the texture (`.png`, from the texture's context menu) into `textures/entity/`
    - the animations (`.animation.json`, from the *Animate* tab) into `animations/entity/`, only
-     when you change the shared `bovine` or `bovine_baby` file
+     when you change the shared `bovine_adult` or `bovine_baby` file
 5. Run the dev client (`./gradlew :1.21.1-fabric:runClient` or
    `:1.21.1-neoforge:runClient`) and check the entity in game.
 
@@ -74,7 +74,7 @@ Each bovine look uses its own `_eyes_full_closed.png` texture while its eyes are
 To add another breed, export its adult and calf geometry and textures under its breed ID, then add
 one line for each look to the stage lists in `BovineModel`. The animations need no change.
 
-`bovine.animation.json` has `misc.idle`, `misc.eat`, `move.walk`, `move.run`, `misc.sleep_start`,
+`bovine_adult.animation.json` has `misc.idle`, `misc.eat`, `move.walk`, `move.run`, `misc.sleep_start`,
 `misc.sleep_loop`, `misc.sleep_stop` and `attack.strike` (only wild adults charge).
 `bovine_baby.animation.json` has the same animations except `attack.strike`: calves never charge.
 The `head` bone also follows the look direction in code.

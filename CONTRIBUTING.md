@@ -73,7 +73,7 @@ Add `src/main/resources/assets/livestockcraft/lang/<locale>.json` with **every**
 
 Follow [docs/geckolib-workflow.md](docs/geckolib-workflow.md). File names must match:
 `geo/entity/<name>.geo.json` and `textures/entity/<name>.png`. All bovines share
-`animations/entity/bovine.animation.json` (adults) and `bovine_baby.animation.json` (calves).
+`animations/entity/bovine_adult.animation.json` (adults) and `bovine_baby.animation.json` (calves).
 Unit tests report missing and unused files, and models that do not fit the shared animations.
 
 ### Generated files
