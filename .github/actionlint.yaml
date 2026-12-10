@@ -1,0 +1,3 @@
+self-hosted-runner:
+  labels:
+    - sengi-premium-4-ubuntu-2404
