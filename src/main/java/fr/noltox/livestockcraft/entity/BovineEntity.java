@@ -713,26 +713,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return entityData.get(DATA_STAGE);
 	}
 
-	/** Tamed bovines at stage 2 are Bos taurus. */
-	public boolean isBosTaurus() {
-		return isTamed() && getStage() == BovineDomestication.BOS_TAURUS_STAGE;
-	}
-
-	/** Tamed bovines at stage 3 are Aberdeenshire Hummlies. */
-	public boolean isAberdeenshireHummlies() {
-		return isTamed() && getStage() == BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE;
-	}
-
-	/** Tamed bovines at stage 4 (75% to 95%) are Angus Doddie. */
-	public boolean isAngusDoddie() {
-		return isTamed() && getStage() == BovineDomestication.ANGUS_DODDIE_STAGE;
-	}
-
-	/** Tamed bovines at stage 5 (100%) are Black Angus. */
-	public boolean isBlackAngus() {
-		return isTamed() && getStage() >= BovineDomestication.BLACK_ANGUS_STAGE;
-	}
-
 	public Optional<String> getPathId() {
 		String id = entityData.get(DATA_PATH);
 		return id.isEmpty() ? Optional.empty() : Optional.of(id);

@@ -3,6 +3,7 @@ package fr.noltox.livestockcraft.client.render;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
@@ -21,14 +22,18 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	private final Look wild = look("aurochs", "aurochs");
 	private final Look baby = look("aurochs_baby", "aurochs_baby");
 	private final Look tamed = look("aurochs_tame", "aurochs");
-	private final Look bosTaurus = look("bos_taurus", "bos_taurus");
-	private final Look bosTaurusBaby = look("bos_taurus_baby", "aurochs_baby");
-	private final Look aberdeenshireHummlies = look("aberdeenshire_hummlies", "aurochs");
-	private final Look aberdeenshireHummliesBaby = look("aberdeenshire_hummlies_baby", "aurochs_baby");
-	private final Look angusDoddie = look("angus_doddie", "aurochs");
-	private final Look angusDoddieBaby = look("angus_doddie_baby", "aurochs_baby");
-	private final Look blackAngus = look("black_angus", "aurochs");
-	private final Look blackAngusBaby = look("black_angus_baby", "aurochs_baby");
+	/** Tamed adult looks, one per stage of {@link BovineDomestication#STAGE_THRESHOLDS}. */
+	private final List<Look> tamedAdults = List.of(tamed, tamed,
+		look("bos_taurus", "bos_taurus"),
+		look("aberdeenshire_hummlies", "aurochs"),
+		look("angus_doddie", "aurochs"),
+		look("black_angus", "aurochs"));
+	/** Tamed calf looks, one per stage of {@link BovineDomestication#STAGE_THRESHOLDS}. */
+	private final List<Look> tamedCalves = List.of(baby, baby,
+		look("bos_taurus_baby", "aurochs_baby"),
+		look("aberdeenshire_hummlies_baby", "aurochs_baby"),
+		look("angus_doddie_baby", "aurochs_baby"),
+		look("black_angus_baby", "aurochs_baby"));
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
@@ -46,20 +51,9 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 		if (animatable.isWild()) {
 			return calf ? baby : wild;
 		}
-		int stage = animatable.getStage();
-		if (stage >= BovineDomestication.BLACK_ANGUS_STAGE) {
-			return calf ? blackAngusBaby : blackAngus;
-		}
-		if (stage == BovineDomestication.ANGUS_DODDIE_STAGE) {
-			return calf ? angusDoddieBaby : angusDoddie;
-		}
-		if (stage == BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE) {
-			return calf ? aberdeenshireHummliesBaby : aberdeenshireHummlies;
-		}
-		if (stage == BovineDomestication.BOS_TAURUS_STAGE) {
-			return calf ? bosTaurusBaby : bosTaurus;
-		}
-		return calf ? baby : tamed;
+		List<Look> looks = calf ? tamedCalves : tamedAdults;
+		// The stage is synced from the server: clamp it so a stage without a look falls back to the last one.
+		return looks.get(Math.min(animatable.getStage(), looks.size() - 1));
 	}
 
 	@Override
