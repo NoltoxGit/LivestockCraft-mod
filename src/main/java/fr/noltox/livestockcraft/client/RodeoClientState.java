@@ -105,9 +105,7 @@ public final class RodeoClientState {
 		if (event == RodeoSyncPayload.EVENT_END_BUCKED) {
 			clear();
 			playUiSound(minecraft, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.85F, 0.9F);
-			if (payload.newRecord()) {
-				playUiSound(minecraft, SoundEvents.PLAYER_LEVELUP, 1.2F, 0.75F);
-			}
+			minecraft.getToasts().addToast(new RodeoToast(payload.elapsedMs(), payload.bestTimeMs(), payload.newRecord()));
 			Component message = payload.newRecord()
 				? Component.translatable("livestockcraft.rodeo.newRecord", RodeoMath.formatDuration(payload.elapsedMs()))
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)

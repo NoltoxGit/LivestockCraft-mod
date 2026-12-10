@@ -19,8 +19,6 @@ public final class RodeoHud {
 
 	private static final ResourceLocation EXPERIENCE_BAR_BG = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
 	private static final ResourceLocation EXPERIENCE_BAR_FILL = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
-	private static final ResourceLocation JUMP_BAR_FILL = ResourceLocation.withDefaultNamespace("hud/jump_bar_progress");
-	private static final ResourceLocation JUMP_BAR_COOLDOWN = ResourceLocation.withDefaultNamespace("hud/jump_bar_cooldown");
 
 	private static final int BAR_WIDTH = 182;
 	private static final int BAR_HEIGHT = 5;
@@ -79,10 +77,7 @@ public final class RodeoHud {
 		graphics.blitSprite(EXPERIENCE_BAR_BG, x, y, BAR_WIDTH, BAR_HEIGHT);
 		int fillWidth = Math.round(grip * BAR_WIDTH);
 		if (fillWidth > 0) {
-			ResourceLocation fillSprite = grip >= 0.55F
-				? EXPERIENCE_BAR_FILL
-				: grip >= 0.25F ? JUMP_BAR_FILL : JUMP_BAR_COOLDOWN;
-			graphics.blitSprite(fillSprite, BAR_WIDTH, BAR_HEIGHT, 0, 0, x, y, fillWidth, BAR_HEIGHT);
+			graphics.blitSprite(EXPERIENCE_BAR_FILL, BAR_WIDTH, BAR_HEIGHT, 0, 0, x, y, fillWidth, BAR_HEIGHT);
 		}
 		RenderSystem.disableBlend();
 	}

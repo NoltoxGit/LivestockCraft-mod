@@ -46,5 +46,9 @@
   "livestockcraft.rodeo.disabled": "Le rodéo est désactivé dans la configuration",
   "livestockcraft.rodeo.cancelled": "Rodéo annulé",
   "livestockcraft.rodeo.finished": "Rodéo terminé : %s (Record : %s)",
-  "livestockcraft.rodeo.newRecord": "Rodéo terminé : %s — Nouveau record !"
+  "livestockcraft.rodeo.newRecord": "Rodéo terminé : %s — Nouveau record !",
+  "livestockcraft.rodeo.toast.newRecordTitle": "Nouveau record rodéo !",
+  "livestockcraft.rodeo.toast.finishedTitle": "Rodéo terminé !",
+  "livestockcraft.rodeo.toast.newRecordSubtitle": "Temps : %s",
+  "livestockcraft.rodeo.toast.finishedSubtitle": "%s • %s"
 }
