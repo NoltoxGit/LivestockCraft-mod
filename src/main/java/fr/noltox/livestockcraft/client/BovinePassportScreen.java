@@ -1,7 +1,9 @@
 package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -26,8 +28,12 @@ public class BovinePassportScreen extends Screen {
 	private static final int ENTITY_SCALE = 35;
 	private static final int TEXT_COLOR = 0x3F2A14;
 	private static final int LINE_HEIGHT = 14;
-	private static final Component BREED_BOS_TAURUS = Component.translatable("livestockcraft.breed.bos_taurus");
-	private static final Component BREED_ABERDEENSHIRE_HUMMLIES = Component.translatable("livestockcraft.breed.aberdeenshire_hummlies");
+	/** Breed names of tamed bovines, one per stage from {@link BovineDomestication#BOS_TAURUS_STAGE} on. */
+	private static final List<Component> BREEDS = List.of(
+		Component.translatable("livestockcraft.breed.bos_taurus"),
+		Component.translatable("livestockcraft.breed.aberdeenshire_hummlies"),
+		Component.translatable("livestockcraft.breed.angus_doddie"),
+		Component.translatable("livestockcraft.breed.black_angus"));
 	private static final Component STATUS_DOMESTICATED = Component.translatable("livestockcraft.passport.status.domesticated");
 	private static final Component STATUS_WILD = Component.translatable("livestockcraft.passport.status.wild");
 	private static final Component AGE_JUVENILE = Component.translatable("livestockcraft.passport.age.juvenile");
@@ -81,13 +87,11 @@ public class BovinePassportScreen extends Screen {
 	}
 
 	private Component breedName() {
-		if (bovine.isAberdeenshireHummlies()) {
-			return BREED_ABERDEENSHIRE_HUMMLIES;
+		int breed = bovine.getStage() - BovineDomestication.BOS_TAURUS_STAGE;
+		if (bovine.isWild() || breed < 0) {
+			return bovine.getType().getDescription();
 		}
-		if (bovine.isBosTaurus()) {
-			return BREED_BOS_TAURUS;
-		}
-		return bovine.getType().getDescription();
+		return BREEDS.get(Math.min(breed, BREEDS.size() - 1));
 	}
 
 	@Override

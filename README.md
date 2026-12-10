@@ -28,8 +28,8 @@
 </div>
 
 > [!WARNING]
-> **Early alpha.** The first animal, the aurochs, is playable, but domestication only goes up
-> to 50% for now. Expect changes between versions and keep backups of your worlds.
+> **Early alpha.** The first bovine breed path is playable up to 100%, while other breed paths
+> and yields are still in development. Expect changes between versions and keep backups of your worlds.
 
 ## 🐂 About
 
@@ -77,14 +77,14 @@ flowchart LR
 1. **Taming** makes a wild aurochs passive and gives it its tamed look.
 2. **Breeding** two bovines at the **same rate** gives a calf one step higher.
 3. **Stages**: when the rate crosses a stage threshold, the animal gets a new model and texture,
-   closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, and 75%, with Bos taurus at 25% and Aberdeenshire Hummlies at 50%.
+   closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, 75%, and 100%, with Bos taurus at 25%, Aberdeenshire Hummlies at 50%, Angus Doddie at 75%, and Black Angus at 100%.
 
 ## 🗺️ Roadmap
 
 - [x] Wild and tamed aurochs, with calves, animations and sounds
-- [x] Domestication rate inherited at each birth, up to 50%
+- [x] Domestication rate inherited at each birth, up to 100%
 - [x] Bovine Passport, natural spawns, in-game config screen
-- [ ] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Black Angus)
+- [x] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [ ] Two families chosen with the breeding food: quality (Excellence Pouch) or yield (wheat)
 - [ ] Warm and cold aurochs depending on the biome
 - [ ] Quality Milk, an infinite milk with a cooldown
