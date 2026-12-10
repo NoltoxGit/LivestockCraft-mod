@@ -79,7 +79,7 @@ jobs:
     needs: changes
     # always(): otherwise the job is skipped on pushes, where `changes` is skipped.
     if: ${{ always() && !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.build == 'true') }}
-    runs-on: sengi-premium-4-ubuntu-2404
+    runs-on: sengi-premium-8-ubuntu-2604
     timeout-minutes: 20
 
     steps:
@@ -146,7 +146,7 @@ jobs:
     needs: changes
     # always(): otherwise the job is skipped on pushes, where `changes` is skipped.
     if: ${{ always() && !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.build == 'true') }}
-    runs-on: sengi-premium-4-ubuntu-2404
+    runs-on: sengi-premium-8-ubuntu-2604
     timeout-minutes: 30
 
     steps:
