@@ -80,6 +80,18 @@ charge). `bovine_baby.animation.json` has the same animations except `misc.rodeo
 never ridden and never charge.
 The `head` bone also follows the look direction in code.
 
+## Bovine accessories
+
+Cosmetic accessories for tamed adult bovines live under:
+
+- `geo/accessory/bovine/<model>.geo.json` (`"format_version": "1.12.0"`)
+- `textures/accessory/bovine/<texture>.png`
+
+`BovineAccessoryLayer` copies bone rotations, positions and scales from the animated bovine model
+onto the accessory model before rendering. Keep the bone names and pivots identical to the adult
+bovine skeleton (`head`, `body`, `tail`, `leg_left`, `leg_right`, `leg_front_right`, `leg_front_left`)
+so accessories follow walking, grazing, sleeping and head-look animations automatically.
+
 ## Notes
 
 - Commits that only add or change assets use the 🎨 emoji and must **not** use

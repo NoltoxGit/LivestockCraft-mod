@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.gui.screens.MenuScreens;
 
 @Entrypoint("client")
 public class FabricClientEntrypoint implements ClientModInitializer {
@@ -31,6 +32,7 @@ public class FabricClientEntrypoint implements ClientModInitializer {
 		LivestockCraftClient.registerRenderers(EntityRendererRegistry::register);
 		LivestockCraftClient.registerParticles(
 			(type, provider) -> ParticleFactoryRegistry.getInstance().register(type, provider::apply));
+		LivestockCraftClient.registerMenuScreens(MenuScreens::register);
 	}
 
 }

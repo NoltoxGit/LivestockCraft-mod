@@ -84,6 +84,11 @@ class ResourceValidationTest {
 		assertEquals(List.of(), particleErrors());
 	}
 
+	@Test
+	void accessoryModelsAndTexturesAreValid() throws IOException {
+		assertEquals(List.of(), accessoryAssetErrors());
+	}
+
 	private static List<String> invalidJsonFiles() throws IOException {
 		List<String> errors = new ArrayList<>();
 		for (Path root : List.of(RESOURCES, GENERATED)) {
@@ -243,6 +248,30 @@ class ResourceValidationTest {
 		for (String texture : names(ASSETS.resolve("textures/particle"), ".png")) {
 			if (!referenced.contains(texture)) {
 				errors.add("textures/particle/" + texture + ".png is not used by any particle");
+			}
+		}
+		return errors;
+	}
+
+	private static List<String> accessoryAssetErrors() throws IOException {
+		List<Path> models = files(ASSETS.resolve("geo/accessory"), ".geo.json");
+		List<Path> textures = files(ASSETS.resolve("textures/accessory"), ".png");
+		List<String> errors = new ArrayList<>();
+		if (models.isEmpty()) {
+			errors.add("No accessory geometry file found under geo/accessory");
+		}
+		for (Path model : models) {
+			JsonObject json = jsonObject(model);
+			if (!json.has("format_version") || !"1.12.0".equals(json.get("format_version").getAsString())) {
+				errors.add(relative(ASSETS, model) + " must declare format_version 1.12.0 for GeckoLib");
+			}
+		}
+		if (textures.isEmpty()) {
+			errors.add("No accessory texture found under textures/accessory");
+		}
+		for (Path texture : textures) {
+			if (Files.size(texture) == 0) {
+				errors.add(relative(ASSETS, texture) + " must not be empty");
 			}
 		}
 		return errors;

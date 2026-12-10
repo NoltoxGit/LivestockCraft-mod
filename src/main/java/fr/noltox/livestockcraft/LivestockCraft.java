@@ -6,6 +6,7 @@ import fr.noltox.livestockcraft.network.ModNetworking;
 import fr.noltox.livestockcraft.platform.Platform;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
+import fr.noltox.livestockcraft.registry.ModMenus;
 import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 
@@ -43,6 +44,7 @@ public class LivestockCraft {
 		// Entities first: the spawn egg needs the entity type.
 		ModEntities.init();
 		ModItems.init();
+		ModMenus.init();
 		ModSounds.init();
 		ModParticles.init();
 		ModNetworking.init();
