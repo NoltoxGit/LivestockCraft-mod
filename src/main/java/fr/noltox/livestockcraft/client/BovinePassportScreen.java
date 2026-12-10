@@ -28,6 +28,8 @@ public class BovinePassportScreen extends Screen {
 	private static final int LINE_HEIGHT = 14;
 	private static final Component BREED_BOS_TAURUS = Component.translatable("livestockcraft.breed.bos_taurus");
 	private static final Component BREED_ABERDEENSHIRE_HUMMLIES = Component.translatable("livestockcraft.breed.aberdeenshire_hummlies");
+	private static final Component BREED_ANGUS_DODDIE = Component.translatable("livestockcraft.breed.angus_doddie");
+	private static final Component BREED_BLACK_ANGUS = Component.translatable("livestockcraft.breed.black_angus");
 	private static final Component STATUS_DOMESTICATED = Component.translatable("livestockcraft.passport.status.domesticated");
 	private static final Component STATUS_WILD = Component.translatable("livestockcraft.passport.status.wild");
 	private static final Component AGE_JUVENILE = Component.translatable("livestockcraft.passport.age.juvenile");
@@ -81,6 +83,12 @@ public class BovinePassportScreen extends Screen {
 	}
 
 	private Component breedName() {
+		if (bovine.isBlackAngus()) {
+			return BREED_BLACK_ANGUS;
+		}
+		if (bovine.isAngusDoddie()) {
+			return BREED_ANGUS_DODDIE;
+		}
 		if (bovine.isAberdeenshireHummlies()) {
 			return BREED_ABERDEENSHIRE_HUMMLIES;
 		}

@@ -67,6 +67,8 @@ public final class ModItems {
 		int tamedRate = BovineDomestication.STAGE_THRESHOLDS.get(1);
 		int bosTaurusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
 		int aberdeenshireHummliesRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
+		int angusDoddieRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ANGUS_DODDIE_STAGE);
+		int blackAngusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BLACK_ANGUS_STAGE);
 		return List.of(
 			new ItemStack(AUROCHS_SPAWN_EGG.get()),
 			bovineSpawnEgg("aurochs_calf", DomesticationMath.MIN_RATE, true),
@@ -75,7 +77,11 @@ public final class ModItems {
 			bovineSpawnEgg("bos_taurus", bosTaurusRate, false),
 			bovineSpawnEgg("bos_taurus_calf", bosTaurusRate, true),
 			bovineSpawnEgg("aberdeenshire_hummlies", aberdeenshireHummliesRate, false),
-			bovineSpawnEgg("aberdeenshire_hummlies_calf", aberdeenshireHummliesRate, true)
+			bovineSpawnEgg("aberdeenshire_hummlies_calf", aberdeenshireHummliesRate, true),
+			bovineSpawnEgg("angus_doddie", angusDoddieRate, false),
+			bovineSpawnEgg("angus_doddie_calf", angusDoddieRate, true),
+			bovineSpawnEgg("black_angus", blackAngusRate, false),
+			bovineSpawnEgg("black_angus_calf", blackAngusRate, true)
 		);
 	}
 
