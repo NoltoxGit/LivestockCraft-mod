@@ -45,10 +45,12 @@ the synced stage. `BovineDomestication` defines the thresholds at 0%, 5%, 25%, 5
 | Bos taurus calf, stage 2 | `bos_taurus_baby` | `aurochs_baby` |
 | Aberdeenshire Hummlies adult, stage 3 | `aberdeenshire_hummlies` | `aurochs` |
 | Aberdeenshire Hummlies calf, stage 3 | `aberdeenshire_hummlies_baby` | `aurochs_baby` |
+| Black Angus adult, stage 4 | `black_angus` | `aurochs` |
+| Black Angus calf, stage 4 | `black_angus_baby` | `aurochs_baby` |
 
-With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%, and two Bos
-taurus parents at 45% have an Aberdeenshire Hummlies calf at 50%.
-Aberdeenshire Hummlies is also the fallback for later stages that have no models yet.
+With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%, two Bos
+taurus parents at 45% have an Aberdeenshire Hummlies calf at 50%, and two Aberdeenshire Hummlies
+parents at 70% have a Black Angus calf at 75% (with breeding continuing up to 100%).
 Each bovine look uses its own `_eyes_full_closed.png` texture while its eyes are closed.
 
 To add another breed, export its adult and calf geometry and textures under its breed ID. Export

@@ -122,8 +122,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * (21.6 px, so 0.74 block): a little larger than a vanilla calf.
 	 */
 	private static final float BABY_SCALE = 0.55F;
-	/** Temporary breeding cap until breeds beyond Aberdeenshire Hummlies have models. */
-	private static final int RATE_CAP = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
 	private static final float ADULT_VOICE_PITCH = 0.75F;
 	private static final float CALF_VOICE_PITCH = 0.9F;
 	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
@@ -667,9 +665,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	}
 
 	/**
-	 * Calf of two tamed parents: tamed, one step (5%) above its parents, up to {@link #RATE_CAP}. Two 5% parents give
-	 * a 10% calf, two 10% parents a 15% calf. The calf of two wild parents is wild, at 0%. Also called by vanilla with
-	 * this bovine as both parents when a spawn egg is used on it.
+	 * Calf of two tamed parents: tamed, one step (5%) above its parents, up to {@link DomesticationMath#MAX_RATE}.
+	 * Two 5% parents give a 10% calf, two 10% parents a 15% calf. The calf of two wild parents is wild, at 0%. Also
+	 * called by vanilla with this bovine as both parents when a spawn egg is used on it.
 	 */
 	@Nullable
 	@Override
@@ -681,7 +679,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 				LivestockCraft.config().domestication().stepsGainedPerBirth(), BovineDomestication.STAGE_THRESHOLDS);
 			child.setTamed(true);
 			child.setLock(lock);
-			child.setRate(Math.min(rate, RATE_CAP));
+			child.setRate(rate);
 		}
 		return child;
 	}
@@ -720,9 +718,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return isTamed() && getStage() == BovineDomestication.BOS_TAURUS_STAGE;
 	}
 
-	/** Tamed bovines use Aberdeenshire Hummlies from its stage onward until later breeds have models. */
+	/** Tamed bovines at stage 3 are Aberdeenshire Hummlies. */
 	public boolean isAberdeenshireHummlies() {
-		return isTamed() && getStage() >= BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE;
+		return isTamed() && getStage() == BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE;
+	}
+
+	/** Tamed bovines at stage 4 (75% and above) are Black Angus. */
+	public boolean isBlackAngus() {
+		return isTamed() && getStage() >= BovineDomestication.BLACK_ANGUS_STAGE;
 	}
 
 	public Optional<String> getPathId() {

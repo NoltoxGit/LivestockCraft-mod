@@ -12,9 +12,9 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Models and textures for aurochs, Bos taurus and Aberdeenshire Hummlies adults and calves. The head follows the look
- * direction, except while grazing (the graze animation then drives the head alone) and during a strike (the look is
- * added on top).
+ * Models and textures for aurochs, Bos taurus, Aberdeenshire Hummlies and Black Angus adults and calves. The head
+ * follows the look direction, except while grazing (the graze animation then drives the head alone) and during a strike
+ * (the look is added on top).
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
@@ -25,6 +25,8 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	private final Look bosTaurusBaby = look("bos_taurus_baby", "aurochs_baby");
 	private final Look aberdeenshireHummlies = look("aberdeenshire_hummlies", "aurochs");
 	private final Look aberdeenshireHummliesBaby = look("aberdeenshire_hummlies_baby", "aurochs_baby");
+	private final Look blackAngus = look("black_angus", "aurochs");
+	private final Look blackAngusBaby = look("black_angus_baby", "aurochs_baby");
 
 	public BovineModel() {
 		super(LivestockCraft.id("aurochs"), "head");
@@ -43,7 +45,10 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 			return calf ? baby : wild;
 		}
 		int stage = animatable.getStage();
-		if (stage >= BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE) {
+		if (stage >= BovineDomestication.BLACK_ANGUS_STAGE) {
+			return calf ? blackAngusBaby : blackAngus;
+		}
+		if (stage == BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE) {
 			return calf ? aberdeenshireHummliesBaby : aberdeenshireHummlies;
 		}
 		if (stage == BovineDomestication.BOS_TAURUS_STAGE) {

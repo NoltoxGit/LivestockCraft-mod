@@ -38,6 +38,19 @@ class DefinitionsTest {
 	}
 
 	@Test
+	void bovinesEnterTheBlackAngusStageAtSeventyFivePercent() {
+		List<Integer> thresholds = BovineDomestication.STAGE_THRESHOLDS;
+		assertEquals(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, DomesticationMath.stageOf(70, thresholds));
+		assertEquals(4, BovineDomestication.BLACK_ANGUS_STAGE);
+		assertEquals(BovineDomestication.BLACK_ANGUS_STAGE, DomesticationMath.stageOf(75, thresholds));
+		assertEquals(BovineDomestication.BLACK_ANGUS_STAGE, DomesticationMath.stageOf(100, thresholds));
+		assertEquals(70, DomesticationMath.lockCap(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, thresholds));
+		assertEquals(DomesticationMath.MAX_RATE, DomesticationMath.lockCap(BovineDomestication.BLACK_ANGUS_STAGE, thresholds));
+		assertEquals(75, DomesticationMath.inherit(70, 70, DomesticationConfig.DEFAULT.stepsGainedPerBirth()));
+		assertEquals(100, DomesticationMath.inherit(95, 95, DomesticationConfig.DEFAULT.stepsGainedPerBirth()));
+	}
+
+	@Test
 	void configRejectsOutOfRangeSteps() {
 		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(-1));
 		assertThrows(IllegalArgumentException.class, () -> new DomesticationConfig(21));

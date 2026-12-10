@@ -28,9 +28,9 @@
 </div>
 
 > [!WARNING]
-> **Alpha précoce.** Le premier animal, l'aurochs, est jouable, mais la domestication ne monte
-> que jusqu'à 50 % pour l'instant. Attendez-vous à des changements entre les versions et
-> sauvegardez vos mondes.
+> **Alpha précoce.** La première lignée bovine est jouable jusqu'à 100 %, tandis que les autres
+> lignées et rendements sont encore en développement. Attendez-vous à des changements entre les
+> versions et sauvegardez vos mondes.
 
 ## 🐂 Présentation
 
@@ -82,14 +82,14 @@ flowchart LR
 1. **L'apprivoisement** rend un aurochs sauvage passif et lui donne son apparence apprivoisée.
 2. **La reproduction** de deux bovins au **même taux** donne un veau un palier plus haut.
 3. **Les stades** : quand le taux franchit un seuil, l'animal change de modèle et de texture,
-   un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 % et 75 %. Le Bos taurus apparaît à 25 % et l'Aberdeenshire Hummlies à 50 %.
+   un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 % et 75 %. Le Bos taurus apparaît à 25 %, l'Aberdeenshire Hummlies à 50 % et le Black Angus à 75 %.
 
 ## 🗺️ Feuille de route
 
 - [x] Aurochs sauvage et apprivoisé, avec veaux, animations et sons
-- [x] Taux de domestication hérité à chaque naissance, jusqu'à 50 %
+- [x] Taux de domestication hérité à chaque naissance, jusqu'à 100 %
 - [x] Passeport bovin, apparition naturelle, écran de configuration en jeu
-- [ ] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Black Angus)
+- [x] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Black Angus)
 - [ ] Deux familles choisies selon la nourriture : qualité (Sachet d'excellence) ou rendement (blé)
 - [ ] Aurochs des climats chauds et froids selon le biome
 - [ ] Lait de qualité, à traite infinie avec un temps de recharge

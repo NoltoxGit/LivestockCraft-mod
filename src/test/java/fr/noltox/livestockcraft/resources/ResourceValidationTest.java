@@ -43,7 +43,9 @@ class ResourceValidationTest {
 		"aurochs_tame", "aurochs",
 		"bos_taurus_baby", "aurochs_baby",
 		"aberdeenshire_hummlies", "aurochs",
-		"aberdeenshire_hummlies_baby", "aurochs_baby"
+		"aberdeenshire_hummlies_baby", "aurochs_baby",
+		"black_angus", "aurochs",
+		"black_angus_baby", "aurochs_baby"
 	);
 
 	private static Path folder(String property) {
