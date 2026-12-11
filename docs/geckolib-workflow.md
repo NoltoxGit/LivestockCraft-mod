@@ -1,5 +1,8 @@
 # GeckoLib asset workflow
 
+<b>🇬🇧 English</b> •
+<a href="geckolib-workflow.fr.md">🇫🇷 Français</a>
+
 LivestockCraft animals are modelled in [Blockbench](https://www.blockbench.net/) and
 rendered with [GeckoLib](https://github.com/bernie-g/geckolib) 4.x (Minecraft 1.21.1).
 
@@ -82,18 +85,7 @@ The `head` bone also follows the look direction in code.
 
 ## Bovine accessories
 
-Cosmetic accessories for tamed adult bovines live under:
-
-- `geo/accessory/bovine/<model>.geo.json` (`"format_version": "1.12.0"`)
-- `textures/accessory/bovine/<texture>.png`
-
-`BovineAccessoryLayer` copies bone rotations, positions and scales from the animated bovine model
-onto the accessory model before rendering, by bone name. Give the model the identifier
-`geometry.livestockcraft.<model>`, the `bovine` root bone, and only bones of the adult skeleton under the same
-parent (`head`, `body`, `tail`, `leg_left`, `leg_right`, `leg_front_right`, `leg_front_left`). Use the
-pivots of `aurochs_tame`: the layer moves each bone onto the pivot of the breed it is worn by, so
-accessories follow walking, grazing, sleeping, rodeo and head-look animations. A unit test checks
-the identifier and the bones. Accessories need no animation file of their own.
+Cosmetic accessories have their own guide: [Creating bovine accessories](bovine-accessories.md).
 
 ## Notes
 

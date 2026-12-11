@@ -1,0 +1,122 @@
+# Créer des accessoires pour bovins
+
+<a href="bovine-accessories.md">🇬🇧 English</a> •
+<b>🇫🇷 Français</b>
+
+Les accessoires sont des items cosmétiques portés par les bovins adultes apprivoisés. Chacun est un
+petit modèle [Blockbench](https://www.blockbench.net/) qui suit les animations de l'animal : vous
+n'avez jamais besoin de l'animer.
+
+Pour la mise en place de Blockbench et GeckoLib, lisez d'abord le
+[workflow des assets GeckoLib](geckolib-workflow.fr.md).
+
+## Slots
+
+Un bovin possède trois slots. Choisissez-en un, puis placez vos cubes dans ses bones.
+
+| Slot | Bones où placer les cubes | Exemple existant |
+| ---- | ------------------------- | ---------------- |
+| Tête | `head` | `flower_crown` |
+| Corps | `body` | `body_drape` (item `tricolor_drape`) |
+| Pattes | `leg_front_left`, `leg_front_right`, `leg_left`, `leg_right` | `leg_bracelets` |
+
+Les exemples se trouvent dans `src/main/resources/assets/livestockcraft/geo/accessory/bovine/`.
+
+## Fichiers
+
+Tous les chemins partent de `src/main/resources/assets/livestockcraft/` :
+
+| Fichier | Contenu | Taille |
+| ------- | ------- | ------ |
+| `geo/accessory/bovine/<model>.geo.json` | Le modèle 3D | |
+| `textures/accessory/bovine/<texture>.png` | La texture peinte sur le modèle | La même que dans Blockbench, par ex. 32x32 ou 64x64 |
+| `textures/item/<item>.png` | L'icône d'inventaire | 16x16 |
+| `models/item/<item>.json` | L'item model qui affiche l'icône | |
+
+Utilisez des noms en `snake_case` minuscule. Le modèle et sa texture portent généralement le nom de l'item.
+
+## Créer le modèle dans Blockbench
+
+Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
+
+1. Dans Blockbench, installez le plugin **GeckoLib Animation Utils** (*File > Plugins*, recherchez « GeckoLib »).
+2. Copiez `geo/entity/aurochs_tame.geo.json`, nommez la copie `<model>.geo.json` et ouvrez-la dans Blockbench.
+   Convertissez-la en **GeckoLib Animated Model** (*File > Convert Project*), type d'objet **Entity**.
+   Pour voir la vache pendant que vous travaillez, chargez aussi `textures/entity/aurochs_tame.png`.
+3. Ajoutez vos cubes dans les bones de votre slot (voir le tableau ci-dessus), autour de la partie du corps.
+   Donnez-leur une petite valeur d'**Inflate** (les exemples utilisent 0.35 à 0.6) pour éviter qu'ils
+   clignotent à travers la peau de la vache.
+4. Supprimez tous les cubes de la vache, puis les bones que vous n'utilisez pas. Gardez toujours le
+   root bone `bovine`.
+5. Réglez la taille de la texture, créez une nouvelle texture et peignez vos cubes.
+6. Dans *File > Project*, réglez le model identifier pour que le fichier exporté contienne
+   `"identifier": "geometry.livestockcraft.<model>"`.
+7. Exportez le modèle vers `geo/accessory/bovine/<model>.geo.json` et la texture vers
+   `textures/accessory/bovine/<texture>.png`.
+
+### Règles
+
+- **Ne renommez, ne déplacez et ne tournez aucun bone.** Le jeu copie la pose animée de la vache sur vos
+  bones, d'après leur nom. Le bone `body` garde sa rotation de 90°.
+- **Gardez les parents.** Chaque bone reste sous le même parent que dans le modèle de la vache.
+  N'ajoutez pas de nouveaux bones.
+- **Ne touchez pas aux oreilles.** Sur la Black Angus, un cube dans `left_ear` ou `right_ear` est
+  décalé de 1 px. Utilisez `head` à la place.
+- **Pas de fichier d'animation.** Exportez uniquement le modèle et la texture. La marche, le broutage,
+  le sommeil, le rodéo et les mouvements de tête fonctionnent tout seuls.
+- **Un seul modèle va à toutes les races.** Les races dont les pattes ou la tête sont décalées d'un
+  pixel sont gérées en jeu.
+
+## L'ajouter au mod
+
+Cet exemple ajoute un chapeau de paille dans le slot tête.
+
+1. **Item**, dans `src/main/java/fr/noltox/livestockcraft/registry/ModItems.java` :
+
+   ```java
+   /** Head accessory for tamed adult bovines. */
+   public static final Supplier<Item> STRAW_HAT = LivestockCraft.xplat().register(
+       BuiltInRegistries.ITEM, "straw_hat",
+       () -> new BovineAccessoryItem(AccessorySlot.HEAD, "straw_hat", new Item.Properties().stacksTo(1))
+   );
+   ```
+
+   Ajoutez `output.accept(STRAW_HAT.get());` à l'onglet créatif dans le même fichier. Si le modèle et la
+   texture ont des noms différents, passez les deux : `AccessorySlot.BODY, "body_drape", "tricolor_drape"`.
+
+2. **Tag**, qui décide quel slot accepte l'item. Dans `addTags` de
+   `src/main/java/fr/noltox/livestockcraft/platform/fabric/datagen/FabricDataGeneratorEntrypoint.java` :
+
+   ```java
+   getOrCreateTagBuilder(ModTags.BOVINE_HEAD_ACCESSORIES).add(ModItems.STRAW_HAT.get());
+   ```
+
+   Les autres tags sont `BOVINE_BODY_ACCESSORIES` et `BOVINE_LEGS_ACCESSORIES`. Lancez ensuite
+   `./gradlew :1.21.1-fabric:runDatagen` et commitez les fichiers générés.
+
+3. **Icône** : dessinez `textures/item/straw_hat.png` et créez `models/item/straw_hat.json` :
+
+   ```json
+   {
+     "parent": "minecraft:item/generated",
+     "textures": {
+       "layer0": "livestockcraft:item/straw_hat"
+     }
+   }
+   ```
+
+4. **Nom** : ajoutez `item.livestockcraft.straw_hat` dans **les deux** fichiers `lang/en_us.json` et
+   `lang/fr_fr.json`.
+
+## Vérifier
+
+1. Lancez `./gradlew check`. Les tests signalent un mauvais identifier, un bone qui ne correspond pas à
+   la vache, une texture d'item inutilisée ou une traduction manquante.
+2. Démarrez le jeu (`./gradlew :1.21.1-fabric:runClient` ou `:1.21.1-neoforge:runClient`).
+3. Obtenez l'item avec `/give @s livestockcraft:straw_hat`, apprivoisez un bovin adulte avec du blé et
+   faites un clic droit dessus avec l'item. Accroupissez-vous et faites un clic droit pour ouvrir son
+   inventaire.
+4. Vérifiez le rendu sur plusieurs races, dont la Black Angus, pendant que l'animal marche, broute et dort.
+
+Seuls les items enregistrés comme `BovineAccessoryItem` sont affichés sur l'animal. Un autre item ajouté
+à un tag par un datapack peut être équipé, mais reste invisible.

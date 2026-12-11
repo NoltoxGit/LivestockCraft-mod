@@ -1,0 +1,116 @@
+# Creating bovine accessories
+
+<b>🇬🇧 English</b> •
+<a href="bovine-accessories.fr.md">🇫🇷 Français</a>
+
+Accessories are cosmetic items worn by tamed adult bovines. Each one is a small
+[Blockbench](https://www.blockbench.net/) model that follows the animal's animations, so you
+never have to animate it.
+
+For the Blockbench and GeckoLib setup, read the [GeckoLib asset workflow](geckolib-workflow.md) first.
+
+## Slots
+
+A bovine has three slots. Pick one, then put your cubes in its bones.
+
+| Slot | Bones to put cubes in | Existing example |
+| ---- | --------------------- | ---------------- |
+| Head | `head` | `flower_crown` |
+| Body | `body` | `body_drape` (item `tricolor_drape`) |
+| Legs | `leg_front_left`, `leg_front_right`, `leg_left`, `leg_right` | `leg_bracelets` |
+
+The examples live in `src/main/resources/assets/livestockcraft/geo/accessory/bovine/`.
+
+## Files
+
+All paths are under `src/main/resources/assets/livestockcraft/`:
+
+| File | Content | Size |
+| ---- | ------- | ---- |
+| `geo/accessory/bovine/<model>.geo.json` | The 3D model | |
+| `textures/accessory/bovine/<texture>.png` | The texture painted on the model | Same as in Blockbench, e.g. 32x32 or 64x64 |
+| `textures/item/<item>.png` | The inventory icon | 16x16 |
+| `models/item/<item>.json` | The item model that shows the icon | |
+
+Use lowercase `snake_case` names. The model and its texture usually share the item's name.
+
+## Make the model in Blockbench
+
+The easiest way to get the skeleton right is to start from the cow itself.
+
+1. In Blockbench, install the **GeckoLib Animation Utils** plugin (*File > Plugins*, search "GeckoLib").
+2. Copy `geo/entity/aurochs_tame.geo.json`, name the copy `<model>.geo.json` and open it in Blockbench.
+   Convert it to a **GeckoLib Animated Model** (*File > Convert Project*), object type **Entity**.
+   To see the cow while you work, also load `textures/entity/aurochs_tame.png`.
+3. Add your cubes inside the bones of your slot (see the table above), around the body part.
+   Give them a small **Inflate** value (the examples use 0.35 to 0.6) so they don't flicker
+   through the cow's skin.
+4. Delete all the cow's cubes, then the bones you don't use. Always keep the `bovine` root bone.
+5. Set the texture size, create a new texture and paint your cubes.
+6. In *File > Project*, set the model identifier so that the exported file contains
+   `"identifier": "geometry.livestockcraft.<model>"`.
+7. Export the model to `geo/accessory/bovine/<model>.geo.json` and the texture to
+   `textures/accessory/bovine/<texture>.png`.
+
+### Rules
+
+- **Don't rename, move or rotate bones.** The game copies the cow's animated pose onto your bones
+  by name. The `body` bone keeps its 90° rotation.
+- **Keep the parents.** Each bone stays under the same parent as in the cow model. Don't add new bones.
+- **Leave the ears alone.** On Black Angus, a cube in `left_ear` or `right_ear` is shifted by 1 px.
+  Use `head` instead.
+- **No animation file.** Export only the model and the texture. Walking, grazing, sleeping, rodeo
+  and head movements work on their own.
+- **One model fits every breed.** Breeds whose legs or head sit a pixel further are handled in game.
+
+## Add it to the mod
+
+This example adds a straw hat in the head slot.
+
+1. **Item**, in `src/main/java/fr/noltox/livestockcraft/registry/ModItems.java`:
+
+   ```java
+   /** Head accessory for tamed adult bovines. */
+   public static final Supplier<Item> STRAW_HAT = LivestockCraft.xplat().register(
+       BuiltInRegistries.ITEM, "straw_hat",
+       () -> new BovineAccessoryItem(AccessorySlot.HEAD, "straw_hat", new Item.Properties().stacksTo(1))
+   );
+   ```
+
+   Add `output.accept(STRAW_HAT.get());` to the creative tab in the same file. If the model and the
+   texture have different names, pass both: `AccessorySlot.BODY, "body_drape", "tricolor_drape"`.
+
+2. **Tag**, which decides the slot that accepts the item. In `addTags` of
+   `src/main/java/fr/noltox/livestockcraft/platform/fabric/datagen/FabricDataGeneratorEntrypoint.java`:
+
+   ```java
+   getOrCreateTagBuilder(ModTags.BOVINE_HEAD_ACCESSORIES).add(ModItems.STRAW_HAT.get());
+   ```
+
+   The other tags are `BOVINE_BODY_ACCESSORIES` and `BOVINE_LEGS_ACCESSORIES`. Then run
+   `./gradlew :1.21.1-fabric:runDatagen` and commit the generated files.
+
+3. **Icon**: draw `textures/item/straw_hat.png` and create `models/item/straw_hat.json`:
+
+   ```json
+   {
+     "parent": "minecraft:item/generated",
+     "textures": {
+       "layer0": "livestockcraft:item/straw_hat"
+     }
+   }
+   ```
+
+4. **Name**: add `item.livestockcraft.straw_hat` to **both** `lang/en_us.json` and `lang/fr_fr.json`.
+
+## Check it
+
+1. Run `./gradlew check`. The tests report a wrong identifier, a bone that doesn't match the cow,
+   an unused item texture or a missing translation.
+2. Start the game (`./gradlew :1.21.1-fabric:runClient` or `:1.21.1-neoforge:runClient`).
+3. Get the item with `/give @s livestockcraft:straw_hat`, tame an adult bovine with wheat and
+   right-click it with the item. Sneak and right-click to open its inventory.
+4. Check it on several breeds, including Black Angus, while the animal walks, grazes and sleeps.
+
+Only items registered as `BovineAccessoryItem` are drawn on the animal. Another item added to a tag
+by a datapack can be equipped, but stays invisible.
