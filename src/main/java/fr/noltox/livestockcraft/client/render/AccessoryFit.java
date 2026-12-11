@@ -56,6 +56,11 @@ final class AccessoryFit {
 		return to[axis] + (value - from[axis]) * factor;
 	}
 
+	/** GeckoLib bakes an unrotated cube as (-0.0, -0.0, 0.0), which {@code Vec3.equals} tells apart from zero. */
+	static boolean isRotated(double x, double y, double z) {
+		return x != 0 || y != 0 || z != 0;
+	}
+
 	/** Intersection over union of two boxes; flat boxes use their face area. */
 	private static float overlap(float[] a, float... b) {
 		float intersection = 1;

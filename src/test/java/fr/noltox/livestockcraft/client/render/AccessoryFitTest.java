@@ -1,6 +1,8 @@
 package fr.noltox.livestockcraft.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -59,6 +61,12 @@ class AccessoryFitTest {
 	void hornWithoutCounterpartOnAPolledBreedIsLeftAlone() {
 		assertEquals(-1, AccessoryFit.counterpart(BLACK_ANGUS_HEAD, REFERENCE_HORN));
 		assertEquals(-1, AccessoryFit.nearest(List.of(), REFERENCE_HORN));
+	}
+
+	@Test
+	void negativeZeroRotationIsNotARotation() {
+		assertFalse(AccessoryFit.isRotated(-0.0, -0.0, 0.0));
+		assertTrue(AccessoryFit.isRotated(0, Math.toRadians(-57.5), 0));
 	}
 
 	@Test

@@ -159,7 +159,8 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 		}
 		float[] from = referenceBoxes.get(matched);
 		float[] to = breedBoxes.get(counterpart);
-		boolean rotated = !Vec3.ZERO.equals(cube.rotation());
+		Vec3 rotation = cube.rotation();
+		boolean rotated = AccessoryFit.isRotated(rotation.x, rotation.y, rotation.z);
 		for (int i = start; i < end; i++) {
 			int axis = (i - start) % 3;
 			float pivot = pivot(bone, axis);
