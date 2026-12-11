@@ -266,8 +266,12 @@ class ResourceValidationTest {
 				adults.add(boneParents(ASSETS.resolve("geo/entity/" + model + ".geo.json")));
 			}
 		}
+		Set<String> accessories = names(ASSETS.resolve("geo/accessory/bovine"), ".geo.json");
 		List<String> errors = new ArrayList<>();
-		for (String model : names(ASSETS.resolve("geo/accessory/bovine"), ".geo.json")) {
+		if (accessories.isEmpty()) {
+			errors.add("No accessory model found under geo/accessory/bovine");
+		}
+		for (String model : accessories) {
 			String file = "geo/accessory/bovine/" + model + ".geo.json";
 			JsonObject geometry = jsonObject(ASSETS.resolve(file)).getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
 			String identifier = geometry.getAsJsonObject("description").get("identifier").getAsString();

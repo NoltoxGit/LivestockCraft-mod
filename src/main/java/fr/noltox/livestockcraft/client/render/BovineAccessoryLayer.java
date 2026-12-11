@@ -61,7 +61,13 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 	private static void syncBoneRecursive(List<GeoBone> sourceRoots, GeoBone targetBone, @Nullable GeoBone sourceBone) {
 		if (sourceBone != null) {
 			targetBone.updateRotation(sourceBone.getRotX(), sourceBone.getRotY(), sourceBone.getRotZ());
-			targetBone.updatePosition(sourceBone.getPosX(), sourceBone.getPosY(), sourceBone.getPosZ());
+			// Breeds move some bones by a pixel (e.g. Angus legs): shift the accessory bone onto the breed's pivot.
+			// GeckoLib stores pivot X negated but applies position X negated too, hence the swapped X terms.
+			// shortcut: assumes the parent bone has the same pivot in both models, true for the bovine root.
+			targetBone.updatePosition(
+				sourceBone.getPosX() + targetBone.getPivotX() - sourceBone.getPivotX(),
+				sourceBone.getPosY() + sourceBone.getPivotY() - targetBone.getPivotY(),
+				sourceBone.getPosZ() + sourceBone.getPivotZ() - targetBone.getPivotZ());
 			targetBone.updateScale(sourceBone.getScaleX(), sourceBone.getScaleY(), sourceBone.getScaleZ());
 		}
 		for (GeoBone child : targetBone.getChildBones()) {
