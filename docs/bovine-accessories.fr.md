@@ -64,8 +64,10 @@ Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
   les oreilles : ils peuvent être mal placés sur certaines races.
 - **Pas de fichier d'animation.** Exportez uniquement le modèle et la texture. La marche, le broutage,
   le sommeil, le rodéo et les mouvements de tête fonctionnent tout seuls.
-- **Un seul modèle va à toutes les races.** Les races dont les pattes ou la tête sont décalées d'un
-  pixel sont gérées en jeu.
+- **Un seul modèle va à toutes les races.** En jeu, chaque cube de l'accessoire suit le cube de la vache
+  le plus proche : il se déplace et s'étire comme ce cube sur la race portée (par exemple le poitrail plus
+  profond du Black Angus). Collez donc vos cubes contre le corps de la vache : un cube loin de tout
+  cube de la vache ne s'adapte pas. Un cube tourné se déplace sans s'étirer.
 
 ## L'ajouter au mod
 

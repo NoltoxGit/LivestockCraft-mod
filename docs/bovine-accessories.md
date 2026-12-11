@@ -61,7 +61,10 @@ The easiest way to get the skeleton right is to start from the cow itself.
   up misplaced on some breeds.
 - **No animation file.** Export only the model and the texture. Walking, grazing, sleeping, rodeo
   and head movements work on their own.
-- **One model fits every breed.** Breeds whose legs or head sit a pixel further are handled in game.
+- **One model fits every breed.** In game, each accessory cube follows the nearest cow cube: it moves
+  and stretches like that cube does on the breed wearing it (e.g. the deeper chest of the Black Angus).
+  So keep your cubes against the cow's body: a cube far from every cow cube does not adapt. A rotated
+  cube moves but does not stretch.
 
 ## Add it to the mod
 
