@@ -17,7 +17,7 @@ Un bovin possède trois slots. Choisissez-en un, puis placez vos cubes dans ses 
 | Slot | Bones où placer les cubes | Exemple existant |
 | ---- | ------------------------- | ---------------- |
 | Tête | `head` | `flower_crown` |
-| Corps | `body` | `body_drape` (item `tricolor_drape`) |
+| Corps | `body` | `tricolor_sash` |
 | Pattes | `leg_front_left`, `leg_front_right`, `leg_left`, `leg_right` | `leg_bracelets` |
 
 Les exemples se trouvent dans `src/main/resources/assets/livestockcraft/geo/accessory/bovine/`.
@@ -82,7 +82,7 @@ Cet exemple ajoute un chapeau de paille dans le slot tête.
    ```
 
    Ajoutez `output.accept(STRAW_HAT.get());` à l'onglet créatif dans le même fichier. Si le modèle et la
-   texture ont des noms différents, passez les deux : `AccessorySlot.BODY, "body_drape", "tricolor_drape"`.
+   texture ont des noms différents, passez les deux : `AccessorySlot.HEAD, "hat", "straw_hat"`.
 
 2. **Tag**, qui décide quel slot accepte l'item. Dans `addTags` de
    `src/main/java/fr/noltox/livestockcraft/platform/fabric/datagen/FabricDataGeneratorEntrypoint.java` :

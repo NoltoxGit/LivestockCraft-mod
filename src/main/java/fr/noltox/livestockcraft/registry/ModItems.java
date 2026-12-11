@@ -57,9 +57,9 @@ public final class ModItems {
 	);
 
 	/** Body accessory for tamed adult bovines. */
-	public static final Supplier<Item> TRICOLOR_DRAPE = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "tricolor_drape",
-		() -> new BovineAccessoryItem(AccessorySlot.BODY, "body_drape", "tricolor_drape", new Item.Properties().stacksTo(1))
+	public static final Supplier<Item> TRICOLOR_SASH = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "tricolor_sash",
+		() -> new BovineAccessoryItem(AccessorySlot.BODY, "tricolor_sash", new Item.Properties().stacksTo(1))
 	);
 
 	/** Legs accessory for tamed adult bovines. */
@@ -80,7 +80,7 @@ public final class ModItems {
 				output.accept(BOVINE_HORN.get());
 				output.accept(BULL_ROPE.get());
 				output.accept(FLOWER_CROWN.get());
-				output.accept(TRICOLOR_DRAPE.get());
+				output.accept(TRICOLOR_SASH.get());
 				output.accept(LEG_BRACELETS.get());
 			})
 			.build()

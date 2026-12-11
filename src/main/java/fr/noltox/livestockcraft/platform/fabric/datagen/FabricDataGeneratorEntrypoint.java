@@ -62,7 +62,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			getOrCreateTagBuilder(ModTags.BOVINE_TAMING_FOOD).add(Items.WHEAT);
 			getOrCreateTagBuilder(ModTags.BOVINE_WILD_BREEDING_FOOD).add(Items.WHEAT_SEEDS);
 			getOrCreateTagBuilder(ModTags.BOVINE_HEAD_ACCESSORIES).add(ModItems.FLOWER_CROWN.get());
-			getOrCreateTagBuilder(ModTags.BOVINE_BODY_ACCESSORIES).add(ModItems.TRICOLOR_DRAPE.get());
+			getOrCreateTagBuilder(ModTags.BOVINE_BODY_ACCESSORIES).add(ModItems.TRICOLOR_SASH.get());
 			getOrCreateTagBuilder(ModTags.BOVINE_LEGS_ACCESSORIES).add(ModItems.LEG_BRACELETS.get());
 		}
 	}
