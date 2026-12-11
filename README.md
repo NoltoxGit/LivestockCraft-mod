@@ -157,7 +157,8 @@ Mod metadata (`fabric.mod.json`, `neoforge.mods.toml`) is generated at build tim
 `build.<loader>.gradle.kts`. Don't write these files by hand.
 
 Models, animations and textures follow the Blockbench to GeckoLib workflow described in
-[docs/geckolib-workflow.md](docs/geckolib-workflow.md).
+[docs/geckolib-workflow.md](docs/geckolib-workflow.md). To make cosmetics, see
+[docs/bovine-accessories.md](docs/bovine-accessories.md).
 
 ## 🔖 Versioning and releases
 

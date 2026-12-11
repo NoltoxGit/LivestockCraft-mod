@@ -1,5 +1,8 @@
 # GeckoLib asset workflow
 
+<b>🇬🇧 English</b> •
+<a href="geckolib-workflow.fr.md">🇫🇷 Français</a>
+
 LivestockCraft animals are modelled in [Blockbench](https://www.blockbench.net/) and
 rendered with [GeckoLib](https://github.com/bernie-g/geckolib) 4.x (Minecraft 1.21.1).
 
@@ -79,6 +82,10 @@ one line for each look to the stage lists in `BovineModel`. The animations need 
 charge). `bovine_baby.animation.json` has the same animations except `misc.rodeo` and `attack.strike`: calves are
 never ridden and never charge.
 The `head` bone also follows the look direction in code.
+
+## Bovine accessories
+
+Cosmetic accessories have their own guide: [Creating bovine accessories](bovine-accessories.md).
 
 ## Notes
 
