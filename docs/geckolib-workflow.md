@@ -88,9 +88,11 @@ Cosmetic accessories for tamed adult bovines live under:
 - `textures/accessory/bovine/<texture>.png`
 
 `BovineAccessoryLayer` copies bone rotations, positions and scales from the animated bovine model
-onto the accessory model before rendering. Keep the bone names and pivots identical to the adult
-bovine skeleton (`head`, `body`, `tail`, `leg_left`, `leg_right`, `leg_front_right`, `leg_front_left`)
-so accessories follow walking, grazing, sleeping and head-look animations automatically.
+onto the accessory model before rendering, by bone name. Give the model the identifier
+`geometry.livestockcraft.<model>`, the `bovine` root bone, and only bones of the adult skeleton under the same
+parent (`head`, `body`, `tail`, `leg_left`, `leg_right`, `leg_front_right`, `leg_front_left`), with the same
+pivots: accessories then follow walking, grazing, sleeping, rodeo and head-look animations. A unit test checks
+the identifier and the bones. Accessories need no animation file of their own.
 
 ## Notes
 

@@ -50,16 +50,11 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 		}
 	}
 
+	/** Copies the animated pose of each bone onto the accessory bone of the same name. */
 	private static void syncModelBones(BakedGeoModel sourceModel, BakedGeoModel targetModel) {
 		List<GeoBone> sourceRoots = sourceModel.topLevelBones();
-		List<GeoBone> targetRoots = targetModel.topLevelBones();
-		boolean singleRootFallback = sourceRoots.size() == 1 && targetRoots.size() == 1;
-		for (GeoBone targetRoot : targetRoots) {
-			GeoBone sourceRoot = findBone(sourceRoots, targetRoot.getName());
-			if (sourceRoot == null && singleRootFallback) {
-				sourceRoot = sourceRoots.get(0);
-			}
-			syncBoneRecursive(sourceRoots, targetRoot, sourceRoot);
+		for (GeoBone targetRoot : targetModel.topLevelBones()) {
+			syncBoneRecursive(sourceRoots, targetRoot, findBone(sourceRoots, targetRoot.getName()));
 		}
 	}
 
