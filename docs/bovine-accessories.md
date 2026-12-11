@@ -40,14 +40,14 @@ The easiest way to get the skeleton right is to start from the cow itself.
 
 1. In Blockbench, install the **GeckoLib Animation Utils** plugin (*File > Plugins*, search "GeckoLib").
 2. Copy `geo/entity/aurochs_tame.geo.json`, name the copy `<model>.geo.json` and open it in Blockbench.
-   Convert it to a **GeckoLib Animated Model** (*File > Convert Project*), object type **Entity**.
+   Convert the project to the **GeckoLib Animated Model** format, object type **Entity**.
    To see the cow while you work, also load `textures/entity/aurochs_tame.png`.
 3. Add your cubes inside the bones of your slot (see the table above), around the body part.
    Give them a small **Inflate** value (the examples use 0.35 to 0.6) so they don't flicker
    through the cow's skin.
 4. Delete all the cow's cubes, then the bones you don't use. Always keep the `bovine` root bone.
 5. Set the texture size, create a new texture and paint your cubes.
-6. In *File > Project*, set the model identifier so that the exported file contains
+6. In the Blockbench project settings, set the model identifier so that the exported file contains
    `"identifier": "geometry.livestockcraft.<model>"`.
 7. Export the model to `geo/accessory/bovine/<model>.geo.json` and the texture to
    `textures/accessory/bovine/<texture>.png`.
@@ -57,8 +57,8 @@ The easiest way to get the skeleton right is to start from the cow itself.
 - **Don't rename, move or rotate bones.** The game copies the cow's animated pose onto your bones
   by name. The `body` bone keeps its 90° rotation.
 - **Keep the parents.** Each bone stays under the same parent as in the cow model. Don't add new bones.
-- **Leave the ears alone.** On Black Angus, a cube in `left_ear` or `right_ear` is shifted by 1 px.
-  Use `head` instead.
+- **Only use `head`, `body` and the four legs.** Never put cubes on `tail` or the ears: they can end
+  up misplaced on some breeds.
 - **No animation file.** Export only the model and the texture. Walking, grazing, sleeping, rodeo
   and head movements work on their own.
 - **One model fits every breed.** Breeds whose legs or head sit a pixel further are handled in game.
@@ -110,7 +110,7 @@ This example adds a straw hat in the head slot.
 2. Start the game (`./gradlew :1.21.1-fabric:runClient` or `:1.21.1-neoforge:runClient`).
 3. Get the item with `/give @s livestockcraft:straw_hat`, tame an adult bovine with wheat and
    right-click it with the item. Sneak and right-click to open its inventory.
-4. Check it on several breeds, including Black Angus, while the animal walks, grazes and sleeps.
+4. Check it on several breeds (use the spawn eggs of the creative tab), including Black Angus, while the animal walks, grazes and sleeps.
 
 Only items registered as `BovineAccessoryItem` are drawn on the animal. Another item added to a tag
 by a datapack can be equipped, but stays invisible.

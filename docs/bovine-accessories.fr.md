@@ -41,7 +41,7 @@ Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
 
 1. Dans Blockbench, installez le plugin **GeckoLib Animation Utils** (*File > Plugins*, recherchez « GeckoLib »).
 2. Copiez `geo/entity/aurochs_tame.geo.json`, nommez la copie `<model>.geo.json` et ouvrez-la dans Blockbench.
-   Convertissez-la en **GeckoLib Animated Model** (*File > Convert Project*), type d'objet **Entity**.
+   Convertissez le projet au format **GeckoLib Animated Model**, type d'objet **Entity**.
    Pour voir la vache pendant que vous travaillez, chargez aussi `textures/entity/aurochs_tame.png`.
 3. Ajoutez vos cubes dans les bones de votre slot (voir le tableau ci-dessus), autour de la partie du corps.
    Donnez-leur une petite valeur d'**Inflate** (les exemples utilisent 0.35 à 0.6) pour éviter qu'ils
@@ -49,7 +49,7 @@ Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
 4. Supprimez tous les cubes de la vache, puis les bones que vous n'utilisez pas. Gardez toujours le
    root bone `bovine`.
 5. Réglez la taille de la texture, créez une nouvelle texture et peignez vos cubes.
-6. Dans *File > Project*, réglez le model identifier pour que le fichier exporté contienne
+6. Dans les réglages du projet Blockbench, réglez le model identifier pour que le fichier exporté contienne
    `"identifier": "geometry.livestockcraft.<model>"`.
 7. Exportez le modèle vers `geo/accessory/bovine/<model>.geo.json` et la texture vers
    `textures/accessory/bovine/<texture>.png`.
@@ -60,8 +60,8 @@ Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
   bones, d'après leur nom. Le bone `body` garde sa rotation de 90°.
 - **Gardez les parents.** Chaque bone reste sous le même parent que dans le modèle de la vache.
   N'ajoutez pas de nouveaux bones.
-- **Ne touchez pas aux oreilles.** Sur la Black Angus, un cube dans `left_ear` ou `right_ear` est
-  décalé de 1 px. Utilisez `head` à la place.
+- **Utilisez uniquement `head`, `body` et les quatre pattes.** Ne placez jamais de cubes sur `tail` ou
+  les oreilles : ils peuvent être mal placés sur certaines races.
 - **Pas de fichier d'animation.** Exportez uniquement le modèle et la texture. La marche, le broutage,
   le sommeil, le rodéo et les mouvements de tête fonctionnent tout seuls.
 - **Un seul modèle va à toutes les races.** Les races dont les pattes ou la tête sont décalées d'un
@@ -116,7 +116,7 @@ Cet exemple ajoute un chapeau de paille dans le slot tête.
 3. Obtenez l'item avec `/give @s livestockcraft:straw_hat`, apprivoisez un bovin adulte avec du blé et
    faites un clic droit dessus avec l'item. Accroupissez-vous et faites un clic droit pour ouvrir son
    inventaire.
-4. Vérifiez le rendu sur plusieurs races, dont la Black Angus, pendant que l'animal marche, broute et dort.
+4. Vérifiez le rendu sur plusieurs races (avec les spawn eggs de l'onglet créatif), dont la Black Angus, pendant que l'animal marche, broute et dort.
 
 Seuls les items enregistrés comme `BovineAccessoryItem` sont affichés sur l'animal. Un autre item ajouté
 à un tag par un datapack peut être équipé, mais reste invisible.
