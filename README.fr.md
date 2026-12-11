@@ -164,7 +164,8 @@ sont générées à la compilation à partir de `stonecutter.properties.toml` et
 fichiers à la main.
 
 Les modèles, animations et textures suivent le processus Blockbench vers GeckoLib décrit dans
-[docs/geckolib-workflow.md](docs/geckolib-workflow.md) (en anglais).
+[docs/geckolib-workflow.fr.md](docs/geckolib-workflow.fr.md). Pour créer des cosmétiques, voir
+[docs/bovine-accessories.fr.md](docs/bovine-accessories.fr.md).
 
 ## 🔖 Versions et publications
 
