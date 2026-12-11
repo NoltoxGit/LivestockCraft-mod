@@ -17,6 +17,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -50,6 +51,11 @@ public class NeoforgeClientEventSubscriber {
 	@SubscribeEvent
 	public static void onRegisterParticleProviders(final RegisterParticleProvidersEvent event) {
 		LivestockCraftClient.registerParticles((type, provider) -> event.registerSpriteSet(type, provider::apply));
+	}
+
+	@SubscribeEvent
+	public static void onRegisterMenuScreens(final RegisterMenuScreensEvent event) {
+		LivestockCraftClient.registerMenuScreens(event::register);
 	}
 }
 *///?}

@@ -6,12 +6,16 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +72,18 @@ public interface Platform {
 	/** Sends a payload from the server to a specific player. */
 	void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
 
+	/** Registers a menu type whose client constructor receives an entity id from the server. */
+	<T extends AbstractContainerMenu> Supplier<MenuType<T>> registerEntityMenu(String name, EntityMenuFactory<T> factory);
+
+	/** Opens a menu on the client, sending {@code entityId} alongside it. */
+	void openEntityMenu(ServerPlayer player, MenuProvider provider, int entityId);
+
 	ModLoader loader();
+
+	@FunctionalInterface
+	interface EntityMenuFactory<T extends AbstractContainerMenu> {
+		T create(int syncId, Inventory playerInventory, int entityId);
+	}
 
 	enum ModLoader {
 		FABRIC, NEOFORGE

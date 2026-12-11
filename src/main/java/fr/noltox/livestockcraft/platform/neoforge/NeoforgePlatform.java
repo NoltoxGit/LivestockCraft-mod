@@ -7,11 +7,13 @@ import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.platform.Platform;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +21,8 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +32,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -206,6 +211,17 @@ public final class NeoforgePlatform implements Platform {
 	@Override
 	public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
 		PacketDistributor.sendToPlayer(player, payload);
+	}
+
+	@Override
+	public <T extends AbstractContainerMenu> Supplier<MenuType<T>> registerEntityMenu(String name, EntityMenuFactory<T> factory) {
+		return register(BuiltInRegistries.MENU, name,
+			() -> IMenuTypeExtension.create((syncId, playerInventory, buf) -> factory.create(syncId, playerInventory, buf.readVarInt())));
+	}
+
+	@Override
+	public void openEntityMenu(ServerPlayer player, MenuProvider provider, int entityId) {
+		player.openMenu(provider, buf -> buf.writeVarInt(entityId));
 	}
 
 	@Override

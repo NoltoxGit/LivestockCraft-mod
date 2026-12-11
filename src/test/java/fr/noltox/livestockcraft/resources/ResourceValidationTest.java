@@ -16,6 +16,7 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -82,6 +83,11 @@ class ResourceValidationTest {
 	@Test
 	void particleTexturesExistAndEveryParticleTextureIsUsed() throws IOException {
 		assertEquals(List.of(), particleErrors());
+	}
+
+	@Test
+	void accessoryModelsFollowTheBovineSkeleton() throws IOException {
+		assertEquals(List.of(), accessoryAssetErrors());
 	}
 
 	private static List<String> invalidJsonFiles() throws IOException {
@@ -246,6 +252,51 @@ class ResourceValidationTest {
 			}
 		}
 		return errors;
+	}
+
+	/**
+	 * Each {@code geo/accessory/bovine/<name>.geo.json} follows the bovine skeleton: its identifier, the
+	 * {@code bovine} root, and only bones every adult model has under the same parent, since
+	 * {@code BovineAccessoryLayer} copies the animated bones onto it by name.
+	 */
+	private static List<String> accessoryAssetErrors() throws IOException {
+		List<Map<String, String>> adults = new ArrayList<>();
+		for (String model : names(ASSETS.resolve("geo/entity"), ".geo.json")) {
+			if (!model.endsWith("_baby")) {
+				adults.add(boneParents(ASSETS.resolve("geo/entity/" + model + ".geo.json")));
+			}
+		}
+		Set<String> accessories = names(ASSETS.resolve("geo/accessory/bovine"), ".geo.json");
+		List<String> errors = new ArrayList<>();
+		if (accessories.isEmpty()) {
+			errors.add("No accessory model found under geo/accessory/bovine");
+		}
+		for (String model : accessories) {
+			String file = "geo/accessory/bovine/" + model + ".geo.json";
+			JsonObject geometry = jsonObject(ASSETS.resolve(file)).getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+			String identifier = geometry.getAsJsonObject("description").get("identifier").getAsString();
+			if (!identifier.equals("geometry." + NAMESPACE + "." + model)) {
+				errors.add(file + " has identifier " + identifier + ", expected geometry." + NAMESPACE + "." + model);
+			}
+			for (Map.Entry<String, String> bone : boneParents(ASSETS.resolve(file)).entrySet()) {
+				if (adults.stream().anyMatch(adult -> !bone.getValue().equals(adult.get(bone.getKey())))) {
+					errors.add(file + " bone " + bone.getKey() + " (parent '" + bone.getValue()
+						+ "') is not in every adult bovine model under that parent");
+				}
+			}
+		}
+		return errors;
+	}
+
+	/** Bone name to parent name, an empty parent for a root bone. */
+	private static Map<String, String> boneParents(Path model) throws IOException {
+		Map<String, String> parents = new HashMap<>();
+		JsonObject geometry = jsonObject(model).getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+		for (JsonElement element : geometry.getAsJsonArray("bones")) {
+			JsonObject bone = element.getAsJsonObject();
+			parents.put(bone.get("name").getAsString(), bone.has("parent") ? bone.get("parent").getAsString() : "");
+		}
+		return parents;
 	}
 
 	private static JsonObject jsonObject(Path file) throws IOException {

@@ -1,9 +1,11 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.item.BullRopeItem;
 import net.minecraft.core.component.DataComponents;
@@ -48,6 +50,24 @@ public final class ModItems {
 		BuiltInRegistries.ITEM, "bull_rope", () -> new BullRopeItem(new Item.Properties().stacksTo(1))
 	);
 
+	/** Head accessory for tamed adult bovines. */
+	public static final Supplier<Item> FLOWER_CROWN = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "flower_crown",
+		() -> new BovineAccessoryItem(AccessorySlot.HEAD, "flower_crown", new Item.Properties().stacksTo(1))
+	);
+
+	/** Body accessory for tamed adult bovines. */
+	public static final Supplier<Item> TRICOLOR_DRAPE = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "tricolor_drape",
+		() -> new BovineAccessoryItem(AccessorySlot.BODY, "body_drape", "tricolor_drape", new Item.Properties().stacksTo(1))
+	);
+
+	/** Legs accessory for tamed adult bovines. */
+	public static final Supplier<Item> LEG_BRACELETS = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "leg_bracelets",
+		() -> new BovineAccessoryItem(AccessorySlot.LEGS, "leg_bracelets", new Item.Properties().stacksTo(1))
+	);
+
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
 		BuiltInRegistries.CREATIVE_MODE_TAB, "main",
 		() -> LivestockCraft.xplat().creativeTabBuilder()
@@ -59,6 +79,9 @@ public final class ModItems {
 				output.accept(EXCELLENCE_POUCH.get());
 				output.accept(BOVINE_HORN.get());
 				output.accept(BULL_ROPE.get());
+				output.accept(FLOWER_CROWN.get());
+				output.accept(TRICOLOR_DRAPE.get());
+				output.accept(LEG_BRACELETS.get());
 			})
 			.build()
 	);

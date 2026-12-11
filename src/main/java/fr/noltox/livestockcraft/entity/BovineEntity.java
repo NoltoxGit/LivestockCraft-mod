@@ -1,6 +1,8 @@
 package fr.noltox.livestockcraft.entity;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.accessory.AccessorySlot;
+import fr.noltox.livestockcraft.accessory.BovineAccessories;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.BreedPath;
 import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
@@ -8,6 +10,7 @@ import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.domestication.PathRegistry;
+import fr.noltox.livestockcraft.menu.BovineInventoryMenu;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
@@ -19,6 +22,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -30,9 +34,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -97,6 +106,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<OptionalInt> DATA_LOCK =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT);
+	private static final EntityDataAccessor<ItemStack> DATA_HEAD_ACCESSORY =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.ITEM_STACK);
+	private static final EntityDataAccessor<ItemStack> DATA_BODY_ACCESSORY =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.ITEM_STACK);
+	private static final EntityDataAccessor<ItemStack> DATA_LEGS_ACCESSORY =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.ITEM_STACK);
 
 	private static final String TAG_TAMED = "Tamed";
 	private static final String TAG_RATE = "DomesticationRate";
@@ -106,6 +121,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final String TAG_LOCK = "LockedStage";
 	/** Ticks left before a woken bovine may sleep again, so a reload does not put it back to bed at once. */
 	private static final String TAG_AWAKE = "AwakeTicks";
+	private static final String TAG_ACCESSORIES = "Accessories";
+	private static final String TAG_SLOT = "Slot";
 
 	/** True while panicking, charging, playing or herded, so clients play the run animation instead of the walk. */
 	private static final EntityDataAccessor<Boolean> DATA_RUNNING =
@@ -209,6 +226,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final double CALF_ZZZ_UP = 0.55;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+	/** Server-authoritative accessory slots; synced to clients through {@code DATA_*_ACCESSORY}. */
+	private final SimpleContainer accessories = createAccessoryContainer();
 	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
 	private float grazeBlend;
 	private float grazeBlendO;
@@ -345,6 +364,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_RODEO, false);
 		builder.define(DATA_BEST_RODEO_MS, 0);
 		builder.define(DATA_BEST_RODEO_PLAYER, "");
+		builder.define(DATA_HEAD_ACCESSORY, ItemStack.EMPTY);
+		builder.define(DATA_BODY_ACCESSORY, ItemStack.EMPTY);
+		builder.define(DATA_LEGS_ACCESSORY, ItemStack.EMPTY);
 	}
 
 	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
@@ -654,7 +676,112 @@ public class BovineEntity extends Animal implements GeoEntity {
 			}
 			return InteractionResult.sidedSuccess(level().isClientSide);
 		}
+		if (canWearAccessories()) {
+			if (player.isSecondaryUseActive()) {
+				openAccessoryInventory(player);
+				return InteractionResult.sidedSuccess(level().isClientSide);
+			}
+			Optional<AccessorySlot> accessorySlot = BovineAccessories.slotFor(stack);
+			if (accessorySlot.isPresent()) {
+				if (!tryEquipAccessory(player, stack, accessorySlot.get())) {
+					openAccessoryInventory(player);
+				}
+				return InteractionResult.sidedSuccess(level().isClientSide);
+			}
+			if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
+				openAccessoryInventory(player);
+				return InteractionResult.sidedSuccess(level().isClientSide);
+			}
+		}
 		return super.mobInteract(player, hand);
+	}
+
+	// --- Accessories ---
+
+	/** Only tamed adult bovines can wear accessories and open their accessory inventory. */
+	public boolean canWearAccessories() {
+		return isTamed() && !isBaby();
+	}
+
+	public ItemStack getAccessory(AccessorySlot slot) {
+		return entityData.get(accessorFor(slot));
+	}
+
+	public Container getAccessoryContainer() {
+		return accessories;
+	}
+
+	private SimpleContainer createAccessoryContainer() {
+		SimpleContainer container = new SimpleContainer(AccessorySlot.COUNT) {
+			@Override
+			public int getMaxStackSize() {
+				return 1;
+			}
+
+			@Override
+			public boolean canPlaceItem(int slot, ItemStack stack) {
+				return AccessorySlot.byIndex(slot).map(s -> BovineAccessories.accepts(s, stack)).orElse(false);
+			}
+		};
+		container.addListener(c -> syncAccessories());
+		return container;
+	}
+
+	private static EntityDataAccessor<ItemStack> accessorFor(AccessorySlot slot) {
+		return switch (slot) {
+			case HEAD -> DATA_HEAD_ACCESSORY;
+			case BODY -> DATA_BODY_ACCESSORY;
+			case LEGS -> DATA_LEGS_ACCESSORY;
+		};
+	}
+
+	private void syncAccessories() {
+		if (level().isClientSide) {
+			return;
+		}
+		for (AccessorySlot slot : AccessorySlot.VALUES) {
+			EntityDataAccessor<ItemStack> accessor = accessorFor(slot);
+			ItemStack current = accessories.getItem(slot.index());
+			if (!ItemStack.matches(entityData.get(accessor), current)) {
+				entityData.set(accessor, current.copy());
+			}
+		}
+	}
+
+	private boolean tryEquipAccessory(Player player, ItemStack stack, AccessorySlot slot) {
+		if (level().isClientSide) {
+			return getAccessory(slot).isEmpty();
+		}
+		if (!accessories.getItem(slot.index()).isEmpty()) {
+			return false;
+		}
+		accessories.setItem(slot.index(), stack.copyWithCount(1));
+		if (!player.hasInfiniteMaterials()) {
+			stack.shrink(1);
+		}
+		playSound(SoundEvents.LLAMA_SWAG.value(), 1.0F, 1.0F);
+		return true;
+	}
+
+	private void openAccessoryInventory(Player player) {
+		if (player instanceof ServerPlayer serverPlayer) {
+			LivestockCraft.xplat().openEntityMenu(serverPlayer,
+				new SimpleMenuProvider((syncId, inv, p) -> new BovineInventoryMenu(syncId, inv, accessories, this),
+					getDisplayName()),
+				getId());
+		}
+	}
+
+	@Override
+	protected void dropEquipment() {
+		super.dropEquipment();
+		for (int i = 0; i < accessories.getContainerSize(); i++) {
+			ItemStack stack = accessories.getItem(i);
+			if (!stack.isEmpty() && !EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+				spawnAtLocation(stack);
+				accessories.setItem(i, ItemStack.EMPTY);
+			}
+		}
 	}
 
 	/** Makes this bovine tamed and passive, at one step (5%): it stops any charge in progress. Server side only. */
@@ -811,6 +938,24 @@ public class BovineEntity extends Animal implements GeoEntity {
 		if (rodeo.pausedInLoveTime() > 0) {
 			tag.putInt("InLove", rodeo.pausedInLoveTime());
 		}
+		saveAccessories(tag);
+	}
+
+	// ListTag is required by Minecraft's NBT Tag serialization API.
+	@SuppressWarnings("PMD.LooseCoupling")
+	private void saveAccessories(CompoundTag tag) {
+		ListTag accessoryList = new ListTag();
+		for (int i = 0; i < accessories.getContainerSize(); i++) {
+			ItemStack stack = accessories.getItem(i);
+			if (!stack.isEmpty()) {
+				CompoundTag entry = new CompoundTag();
+				entry.putByte(TAG_SLOT, (byte) i);
+				accessoryList.add(stack.save(registryAccess(), entry));
+			}
+		}
+		if (!accessoryList.isEmpty()) {
+			tag.put(TAG_ACCESSORIES, accessoryList);
+		}
 	}
 
 	/** Initial entity data for a creative spawn egg, using the same fields as a saved bovine. */
@@ -839,6 +984,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
 		setBestRodeoTimeMs(Math.max(0, tag.getInt(TAG_BEST_RODEO_MS)));
 		setBestRodeoPlayer(tag.contains(TAG_BEST_RODEO_PLAYER, Tag.TAG_STRING) ? tag.getString(TAG_BEST_RODEO_PLAYER) : "");
+		loadAccessories(tag);
 	}
 
 	// --- Rodeo ---
@@ -938,6 +1084,27 @@ public class BovineEntity extends Animal implements GeoEntity {
 			rodeo.cancel(true);
 		}
 		super.remove(reason);
+	}
+
+	// ListTag is required by CompoundTag.getList / getCompound.
+	@SuppressWarnings("PMD.LooseCoupling")
+	private void loadAccessories(CompoundTag tag) {
+		for (int i = 0; i < AccessorySlot.COUNT; i++) {
+			accessories.setItem(i, ItemStack.EMPTY);
+		}
+		if (tag.contains(TAG_ACCESSORIES, Tag.TAG_LIST)) {
+			ListTag accessoryList = tag.getList(TAG_ACCESSORIES, Tag.TAG_COMPOUND);
+			for (int i = 0; i < accessoryList.size(); i++) {
+				CompoundTag entry = accessoryList.getCompound(i);
+				int slot = entry.getByte(TAG_SLOT) & 255;
+				if (slot < AccessorySlot.COUNT) {
+					ItemStack stack = ItemStack.parse(registryAccess(), entry).orElse(ItemStack.EMPTY);
+					if (BovineAccessories.accepts(AccessorySlot.VALUES.get(slot), stack)) {
+						accessories.setItem(slot, stack);
+					}
+				}
+			}
+		}
 	}
 
 	// --- Sounds (vanilla cow) ---
