@@ -40,6 +40,7 @@ class ResourceValidationTest {
 	private static final Path RESOURCES = folder("livestockcraft.resources");
 	private static final Path GENERATED = folder("livestockcraft.generatedResources");
 	private static final Path ASSETS = RESOURCES.resolve("assets").resolve(NAMESPACE);
+	private static final Path GENERATED_ASSETS = GENERATED.resolve("assets").resolve(NAMESPACE);
 	/** Root bone of every bovine model. */
 	private static final String ROOT_BONE = "bovine";
 
@@ -65,10 +66,10 @@ class ResourceValidationTest {
 	}
 
 	/**
-	 * Each {@code geo/entity/<name>.geo.json} has {@code textures/entity/<name>.png} and a closed-eye
-	 * {@code <name>_eyes_full_closed.png}. Calf models ({@code _baby} suffix) share
-	 * {@code animations/entity/bovine_baby.animation.json}, adults {@code bovine_adult.animation.json}; every
-	 * animated bone must exist in each model, or that part of the animation is lost on it.
+	 * Each {@code geo/entity/<species>/<name>.geo.json} has {@code textures/entity/<species>/<name>.png} and a
+	 * closed-eye {@code <name>_eyes_full_closed.png}. Calf models ({@code _baby} suffix) share
+	 * {@code animations/entity/<species>/<species>_baby.animation.json}, adults {@code <species>_adult.animation.json};
+	 * every animated bone must exist in each model, or that part of the animation is lost on it.
 	 */
 	@Test
 	void entityModelsHaveTheirTextureAndAnimationsAndNothingIsOrphaned() throws IOException {
@@ -131,13 +132,20 @@ class ResourceValidationTest {
 	}
 
 	private static List<String> entityAssetErrors() throws IOException {
-		Set<String> models = names(ASSETS.resolve("geo/entity"), ".geo.json");
-		Set<String> textures = names(ASSETS.resolve("textures/entity"), ".png");
-		Set<String> animations = names(ASSETS.resolve("animations/entity"), ".animation.json");
+		Set<String> models = relativeNames(ASSETS.resolve("geo/entity"), ".geo.json");
+		Set<String> textures = relativeNames(ASSETS.resolve("textures/entity"), ".png");
+		Set<String> animations = relativeNames(ASSETS.resolve("animations/entity"), ".animation.json");
 		List<String> errors = new ArrayList<>();
 		Set<String> expectedTextures = new TreeSet<>();
 		Set<String> expectedAnimations = new TreeSet<>();
 		for (String model : models) {
+			int slash = model.lastIndexOf('/');
+			if (slash <= 0) {
+				errors.add("geo/entity/" + model + ".geo.json must live in a species subfolder (e.g. geo/entity/bovine/)");
+				continue;
+			}
+			String species = model.substring(0, slash);
+			String basename = model.substring(slash + 1);
 			List<String> modelTextures = List.of(model, model + "_eyes_full_closed");
 			for (String texture : modelTextures) {
 				if (!textures.contains(texture)) {
@@ -145,10 +153,10 @@ class ResourceValidationTest {
 				}
 			}
 			expectedTextures.addAll(modelTextures);
-			String animation = model.endsWith("_baby") ? "bovine_baby" : "bovine_adult";
+			String animation = species + "/" + species + (basename.endsWith("_baby") ? "_baby" : "_adult");
 			expectedAnimations.add(animation);
 			if (animations.contains(animation)) {
-				errors.addAll(geometryErrors(model, animation));
+				errors.addAll(geometryErrors(model, basename, animation));
 			} else {
 				errors.add("geo/entity/" + model + ".geo.json has no animations/entity/" + animation + ".animation.json");
 			}
@@ -167,13 +175,13 @@ class ResourceValidationTest {
 	}
 
 	/** Checks the model's identifier, its root bone, and that it has every bone its animation file animates. */
-	private static List<String> geometryErrors(String model, String animation) throws IOException {
+	private static List<String> geometryErrors(String model, String basename, String animation) throws IOException {
 		String file = "geo/entity/" + model + ".geo.json";
 		JsonObject geometry = jsonObject(ASSETS.resolve(file)).getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
 		List<String> errors = new ArrayList<>();
 		String identifier = geometry.getAsJsonObject("description").get("identifier").getAsString();
-		if (!identifier.equals("geometry." + NAMESPACE + "." + model)) {
-			errors.add(file + " has identifier " + identifier + ", expected geometry." + NAMESPACE + "." + model);
+		if (!identifier.equals("geometry." + NAMESPACE + "." + basename)) {
+			errors.add(file + " has identifier " + identifier + ", expected geometry." + NAMESPACE + "." + basename);
 		}
 		Set<String> bones = new TreeSet<>();
 		Set<String> roots = new TreeSet<>();
@@ -205,7 +213,10 @@ class ResourceValidationTest {
 	private static List<String> itemModelErrors() throws IOException {
 		Set<String> referenced = new TreeSet<>();
 		List<String> errors = new ArrayList<>();
-		for (Path model : files(ASSETS.resolve("models/item"), ".json")) {
+		List<Path> models = new ArrayList<>();
+		models.addAll(files(ASSETS.resolve("models/item"), ".json"));
+		models.addAll(files(GENERATED_ASSETS.resolve("models/item"), ".json"));
+		for (Path model : models) {
 			JsonObject json = jsonObject(model);
 			if (!json.has("textures")) {
 				continue;
@@ -222,7 +233,7 @@ class ResourceValidationTest {
 				}
 			}
 		}
-		for (String texture : names(ASSETS.resolve("textures/item"), ".png")) {
+		for (String texture : relativeNames(ASSETS.resolve("textures/item"), ".png")) {
 			if (!referenced.contains("item/" + texture)) {
 				errors.add("textures/item/" + texture + ".png is not used by any item model");
 			}
@@ -261,17 +272,21 @@ class ResourceValidationTest {
 	 */
 	private static List<String> accessoryAssetErrors() throws IOException {
 		List<Map<String, String>> adults = new ArrayList<>();
-		for (String model : names(ASSETS.resolve("geo/entity"), ".geo.json")) {
+		for (String model : names(ASSETS.resolve("geo/entity/bovine"), ".geo.json")) {
 			if (!model.endsWith("_baby")) {
-				adults.add(boneParents(ASSETS.resolve("geo/entity/" + model + ".geo.json")));
+				adults.add(boneParents(ASSETS.resolve("geo/entity/bovine/" + model + ".geo.json")));
 			}
 		}
 		Set<String> accessories = names(ASSETS.resolve("geo/accessory/bovine"), ".geo.json");
+		Set<String> accessoryTextures = names(ASSETS.resolve("textures/accessory/bovine"), ".png");
 		List<String> errors = new ArrayList<>();
 		if (accessories.isEmpty()) {
 			errors.add("No accessory model found under geo/accessory/bovine");
 		}
 		for (String model : accessories) {
+			if (!accessoryTextures.contains(model)) {
+				errors.add("geo/accessory/bovine/" + model + ".geo.json has no textures/accessory/bovine/" + model + ".png");
+			}
 			String file = "geo/accessory/bovine/" + model + ".geo.json";
 			JsonObject geometry = jsonObject(ASSETS.resolve(file)).getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
 			String identifier = geometry.getAsJsonObject("description").get("identifier").getAsString();
@@ -283,6 +298,11 @@ class ResourceValidationTest {
 					errors.add(file + " bone " + bone.getKey() + " (parent '" + bone.getValue()
 						+ "') is not in every adult bovine model under that parent");
 				}
+			}
+		}
+		for (String texture : accessoryTextures) {
+			if (!accessories.contains(texture)) {
+				errors.add("textures/accessory/bovine/" + texture + ".png is not used by any geo/accessory/bovine model");
 			}
 		}
 		return errors;
@@ -308,6 +328,16 @@ class ResourceValidationTest {
 	/** {@code file} relative to {@code root}, with '/' separators on every OS. */
 	private static String relative(Path root, Path file) {
 		return root.relativize(file).toString().replace('\\', '/');
+	}
+
+	/** Relative slash-separated paths under {@code folder} ending with {@code suffix}, without the suffix. */
+	private static Set<String> relativeNames(Path folder, String suffix) throws IOException {
+		Set<String> names = new TreeSet<>();
+		for (Path file : files(folder, suffix)) {
+			String path = relative(folder, file);
+			names.add(path.substring(0, path.length() - suffix.length()));
+		}
+		return names;
 	}
 
 	/** File names in {@code folder} ending with {@code suffix}, without the suffix. */

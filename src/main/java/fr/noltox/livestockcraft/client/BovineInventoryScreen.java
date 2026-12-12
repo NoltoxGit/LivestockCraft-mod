@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class BovineInventoryScreen extends AbstractContainerScreen<BovineInventoryMenu> {
 
-	private static final ResourceLocation TEXTURE = LivestockCraft.id("textures/gui/bovine_inventory.png");
+	private static final ResourceLocation TEXTURE = LivestockCraft.id("textures/gui/bovine/bovine_inventory.png");
 	private static final int ENTITY_SCALE = 20;
 	private static final int SLOT_ICON_U = 176;
 	private static final int SLOT_ICON_SIZE = 16;

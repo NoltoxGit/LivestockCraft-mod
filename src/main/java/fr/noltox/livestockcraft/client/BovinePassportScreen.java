@@ -18,7 +18,7 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public class BovinePassportScreen extends Screen {
 
-	private static final ResourceLocation TEXTURE = LivestockCraft.id("textures/gui/bovine_passport.png");
+	private static final ResourceLocation TEXTURE = LivestockCraft.id("textures/gui/bovine/bovine_passport.png");
 	private static final int WIDTH = 256;
 	private static final int HEIGHT = 180;
 	/** Horizontal center of the right page in the book texture. */

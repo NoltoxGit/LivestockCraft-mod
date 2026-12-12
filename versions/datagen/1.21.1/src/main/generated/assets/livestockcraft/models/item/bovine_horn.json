@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "livestockcraft:item/nose_ring"
+    "layer0": "livestockcraft:item/bovine/bovine_horn"
   }
 }
