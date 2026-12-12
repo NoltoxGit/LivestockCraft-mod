@@ -30,7 +30,7 @@ import java.util.Map;
 
 /**
  * Renders equipped cosmetic accessories on top of a tamed adult bovine, copying bone transforms from the animated
- * bovine model so each accessory follows the head, body and legs, and fitting its cubes to the breed's body shape.
+ * bovine model so each accessory follows the head and body, and fitting its cubes to the breed's body shape.
  */
 public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 
@@ -79,7 +79,7 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 	private static void syncBoneRecursive(List<GeoBone> sourceRoots, GeoBone targetBone, @Nullable GeoBone sourceBone) {
 		if (sourceBone != null) {
 			targetBone.updateRotation(sourceBone.getRotX(), sourceBone.getRotY(), sourceBone.getRotZ());
-			// Breeds move some bones by a pixel (e.g. Angus legs): shift the accessory bone onto the breed's pivot.
+			// Breeds move some bones by a pixel (e.g. Black Angus head): shift the accessory bone onto the breed's pivot.
 			// GeckoLib stores pivot X negated but applies position X negated too, hence the swapped X terms.
 			// shortcut: assumes the parent bone has the same pivot in both models, true for the bovine root.
 			targetBone.updatePosition(

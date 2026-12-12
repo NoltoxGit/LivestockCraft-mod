@@ -23,10 +23,6 @@ public final class ModTags {
 	public static final TagKey<Item> BOVINE_BODY_ACCESSORIES =
 		TagKey.create(Registries.ITEM, LivestockCraft.id("bovine_body_accessories"));
 
-	/** Accessories equipped in the legs slot of a tamed adult bovine. */
-	public static final TagKey<Item> BOVINE_LEGS_ACCESSORIES =
-		TagKey.create(Registries.ITEM, LivestockCraft.id("bovine_legs_accessories"));
-
 	private ModTags() {
 	}
 }

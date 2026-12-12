@@ -74,7 +74,6 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				ModItems.NECK_SASH.get(),
 				ModItems.CATTLE_BLANKET.get()
 			);
-			getOrCreateTagBuilder(ModTags.BOVINE_LEGS_ACCESSORIES).add(ModItems.LEG_BRACELETS.get());
 		}
 	}
 

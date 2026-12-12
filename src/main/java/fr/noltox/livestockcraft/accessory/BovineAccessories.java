@@ -19,7 +19,6 @@ public final class BovineAccessories {
 		return switch (slot) {
 			case HEAD -> ModTags.BOVINE_HEAD_ACCESSORIES;
 			case BODY -> ModTags.BOVINE_BODY_ACCESSORIES;
-			case LEGS -> ModTags.BOVINE_LEGS_ACCESSORIES;
 		};
 	}
 

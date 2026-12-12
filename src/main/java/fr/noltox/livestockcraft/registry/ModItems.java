@@ -63,9 +63,6 @@ public final class ModItems {
 	public static final Supplier<Item> NECK_SASH = accessory("neck_sash", AccessorySlot.BODY);
 	public static final Supplier<Item> CATTLE_BLANKET = accessory("cattle_blanket", AccessorySlot.BODY);
 
-	/** Legs accessories for tamed adult bovines. */
-	public static final Supplier<Item> LEG_BRACELETS = accessory("leg_bracelets", AccessorySlot.LEGS);
-
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
 		BuiltInRegistries.CREATIVE_MODE_TAB, "main",
 		() -> LivestockCraft.xplat().creativeTabBuilder()
@@ -86,7 +83,6 @@ public final class ModItems {
 				output.accept(TRICOLOR_SASH.get());
 				output.accept(NECK_SASH.get());
 				output.accept(CATTLE_BLANKET.get());
-				output.accept(LEG_BRACELETS.get());
 			})
 			.build()
 	);

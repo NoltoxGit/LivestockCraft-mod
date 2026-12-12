@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * Container screen for a tamed adult bovine's 3 cosmetic accessory slots (head, body, legs).
+ * Container screen for a tamed adult bovine's 2 cosmetic accessory slots (head and body).
  */
 public class BovineInventoryScreen extends AbstractContainerScreen<BovineInventoryMenu> {
 

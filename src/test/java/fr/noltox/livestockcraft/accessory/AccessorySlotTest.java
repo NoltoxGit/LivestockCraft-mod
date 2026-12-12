@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 class AccessorySlotTest {
 
 	@Test
-	void hasThreeSequentialSlots() {
-		assertEquals(3, AccessorySlot.COUNT);
+	void hasTwoSequentialSlots() {
+		assertEquals(2, AccessorySlot.COUNT);
 		for (int i = 0; i < AccessorySlot.COUNT; i++) {
 			AccessorySlot slot = AccessorySlot.VALUES.get(i);
 			assertEquals(i, slot.index());
@@ -27,6 +27,5 @@ class AccessorySlotTest {
 	void exposesTranslationKeys() {
 		assertEquals("livestockcraft.accessory.slot.head", AccessorySlot.HEAD.translationKey());
 		assertEquals("livestockcraft.accessory.slot.body", AccessorySlot.BODY.translationKey());
-		assertEquals("livestockcraft.accessory.slot.legs", AccessorySlot.LEGS.translationKey());
 	}
 }

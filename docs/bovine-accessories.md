@@ -11,13 +11,12 @@ For the Blockbench and GeckoLib setup, read the [GeckoLib asset workflow](geckol
 
 ## Slots
 
-A bovine has three slots. Pick one, then put your cubes in its bones.
+A bovine has two slots. Pick one, then put your cubes in its bone.
 
-| Slot | Bones to put cubes in | Existing example |
-| ---- | --------------------- | ---------------- |
+| Slot | Bone to put cubes in | Existing example |
+| ---- | -------------------- | ---------------- |
 | Head | `head` | `flower_crown` |
 | Body | `body` | `tricolor_sash` |
-| Legs | `leg_front_left`, `leg_front_right`, `leg_left`, `leg_right` | `leg_bracelets` |
 
 The examples live in `src/main/resources/assets/livestockcraft/geo/accessory/bovine/`.
 
@@ -42,7 +41,7 @@ The easiest way to get the skeleton right is to start from the cow itself.
 2. Copy `geo/entity/aurochs_tame.geo.json`, name the copy `<model>.geo.json` and open it in Blockbench.
    Convert the project to the **GeckoLib Animated Model** format, object type **Entity**.
    To see the cow while you work, also load `textures/entity/aurochs_tame.png`.
-3. Add your cubes inside the bones of your slot (see the table above), around the body part.
+3. Add your cubes inside the bone of your slot (see the table above), around the body part.
    Give them a small **Inflate** value (the examples use 0.35 to 0.6) so they don't flicker
    through the cow's skin.
 4. Delete all the cow's cubes, then the bones you don't use. Always keep the `bovine` root bone.
@@ -57,7 +56,7 @@ The easiest way to get the skeleton right is to start from the cow itself.
 - **Don't rename, move or rotate bones.** The game copies the cow's animated pose onto your bones
   by name. The `body` bone keeps its 90° rotation.
 - **Keep the parents.** Each bone stays under the same parent as in the cow model. Don't add new bones.
-- **Only use `head`, `body` and the four legs.** Never put cubes on `tail` or the ears: they can end
+- **Only use `head` and `body`.** Never put cubes on `tail`, the ears or the legs: they can end
   up misplaced on some breeds.
 - **No animation file.** Export only the model and the texture. Walking, grazing, sleeping, rodeo
   and head movements work on their own.
@@ -90,7 +89,7 @@ This example adds a straw hat in the head slot.
    getOrCreateTagBuilder(ModTags.BOVINE_HEAD_ACCESSORIES).add(ModItems.STRAW_HAT.get());
    ```
 
-   The other tags are `BOVINE_BODY_ACCESSORIES` and `BOVINE_LEGS_ACCESSORIES`. Then run
+   The other tag is `BOVINE_BODY_ACCESSORIES`. Then run
    `./gradlew :1.21.1-fabric:runDatagen` and commit the generated files.
 
 3. **Icon**: draw `textures/item/straw_hat.png` and create `models/item/straw_hat.json`:

@@ -12,13 +12,12 @@ Pour la mise en place de Blockbench et GeckoLib, lisez d'abord le
 
 ## Slots
 
-Un bovin possède trois slots. Choisissez-en un, puis placez vos cubes dans ses bones.
+Un bovin possède deux slots. Choisissez-en un, puis placez vos cubes dans son bone.
 
-| Slot | Bones où placer les cubes | Exemple existant |
-| ---- | ------------------------- | ---------------- |
+| Slot | Bone où placer les cubes | Exemple existant |
+| ---- | ------------------------ | ---------------- |
 | Tête | `head` | `flower_crown` |
 | Corps | `body` | `tricolor_sash` |
-| Pattes | `leg_front_left`, `leg_front_right`, `leg_left`, `leg_right` | `leg_bracelets` |
 
 Les exemples se trouvent dans `src/main/resources/assets/livestockcraft/geo/accessory/bovine/`.
 
@@ -43,7 +42,7 @@ Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
 2. Copiez `geo/entity/aurochs_tame.geo.json`, nommez la copie `<model>.geo.json` et ouvrez-la dans Blockbench.
    Convertissez le projet au format **GeckoLib Animated Model**, type d'objet **Entity**.
    Pour voir la vache pendant que vous travaillez, chargez aussi `textures/entity/aurochs_tame.png`.
-3. Ajoutez vos cubes dans les bones de votre slot (voir le tableau ci-dessus), autour de la partie du corps.
+3. Ajoutez vos cubes dans le bone de votre slot (voir le tableau ci-dessus), autour de la partie du corps.
    Donnez-leur une petite valeur d'**Inflate** (les exemples utilisent 0.35 à 0.6) pour éviter qu'ils
    clignotent à travers la peau de la vache.
 4. Supprimez tous les cubes de la vache, puis les bones que vous n'utilisez pas. Gardez toujours le
@@ -60,8 +59,8 @@ Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
   bones, d'après leur nom. Le bone `body` garde sa rotation de 90°.
 - **Gardez les parents.** Chaque bone reste sous le même parent que dans le modèle de la vache.
   N'ajoutez pas de nouveaux bones.
-- **Utilisez uniquement `head`, `body` et les quatre pattes.** Ne placez jamais de cubes sur `tail` ou
-  les oreilles : ils peuvent être mal placés sur certaines races.
+- **Utilisez uniquement `head` et `body`.** Ne placez jamais de cubes sur `tail`, les oreilles ou
+  les pattes : ils peuvent être mal placés sur certaines races.
 - **Pas de fichier d'animation.** Exportez uniquement le modèle et la texture. La marche, le broutage,
   le sommeil, le rodéo et les mouvements de tête fonctionnent tout seuls.
 - **Un seul modèle va à toutes les races.** En jeu, chaque cube de l'accessoire suit le cube de la vache
@@ -93,7 +92,7 @@ Cet exemple ajoute un chapeau de paille dans le slot tête.
    getOrCreateTagBuilder(ModTags.BOVINE_HEAD_ACCESSORIES).add(ModItems.STRAW_HAT.get());
    ```
 
-   Les autres tags sont `BOVINE_BODY_ACCESSORIES` et `BOVINE_LEGS_ACCESSORIES`. Lancez ensuite
+   L'autre tag est `BOVINE_BODY_ACCESSORIES`. Lancez ensuite
    `./gradlew :1.21.1-fabric:runDatagen` et commitez les fichiers générés.
 
 3. **Icône** : dessinez `textures/item/straw_hat.png` et créez `models/item/straw_hat.json` :
