@@ -110,8 +110,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.ITEM_STACK);
 	private static final EntityDataAccessor<ItemStack> DATA_BODY_ACCESSORY =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.ITEM_STACK);
-	private static final EntityDataAccessor<ItemStack> DATA_LEGS_ACCESSORY =
-		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.ITEM_STACK);
 
 	private static final String TAG_TAMED = "Tamed";
 	private static final String TAG_RATE = "DomesticationRate";
@@ -366,7 +364,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_BEST_RODEO_PLAYER, "");
 		builder.define(DATA_HEAD_ACCESSORY, ItemStack.EMPTY);
 		builder.define(DATA_BODY_ACCESSORY, ItemStack.EMPTY);
-		builder.define(DATA_LEGS_ACCESSORY, ItemStack.EMPTY);
 	}
 
 	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
@@ -731,7 +728,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return switch (slot) {
 			case HEAD -> DATA_HEAD_ACCESSORY;
 			case BODY -> DATA_BODY_ACCESSORY;
-			case LEGS -> DATA_LEGS_ACCESSORY;
 		};
 	}
 

@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * Container menu for a tamed adult bovine's 3 cosmetic accessory slots (head, body, legs) and the player inventory.
+ * Container menu for a tamed adult bovine's 2 cosmetic accessory slots (head and body) and the player inventory.
  */
 public class BovineInventoryMenu extends AbstractContainerMenu {
 

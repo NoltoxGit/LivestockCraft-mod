@@ -8,8 +8,7 @@ import java.util.Optional;
  */
 public enum AccessorySlot {
 	HEAD("head"),
-	BODY("body"),
-	LEGS("legs");
+	BODY("body");
 
 	/** All slots by index, avoiding per-call array copies from {@link #values()}. */
 	public static final List<AccessorySlot> VALUES = List.of(values());
