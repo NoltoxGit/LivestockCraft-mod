@@ -1,0 +1,31 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.livestockcraft.flat_nose_halter",
+				"texture_width": 32,
+				"texture_height": 32,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "bovine",
+					"pivot": [0, 13.4, -0.4]
+				},
+				{
+					"name": "head",
+					"parent": "bovine",
+					"pivot": [0, 20, -11],
+					"cubes": [
+						{"origin": [-4, 16, -17], "size": [8, 8, 6], "inflate": 0.36, "uv": [0, 0]},
+						{"origin": [-3, 16, -19], "size": [6, 4, 2], "inflate": 0.36, "uv": [0, 14]},
+						{"origin": [-3.5, 20, -19.25], "size": [7, 1, 2], "uv": [8, 26]}
+					]
+				}
+			]
+		}
+	]
+}

@@ -50,23 +50,21 @@ public final class ModItems {
 		BuiltInRegistries.ITEM, "bull_rope", () -> new BullRopeItem(new Item.Properties().stacksTo(1))
 	);
 
-	/** Head accessory for tamed adult bovines. */
-	public static final Supplier<Item> FLOWER_CROWN = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "flower_crown",
-		() -> new BovineAccessoryItem(AccessorySlot.HEAD, "flower_crown", new Item.Properties().stacksTo(1))
-	);
+	/** Head accessories for tamed adult bovines. */
+	public static final Supplier<Item> FLOWER_CROWN = accessory("flower_crown", AccessorySlot.HEAD);
+	public static final Supplier<Item> LEATHER_HALTER = accessory("leather_halter", AccessorySlot.HEAD);
+	public static final Supplier<Item> FLAT_NOSE_HALTER = accessory("flat_nose_halter", AccessorySlot.HEAD);
+	public static final Supplier<Item> NOSE_RING = accessory("nose_ring", AccessorySlot.HEAD);
+	public static final Supplier<Item> COWBELL = accessory("cowbell", AccessorySlot.HEAD);
+	public static final Supplier<Item> AWARD_ROSETTE = accessory("award_rosette", AccessorySlot.HEAD);
 
-	/** Body accessory for tamed adult bovines. */
-	public static final Supplier<Item> TRICOLOR_DRAPE = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "tricolor_drape",
-		() -> new BovineAccessoryItem(AccessorySlot.BODY, "body_drape", "tricolor_drape", new Item.Properties().stacksTo(1))
-	);
+	/** Body accessories for tamed adult bovines. */
+	public static final Supplier<Item> TRICOLOR_SASH = accessory("tricolor_sash", AccessorySlot.BODY);
+	public static final Supplier<Item> NECK_SASH = accessory("neck_sash", AccessorySlot.BODY);
+	public static final Supplier<Item> CATTLE_BLANKET = accessory("cattle_blanket", AccessorySlot.BODY);
 
-	/** Legs accessory for tamed adult bovines. */
-	public static final Supplier<Item> LEG_BRACELETS = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "leg_bracelets",
-		() -> new BovineAccessoryItem(AccessorySlot.LEGS, "leg_bracelets", new Item.Properties().stacksTo(1))
-	);
+	/** Legs accessories for tamed adult bovines. */
+	public static final Supplier<Item> LEG_BRACELETS = accessory("leg_bracelets", AccessorySlot.LEGS);
 
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
 		BuiltInRegistries.CREATIVE_MODE_TAB, "main",
@@ -80,7 +78,14 @@ public final class ModItems {
 				output.accept(BOVINE_HORN.get());
 				output.accept(BULL_ROPE.get());
 				output.accept(FLOWER_CROWN.get());
-				output.accept(TRICOLOR_DRAPE.get());
+				output.accept(LEATHER_HALTER.get());
+				output.accept(FLAT_NOSE_HALTER.get());
+				output.accept(NOSE_RING.get());
+				output.accept(COWBELL.get());
+				output.accept(AWARD_ROSETTE.get());
+				output.accept(TRICOLOR_SASH.get());
+				output.accept(NECK_SASH.get());
+				output.accept(CATTLE_BLANKET.get());
 				output.accept(LEG_BRACELETS.get());
 			})
 			.build()
@@ -112,6 +117,13 @@ public final class ModItems {
 			bovineSpawnEgg("angus_doddie_calf", angusDoddieRate, true),
 			bovineSpawnEgg("black_angus", blackAngusRate, false),
 			bovineSpawnEgg("black_angus_calf", blackAngusRate, true)
+		);
+	}
+
+	private static Supplier<Item> accessory(String name, AccessorySlot slot) {
+		return LivestockCraft.xplat().register(
+			BuiltInRegistries.ITEM, name,
+			() -> new BovineAccessoryItem(slot, name, new Item.Properties().stacksTo(1))
 		);
 	}
 

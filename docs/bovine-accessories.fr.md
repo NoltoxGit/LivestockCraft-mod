@@ -17,7 +17,7 @@ Un bovin possède trois slots. Choisissez-en un, puis placez vos cubes dans ses 
 | Slot | Bones où placer les cubes | Exemple existant |
 | ---- | ------------------------- | ---------------- |
 | Tête | `head` | `flower_crown` |
-| Corps | `body` | `body_drape` (item `tricolor_drape`) |
+| Corps | `body` | `tricolor_sash` |
 | Pattes | `leg_front_left`, `leg_front_right`, `leg_left`, `leg_right` | `leg_bracelets` |
 
 Les exemples se trouvent dans `src/main/resources/assets/livestockcraft/geo/accessory/bovine/`.
@@ -64,8 +64,10 @@ Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
   les oreilles : ils peuvent être mal placés sur certaines races.
 - **Pas de fichier d'animation.** Exportez uniquement le modèle et la texture. La marche, le broutage,
   le sommeil, le rodéo et les mouvements de tête fonctionnent tout seuls.
-- **Un seul modèle va à toutes les races.** Les races dont les pattes ou la tête sont décalées d'un
-  pixel sont gérées en jeu.
+- **Un seul modèle va à toutes les races.** En jeu, chaque cube de l'accessoire suit le cube de la vache
+  le plus proche : il se déplace et s'étire comme ce cube sur la race portée (par exemple le poitrail plus
+  profond du Black Angus). Collez donc vos cubes contre le corps de la vache : un cube loin de tout
+  cube de la vache ne s'adapte pas. Un cube tourné se déplace sans s'étirer.
 
 ## L'ajouter au mod
 
@@ -82,7 +84,7 @@ Cet exemple ajoute un chapeau de paille dans le slot tête.
    ```
 
    Ajoutez `output.accept(STRAW_HAT.get());` à l'onglet créatif dans le même fichier. Si le modèle et la
-   texture ont des noms différents, passez les deux : `AccessorySlot.BODY, "body_drape", "tricolor_drape"`.
+   texture ont des noms différents, passez les deux : `AccessorySlot.HEAD, "hat", "straw_hat"`.
 
 2. **Tag**, qui décide quel slot accepte l'item. Dans `addTags` de
    `src/main/java/fr/noltox/livestockcraft/platform/fabric/datagen/FabricDataGeneratorEntrypoint.java` :
