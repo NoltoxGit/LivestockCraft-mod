@@ -8,9 +8,11 @@ import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.item.BullRopeItem;
+import fr.noltox.livestockcraft.item.ModFoods;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -63,6 +65,20 @@ public final class ModItems {
 	public static final Supplier<Item> NECK_SASH = accessory("neck_sash", AccessorySlot.BODY);
 	public static final Supplier<Item> CATTLE_BLANKET = accessory("cattle_blanket", AccessorySlot.BODY);
 
+	/** Meats and processed patties. */
+	public static final Supplier<Item> TOUGH_BEEF = food("tough_beef", ModFoods.TOUGH_BEEF);
+	public static final Supplier<Item> COOKED_TOUGH_BEEF = food("cooked_tough_beef", ModFoods.COOKED_TOUGH_BEEF);
+	public static final Supplier<Item> BEEF_PATTY = food("beef_patty", ModFoods.BEEF_PATTY);
+	public static final Supplier<Item> COOKED_BEEF_PATTY = food("cooked_beef_patty", ModFoods.COOKED_BEEF_PATTY);
+	public static final Supplier<Item> PRIME_BEEF = food("prime_beef", ModFoods.PRIME_BEEF);
+	public static final Supplier<Item> COOKED_PRIME_BEEF = food("cooked_prime_beef", ModFoods.COOKED_PRIME_BEEF);
+
+	/** Block item for the 3D Meat Grinder. */
+	public static final Supplier<Item> MEAT_GRINDER = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "meat_grinder",
+		() -> new BlockItem(ModBlocks.MEAT_GRINDER.get(), new Item.Properties())
+	);
+
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
 		BuiltInRegistries.CREATIVE_MODE_TAB, "main",
 		() -> LivestockCraft.xplat().creativeTabBuilder()
@@ -74,6 +90,13 @@ public final class ModItems {
 				output.accept(EXCELLENCE_POUCH.get());
 				output.accept(BOVINE_HORN.get());
 				output.accept(BULL_ROPE.get());
+				output.accept(MEAT_GRINDER.get());
+				output.accept(TOUGH_BEEF.get());
+				output.accept(COOKED_TOUGH_BEEF.get());
+				output.accept(BEEF_PATTY.get());
+				output.accept(COOKED_BEEF_PATTY.get());
+				output.accept(PRIME_BEEF.get());
+				output.accept(COOKED_PRIME_BEEF.get());
 				output.accept(FLOWER_CROWN.get());
 				output.accept(LEATHER_HALTER.get());
 				output.accept(FLAT_NOSE_HALTER.get());
@@ -92,6 +115,16 @@ public final class ModItems {
 
 	public static void init() {
 		LivestockCraft.xplat().addToCreativeTab(CreativeModeTabs.SPAWN_EGGS, ModItems::bovineSpawnEggs);
+		LivestockCraft.xplat().addToCreativeTab(CreativeModeTabs.FOOD_AND_DRINKS, () -> List.of(
+			new ItemStack(TOUGH_BEEF.get()),
+			new ItemStack(COOKED_TOUGH_BEEF.get()),
+			new ItemStack(BEEF_PATTY.get()),
+			new ItemStack(COOKED_BEEF_PATTY.get()),
+			new ItemStack(PRIME_BEEF.get()),
+			new ItemStack(COOKED_PRIME_BEEF.get())
+		));
+		LivestockCraft.xplat().addToCreativeTab(CreativeModeTabs.FUNCTIONAL_BLOCKS,
+			() -> List.of(new ItemStack(MEAT_GRINDER.get())));
 	}
 
 	private static List<ItemStack> bovineSpawnEggs() {
@@ -120,6 +153,13 @@ public final class ModItems {
 		return LivestockCraft.xplat().register(
 			BuiltInRegistries.ITEM, name,
 			() -> new BovineAccessoryItem(slot, name, new Item.Properties().stacksTo(1))
+		);
+	}
+
+	private static Supplier<Item> food(String name, net.minecraft.world.food.FoodProperties foodProperties) {
+		return LivestockCraft.xplat().register(
+			BuiltInRegistries.ITEM, name,
+			() -> new Item(new Item.Properties().food(foodProperties))
 		);
 	}
 

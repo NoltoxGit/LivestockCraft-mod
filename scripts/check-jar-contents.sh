@@ -22,6 +22,7 @@ ALLOWED=(
 	'assets/icon\.png'
 	'assets/livestockcraft/.+\.(json|png|ogg|mcmeta)'
 	'data/livestockcraft/.+\.json'
+	'data/minecraft/tags/.+\.json'
 	'fr/noltox/livestockcraft/.+\.(class|java)'
 )
 pattern="^($(IFS='|'; echo "${ALLOWED[*]}"))$"

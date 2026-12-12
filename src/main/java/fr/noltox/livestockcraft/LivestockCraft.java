@@ -4,10 +4,13 @@ import fr.noltox.livestockcraft.config.ConfigFile;
 import fr.noltox.livestockcraft.config.LivestockCraftConfig;
 import fr.noltox.livestockcraft.network.ModNetworking;
 import fr.noltox.livestockcraft.platform.Platform;
+import fr.noltox.livestockcraft.registry.ModBlockEntities;
+import fr.noltox.livestockcraft.registry.ModBlocks;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModMenus;
 import fr.noltox.livestockcraft.registry.ModParticles;
+import fr.noltox.livestockcraft.registry.ModRecipes;
 import fr.noltox.livestockcraft.registry.ModSounds;
 
 import net.minecraft.resources.ResourceLocation;
@@ -41,9 +44,12 @@ public class LivestockCraft {
 		LOGGER.info("Initializing {} on {}", MOD_ID, LivestockCraft.xplat().loader());
 		LOGGER.debug("{}: { version: {}; friendly_name: {} }", MOD_ID, MOD_VERSION, MOD_FRIENDLY_NAME);
 		loadConfig();
-		// Entities first: the spawn egg needs the entity type.
+		// Entities first: the spawn egg needs the entity type. Blocks before block entities and block items.
 		ModEntities.init();
+		ModBlocks.init();
+		ModBlockEntities.init();
 		ModItems.init();
+		ModRecipes.init();
 		ModMenus.init();
 		ModSounds.init();
 		ModParticles.init();

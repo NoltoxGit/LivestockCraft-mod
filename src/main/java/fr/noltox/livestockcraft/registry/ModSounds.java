@@ -15,6 +15,9 @@ public final class ModSounds {
 	/** The deep breath of a sleeping bovine, played on the client as it breathes out. */
 	public static final Supplier<SoundEvent> BOVINE_SLEEP = register("entity.bovine.sleep");
 
+	/** Cranking sound played while the Meat Grinder is processing meat. */
+	public static final Supplier<SoundEvent> MEAT_GRINDER_GRIND = register("block.meat_grinder.grind");
+
 	private ModSounds() {
 	}
 

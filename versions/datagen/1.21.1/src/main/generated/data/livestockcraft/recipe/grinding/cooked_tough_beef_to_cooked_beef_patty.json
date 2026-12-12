@@ -1,0 +1,10 @@
+{
+  "type": "livestockcraft:grinding",
+  "ingredient": {
+    "item": "livestockcraft:cooked_tough_beef"
+  },
+  "result": {
+    "count": 1,
+    "id": "livestockcraft:cooked_beef_patty"
+  }
+}

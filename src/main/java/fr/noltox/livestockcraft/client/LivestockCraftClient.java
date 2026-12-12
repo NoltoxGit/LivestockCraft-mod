@@ -2,7 +2,9 @@ package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.client.particle.SleepZzzParticle;
 import fr.noltox.livestockcraft.client.render.BovineRenderer;
+import fr.noltox.livestockcraft.client.render.MeatGrinderRenderer;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
+import fr.noltox.livestockcraft.registry.ModBlockEntities;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModMenus;
 import fr.noltox.livestockcraft.registry.ModParticles;
@@ -12,12 +14,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import java.util.function.Function;
 
 /** Client-only setup shared by both loaders. Never referenced from common code. */
@@ -29,6 +34,11 @@ public final class LivestockCraftClient {
 	/** Loader hook for entity renderer registration. */
 	public interface RendererRegistrar {
 		<T extends Entity> void register(EntityType<? extends T> type, EntityRendererProvider<T> provider);
+	}
+
+	/** Loader hook for block entity renderer registration. */
+	public interface BlockEntityRendererRegistrar {
+		<T extends BlockEntity> void register(BlockEntityType<? extends T> type, BlockEntityRendererProvider<T> provider);
 	}
 
 	/** Loader hook for particle provider registration, for particles whose sprites come from a JSON file. */
@@ -49,6 +59,10 @@ public final class LivestockCraftClient {
 
 	public static void registerRenderers(RendererRegistrar registrar) {
 		registrar.register(ModEntities.BOVINE.get(), BovineRenderer::new);
+	}
+
+	public static void registerBlockEntityRenderers(BlockEntityRendererRegistrar registrar) {
+		registrar.register(ModBlockEntities.MEAT_GRINDER.get(), MeatGrinderRenderer::new);
 	}
 
 	public static void registerParticles(ParticleRegistrar registrar) {
