@@ -12,9 +12,9 @@ Tous les chemins partent de `src/main/resources/assets/livestockcraft/` :
 
 | Dossier | Contenu | Nom de fichier |
 | ------- | ------- | -------------- |
-| `geo/entity/` | Modèles | `<name>.geo.json`, `<name>_baby.geo.json` pour un veau |
-| `animations/entity/` | Animations partagées | `bovine_adult.animation.json` (adultes), `bovine_baby.animation.json` (veaux) |
-| `textures/entity/` | Textures | `<name>.png`, `<name>_eyes_full_closed.png` |
+| `geo/entity/bovine/` | Modèles | `<name>.geo.json`, `<name>_baby.geo.json` pour un veau |
+| `animations/entity/bovine/` | Animations partagées | `bovine_adult.animation.json` (adultes), `bovine_baby.animation.json` (veaux) |
+| `textures/entity/bovine/` | Textures | `<name>.png`, `<name>_eyes_full_closed.png` |
 
 Utilisez le même nom en `snake_case` minuscule pour le modèle et ses textures, par ex.
 `aurochs.geo.json`, `aurochs.png` et `aurochs_eyes_full_closed.png`.
@@ -42,9 +42,9 @@ ramène les anciens noms.
 3. Nommez clairement les bones (`head`, `body`, `leg_front_left`...) : les renderers et les animations
    les référencent par leur nom.
 4. Exportez avec les actions d'export du plugin GeckoLib :
-   - le modèle (`.geo.json`) dans `geo/entity/`
-   - la texture (`.png`, depuis le menu contextuel de la texture) dans `textures/entity/`
-   - les animations (`.animation.json`, depuis l'onglet *Animate*) dans `animations/entity/`, uniquement
+   - le modèle (`.geo.json`) dans `geo/entity/bovine/`
+   - la texture (`.png`, depuis le menu contextuel de la texture) dans `textures/entity/bovine/`
+   - les animations (`.animation.json`, depuis l'onglet *Animate*) dans `animations/entity/bovine/`, uniquement
      quand vous modifiez le fichier partagé `bovine_adult` ou `bovine_baby`
 5. Lancez le client de développement (`./gradlew :1.21.1-fabric:runClient` ou
    `:1.21.1-neoforge:runClient`) et vérifiez l'entité en jeu.

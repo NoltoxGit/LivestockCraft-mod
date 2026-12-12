@@ -20,7 +20,7 @@ import software.bernie.geckolib.model.data.EntityModelData;
  */
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
-	private final ResourceLocation calfAnimation = buildFormattedAnimationPath(LivestockCraft.id("bovine_baby"));
+	private final ResourceLocation calfAnimation = buildFormattedAnimationPath(LivestockCraft.id("bovine/bovine_baby"));
 	private final Look wild = look("aurochs");
 	private final Look baby = look("aurochs_baby");
 	private final Look tamed = look("aurochs_tame");
@@ -37,15 +37,15 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 		look("angus_doddie_baby"),
 		look("black_angus_baby"));
 
-	/** The {@code bovine_adult} id makes GeckoLib's default animation file {@code bovine_adult.animation.json}. */
+	/** The {@code bovine/bovine_adult} id makes GeckoLib's default animation file {@code bovine/bovine_adult.animation.json}. */
 	public BovineModel() {
-		super(LivestockCraft.id("bovine_adult"), "head");
+		super(LivestockCraft.id("bovine/bovine_adult"), "head");
 	}
 
 	private Look look(String name) {
-		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id(name));
-		ResourceLocation closedEyes = buildFormattedTexturePath(LivestockCraft.id(name + "_eyes_full_closed"));
-		return new Look(buildFormattedModelPath(LivestockCraft.id(name)), openEyes, closedEyes);
+		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id("bovine/" + name));
+		ResourceLocation closedEyes = buildFormattedTexturePath(LivestockCraft.id("bovine/" + name + "_eyes_full_closed"));
+		return new Look(buildFormattedModelPath(LivestockCraft.id("bovine/" + name)), openEyes, closedEyes);
 	}
 
 	private Look lookOf(BovineEntity animatable) {

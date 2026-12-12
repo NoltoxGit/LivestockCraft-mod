@@ -7,6 +7,37 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.50.5-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.4-alpha...v26.50.5-alpha) - 2026-12-12
+
+### ✨ Features
+
+- Add 3-slot accessory inventory and rendering for bovines (#31) ([91a6b30](https://github.com/NoltoxGit/LivestockCraft-mod/commit/91a6b304cc9a8f677b72932b2e455ab151f6a1ae))
+
+### 🐛 Bug fixes
+
+- Fit bovine accessories to the stage 4 and 5 breed pivots ([f8f121e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f8f121e2f8b2b74efba7d748a353d5ec9f16e636))
+
+### 🎨 Models, textures and assets
+
+- Replace tricolor drape bovine accessory with tricolor sash (#58) ([c28b36b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c28b36b1de5fc3f23d02276b98959551f9c40d0a))
+
+### ♻️ Refactoring
+
+- Enforce the bovine skeleton contract on accessory models ([010ea6c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/010ea6c6b56d068eade911c90d2da7eaf232928c))
+
+### 🪛 Build and dependencies
+
+- Avoid applying base plugin on Stonecutter branch root ([a83af4a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a83af4a1131a4e5e0f42d8e6306dbb40b9755a23))
+
+### 📝 Documentation
+
+- Add the bovine accessory guide and French GeckoLib docs (#56) ([312b9ac](https://github.com/NoltoxGit/LivestockCraft-mod/commit/312b9ace87ebd15cb54389ed9ef6f1f7bd08f62a))
+- Add the bovine accessory guide and French GeckoLib docs ([2ef948f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/2ef948fccaf75b37115efce07ee99040d516da41))
+- Clarify the Blockbench steps of the accessory guide ([c52f82e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c52f82e30758a0b7a32ddaa9d332dd2b6511e096))
+
+### 🚧 Work in progress
+
+- Start work on bovine collars and accessories (#31) ([0946d55](https://github.com/NoltoxGit/LivestockCraft-mod/commit/0946d55e2538f786a5438a1df5b17a0028486474))
 ## [26.50.4-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.3-alpha...v26.50.4-alpha) - 2026-12-10
 
 ### ✨ Features

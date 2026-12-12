@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "livestockcraft:item/cattle_blanket"
+    "layer0": "livestockcraft:item/bovine/bull_rope"
   }
 }

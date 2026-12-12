@@ -1,12 +1,14 @@
 package fr.noltox.livestockcraft.platform.fabric.datagen;
 
 //? if fabric {
+import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
@@ -19,8 +21,14 @@ import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.models.BlockModelGenerators;
+import net.minecraft.data.models.ItemModelGenerators;
+import net.minecraft.data.models.model.ModelLocationUtils;
+import net.minecraft.data.models.model.ModelTemplates;
+import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -49,6 +57,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		FabricDataGenerator.Pack pack = generator.createPack();
 		pack.addProvider(ItemTags::new);
 		pack.addProvider(EntityLoot::new);
+		pack.addProvider(Models::new);
 	}
 
 	private static class ItemTags extends FabricTagProvider.ItemTagProvider {
@@ -135,6 +144,44 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 							ItemEnchantmentsPredicate.enchantments(List.of(new EnchantmentPredicate(
 								lookup.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.SMELTS_LOOT),
 								MinMaxBounds.Ints.ANY))))))));
+		}
+	}
+
+	private static class Models extends FabricModelProvider {
+
+		Models(FabricDataOutput output) {
+			super(output);
+		}
+
+		@Override
+		public void generateBlockStateModels(BlockModelGenerators generator) {
+			// No blocks yet.
+		}
+
+		@Override
+		public void generateItemModels(ItemModelGenerators generator) {
+			flatItem(generator, ModItems.AUROCHS_SPAWN_EGG.get(), "spawn_egg/aurochs_spawn_egg");
+			flatItem(generator, ModItems.BOVINE_PASSPORT.get(), "bovine/bovine_passport");
+			flatItem(generator, ModItems.EXCELLENCE_POUCH.get(), "bovine/excellence_pouch");
+			flatItem(generator, ModItems.BOVINE_HORN.get(), "bovine/bovine_horn");
+			flatItem(generator, ModItems.BULL_ROPE.get(), "bovine/bull_rope");
+			flatItem(generator, ModItems.FLOWER_CROWN.get(), "accessory/bovine/flower_crown");
+			flatItem(generator, ModItems.LEATHER_HALTER.get(), "accessory/bovine/leather_halter");
+			flatItem(generator, ModItems.FLAT_NOSE_HALTER.get(), "accessory/bovine/flat_nose_halter");
+			flatItem(generator, ModItems.NOSE_RING.get(), "accessory/bovine/nose_ring");
+			flatItem(generator, ModItems.COWBELL.get(), "accessory/bovine/cowbell");
+			flatItem(generator, ModItems.AWARD_ROSETTE.get(), "accessory/bovine/award_rosette");
+			flatItem(generator, ModItems.TRICOLOR_SASH.get(), "accessory/bovine/tricolor_sash");
+			flatItem(generator, ModItems.NECK_SASH.get(), "accessory/bovine/neck_sash");
+			flatItem(generator, ModItems.CATTLE_BLANKET.get(), "accessory/bovine/cattle_blanket");
+		}
+
+		private static void flatItem(ItemModelGenerators generator, Item item, String textureSubpath) {
+			ModelTemplates.FLAT_ITEM.create(
+				ModelLocationUtils.getModelLocation(item),
+				TextureMapping.layer0(LivestockCraft.id("item/" + textureSubpath)),
+				generator.output
+			);
 		}
 	}
 }
