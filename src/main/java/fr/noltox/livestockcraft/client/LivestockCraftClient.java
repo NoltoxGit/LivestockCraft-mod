@@ -4,14 +4,20 @@ import fr.noltox.livestockcraft.client.particle.SleepZzzParticle;
 import fr.noltox.livestockcraft.client.render.BovineRenderer;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.registry.ModEntities;
+import fr.noltox.livestockcraft.registry.ModMenus;
 import fr.noltox.livestockcraft.registry.ModParticles;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import java.util.function.Function;
 
 /** Client-only setup shared by both loaders. Never referenced from common code. */
@@ -30,6 +36,12 @@ public final class LivestockCraftClient {
 		void register(SimpleParticleType type, Function<SpriteSet, ParticleProvider<SimpleParticleType>> provider);
 	}
 
+	/** Loader hook for menu screen registration. */
+	public interface MenuScreenRegistrar {
+		<M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+			MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor);
+	}
+
 	/** Client setup shared by both loaders, called once from the client entrypoint. */
 	public static void init() {
 		BovinePassportItem.setScreenOpener(bovine -> Minecraft.getInstance().setScreen(new BovinePassportScreen(bovine)));
@@ -41,5 +53,9 @@ public final class LivestockCraftClient {
 
 	public static void registerParticles(ParticleRegistrar registrar) {
 		registrar.register(ModParticles.SLEEP_ZZZ.get(), SleepZzzParticle.Provider::new);
+	}
+
+	public static void registerMenuScreens(MenuScreenRegistrar registrar) {
+		registrar.register(ModMenus.BOVINE_INVENTORY.get(), BovineInventoryScreen::new);
 	}
 }

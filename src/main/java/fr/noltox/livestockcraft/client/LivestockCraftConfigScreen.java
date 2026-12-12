@@ -4,6 +4,7 @@ import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.config.ConfigFile;
 import fr.noltox.livestockcraft.config.LivestockCraftConfig;
 import fr.noltox.livestockcraft.domestication.DomesticationConfig;
+import fr.noltox.livestockcraft.rodeo.RodeoConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -37,6 +38,8 @@ public class LivestockCraftConfigScreen extends Screen {
 	private EditBox cooldown;
 	private EditBox multiplier;
 	private CycleButton<Boolean> reduceCows;
+	private CycleButton<Boolean> rodeoEnabled;
+	private EditBox rodeoDifficulty;
 	private Button doneButton;
 
 	/** A label on the left and its widget on the right. */
@@ -69,6 +72,17 @@ public class LivestockCraftConfigScreen extends Screen {
 			.displayOnlyValue()
 			.withTooltip(value -> Tooltip.create(Component.translatable("livestockcraft.config.reduceVanillaCowWeight.tooltip")))
 			.create(x, y, FIELD_WIDTH, 20, Component.translatable("livestockcraft.config.reduceVanillaCowWeight")));
+
+		y += ROW_HEIGHT;
+		rows.add(new Row(Component.translatable("livestockcraft.config.rodeoEnabled"), y));
+		rodeoEnabled = addRenderableWidget(CycleButton.onOffBuilder(config.rodeo().enabled())
+			.displayOnlyValue()
+			.withTooltip(value -> Tooltip.create(Component.translatable("livestockcraft.config.rodeoEnabled.tooltip")))
+			.create(x, y, FIELD_WIDTH, 20, Component.translatable("livestockcraft.config.rodeoEnabled")));
+
+		rodeoDifficulty = addField("rodeoDifficultyMultiplier", x, y + ROW_HEIGHT,
+			String.valueOf(config.rodeo().difficultyMultiplier()),
+			value -> validDouble(value, RodeoConfig.MIN_DIFFICULTY, RodeoConfig.MAX_DIFFICULTY));
 
 		doneButton = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> saveAndClose())
 			.bounds(width / 2 - 155, height - 28, FIELD_WIDTH, 20).build());
@@ -135,6 +149,7 @@ public class LivestockCraftConfigScreen extends Screen {
 		try {
 			return new LivestockCraftConfig(
 				new DomesticationConfig(Integer.parseInt(steps.getValue().strip())),
+				new RodeoConfig(rodeoEnabled.getValue(), Double.parseDouble(rodeoDifficulty.getValue().strip())),
 				Integer.parseInt(cooldown.getValue().strip()),
 				Double.parseDouble(multiplier.getValue().strip()),
 				reduceCows.getValue()
@@ -168,9 +183,13 @@ public class LivestockCraftConfigScreen extends Screen {
 	}
 
 	private static boolean validMultiplier(String value) {
+		return validDouble(value, 0.0, LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER);
+	}
+
+	private static boolean validDouble(String value, double min, double max) {
 		try {
 			double number = Double.parseDouble(value.strip());
-			return number >= 0 && number <= LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER;
+			return number >= min && number <= max;
 		} catch (NumberFormatException e) {
 			return false;
 		}

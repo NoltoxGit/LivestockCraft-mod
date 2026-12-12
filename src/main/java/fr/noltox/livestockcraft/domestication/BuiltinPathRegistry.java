@@ -8,9 +8,9 @@ public final class BuiltinPathRegistry implements PathRegistry {
 	public static final BreedPath BLACK_ANGUS = new BreedPath(
 		"black_angus",
 		Family.BEEF,
-		List.of("aurochs", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus"),
+		List.of("aurochs", "aurochs_tame", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus"),
 		// Neutral until yields are tuned.
-		List.of(1.0, 1.0, 1.0, 1.0, 1.0)
+		List.of(1.0, 1.0, 1.0, 1.0, 1.0, 1.0)
 	);
 
 	public static final BuiltinPathRegistry INSTANCE = new BuiltinPathRegistry();

@@ -1,10 +1,13 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
+import fr.noltox.livestockcraft.item.BullRopeItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -42,6 +45,24 @@ public final class ModItems {
 		BuiltInRegistries.ITEM, "bovine_horn", () -> new Item(new Item.Properties())
 	);
 
+	/** Right-click a domesticated adult bovine to mount it for a rodeo mini-game. */
+	public static final Supplier<Item> BULL_ROPE = LivestockCraft.xplat().register(
+		BuiltInRegistries.ITEM, "bull_rope", () -> new BullRopeItem(new Item.Properties().stacksTo(1))
+	);
+
+	/** Head accessories for tamed adult bovines. */
+	public static final Supplier<Item> FLOWER_CROWN = accessory("flower_crown", AccessorySlot.HEAD);
+	public static final Supplier<Item> LEATHER_HALTER = accessory("leather_halter", AccessorySlot.HEAD);
+	public static final Supplier<Item> FLAT_NOSE_HALTER = accessory("flat_nose_halter", AccessorySlot.HEAD);
+	public static final Supplier<Item> NOSE_RING = accessory("nose_ring", AccessorySlot.HEAD);
+	public static final Supplier<Item> COWBELL = accessory("cowbell", AccessorySlot.HEAD);
+	public static final Supplier<Item> AWARD_ROSETTE = accessory("award_rosette", AccessorySlot.HEAD);
+
+	/** Body accessories for tamed adult bovines. */
+	public static final Supplier<Item> TRICOLOR_SASH = accessory("tricolor_sash", AccessorySlot.BODY);
+	public static final Supplier<Item> NECK_SASH = accessory("neck_sash", AccessorySlot.BODY);
+	public static final Supplier<Item> CATTLE_BLANKET = accessory("cattle_blanket", AccessorySlot.BODY);
+
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
 		BuiltInRegistries.CREATIVE_MODE_TAB, "main",
 		() -> LivestockCraft.xplat().creativeTabBuilder()
@@ -52,6 +73,16 @@ public final class ModItems {
 				output.accept(BOVINE_PASSPORT.get());
 				output.accept(EXCELLENCE_POUCH.get());
 				output.accept(BOVINE_HORN.get());
+				output.accept(BULL_ROPE.get());
+				output.accept(FLOWER_CROWN.get());
+				output.accept(LEATHER_HALTER.get());
+				output.accept(FLAT_NOSE_HALTER.get());
+				output.accept(NOSE_RING.get());
+				output.accept(COWBELL.get());
+				output.accept(AWARD_ROSETTE.get());
+				output.accept(TRICOLOR_SASH.get());
+				output.accept(NECK_SASH.get());
+				output.accept(CATTLE_BLANKET.get());
 			})
 			.build()
 	);
@@ -67,6 +98,8 @@ public final class ModItems {
 		int tamedRate = BovineDomestication.STAGE_THRESHOLDS.get(1);
 		int bosTaurusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
 		int aberdeenshireHummliesRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
+		int angusDoddieRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ANGUS_DODDIE_STAGE);
+		int blackAngusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BLACK_ANGUS_STAGE);
 		return List.of(
 			new ItemStack(AUROCHS_SPAWN_EGG.get()),
 			bovineSpawnEgg("aurochs_calf", DomesticationMath.MIN_RATE, true),
@@ -75,7 +108,18 @@ public final class ModItems {
 			bovineSpawnEgg("bos_taurus", bosTaurusRate, false),
 			bovineSpawnEgg("bos_taurus_calf", bosTaurusRate, true),
 			bovineSpawnEgg("aberdeenshire_hummlies", aberdeenshireHummliesRate, false),
-			bovineSpawnEgg("aberdeenshire_hummlies_calf", aberdeenshireHummliesRate, true)
+			bovineSpawnEgg("aberdeenshire_hummlies_calf", aberdeenshireHummliesRate, true),
+			bovineSpawnEgg("angus_doddie", angusDoddieRate, false),
+			bovineSpawnEgg("angus_doddie_calf", angusDoddieRate, true),
+			bovineSpawnEgg("black_angus", blackAngusRate, false),
+			bovineSpawnEgg("black_angus_calf", blackAngusRate, true)
+		);
+	}
+
+	private static Supplier<Item> accessory(String name, AccessorySlot slot) {
+		return LivestockCraft.xplat().register(
+			BuiltInRegistries.ITEM, name,
+			() -> new BovineAccessoryItem(slot, name, new Item.Properties().stacksTo(1))
 		);
 	}
 

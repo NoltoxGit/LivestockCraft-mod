@@ -141,11 +141,14 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 		// Resource validation tests read the real resource folders, not a loader's processed copy.
 		val resources = rootProject.layout.projectDirectory.dir("src/main/resources")
 		val generated = rootProject.layout.projectDirectory.dir("versions/datagen/${ctx.currentMcVersion}/src/main/generated")
+		val sources = rootProject.layout.projectDirectory.dir("src/main/java")
 		tasks.withType<Test>().configureEach {
 			useJUnitPlatform()
 			enabled = runTests
 			inputs.dir(resources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("modResources")
 			inputs.dir(generated).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("generatedResources")
+			// ClientIsolationTest reads raw source, including imports that do not affect bytecode.
+			inputs.dir(sources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("modSources")
 			systemProperty("livestockcraft.resources", resources.asFile.absolutePath)
 			systemProperty("livestockcraft.generatedResources", generated.asFile.absolutePath)
 		}

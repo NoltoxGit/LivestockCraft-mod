@@ -16,7 +16,7 @@ public final class DomesticationMath {
 	/** Size of one step, in percent. Rates move by whole steps only. */
 	public static final int STEP = 5;
 	/** Number of skin stages per breed path. */
-	public static final int STAGE_COUNT = 5;
+	public static final int STAGE_COUNT = 6;
 
 	private DomesticationMath() {
 	}

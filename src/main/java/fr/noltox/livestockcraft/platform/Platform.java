@@ -1,13 +1,21 @@
 package fr.noltox.livestockcraft.platform;
 
 import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,6 +24,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -51,7 +61,29 @@ public interface Platform {
 	/** Appends item stacks to a vanilla creative tab each time it is built. */
 	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items);
 
+	/** Registers a server-to-client play payload. Client receiver is registered separately on client setup if needed. */
+	<T extends CustomPacketPayload> void registerS2CPayload(CustomPacketPayload.Type<T> type,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, Consumer<T> clientHandler);
+
+	/** Registers a client-to-server play payload and its server-thread handler. */
+	<T extends CustomPacketPayload> void registerC2SPayload(CustomPacketPayload.Type<T> type,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> serverHandler);
+
+	/** Sends a payload from the server to a specific player. */
+	void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
+
+	/** Registers a menu type whose client constructor receives an entity id from the server. */
+	<T extends AbstractContainerMenu> Supplier<MenuType<T>> registerEntityMenu(String name, EntityMenuFactory<T> factory);
+
+	/** Opens a menu on the client, sending {@code entityId} alongside it. */
+	void openEntityMenu(ServerPlayer player, MenuProvider provider, int entityId);
+
 	ModLoader loader();
+
+	@FunctionalInterface
+	interface EntityMenuFactory<T extends AbstractContainerMenu> {
+		T create(int syncId, Inventory playerInventory, int entityId);
+	}
 
 	enum ModLoader {
 		FABRIC, NEOFORGE

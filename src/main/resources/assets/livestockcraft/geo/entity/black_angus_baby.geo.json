@@ -1,0 +1,96 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.livestockcraft.black_angus_baby",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "bovine",
+					"pivot": [0, 9.4, -0.4]
+				},
+				{
+					"name": "body",
+					"parent": "bovine",
+					"pivot": [0, 13.32, -0.12],
+					"rotation": [90, 0, 0],
+					"cubes": [
+						{"origin": [-4.2, 5.62, -5.02], "size": [8.4, 9.1, 7], "uv": [0, 15]},
+						{"origin": [-4.55, 14.72, -5.22], "size": [9.1, 7.3, 8.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "tail",
+					"parent": "body",
+					"pivot": [0, 5.27, 1.98],
+					"cubes": [
+						{"origin": [-1.4, 5.62, -8.42], "size": [2.8, 0, 10.4], "uv": [30, 15]}
+					]
+				},
+				{
+					"name": "leg_left",
+					"parent": "bovine",
+					"pivot": [2.8, 8.42, 4.78],
+					"cubes": [
+						{"origin": [1.15, 0.02, 3.38], "size": [2.8, 10, 2.8], "uv": [0, 31]}
+					]
+				},
+				{
+					"name": "leg_right",
+					"parent": "bovine",
+					"pivot": [-2.8, 8.42, 4.78],
+					"cubes": [
+						{"origin": [-3.95, 0.02, 3.38], "size": [2.8, 10, 2.8], "uv": [34, 0]}
+					]
+				},
+				{
+					"name": "leg_front_right",
+					"parent": "bovine",
+					"pivot": [-2.8, 8.42, -5.72],
+					"cubes": [
+						{"origin": [-4.2, 0.02, -6.42], "size": [2.8, 10.4, 2.8], "uv": [8, 31]}
+					]
+				},
+				{
+					"name": "leg_front_left",
+					"parent": "bovine",
+					"pivot": [2.8, 8.42, -5.72],
+					"cubes": [
+						{"origin": [1.4, 0.02, -6.42], "size": [2.8, 10.4, 2.8], "uv": [16, 31]}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "bovine",
+					"pivot": [0, 14.02, -8.82],
+					"cubes": [
+						{"origin": [-2.8, 11.22, -13.02], "size": [5.6, 5.6, 4.2], "uv": [30, 25]},
+						{"origin": [-2.1, 11.22, -14.42], "size": [4.2, 2.8, 1.4], "uv": [34, 12]}
+					]
+				},
+				{
+					"name": "left_ear",
+					"parent": "head",
+					"pivot": [3.15, 16.47, -10.22],
+					"cubes": [
+						{"origin": [2.8, 13.32, -10.22], "size": [3.5, 3.5, 0], "uv": [24, 31]}
+					]
+				},
+				{
+					"name": "right_ear",
+					"parent": "head",
+					"pivot": [-3.15, 16.47, -10.22],
+					"cubes": [
+						{"origin": [-6.3, 13.32, -10.22], "size": [3.5, 3.5, 0], "uv": [24, 34]}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,95 @@
+# Workflow des assets GeckoLib
+
+<a href="geckolib-workflow.md">🇬🇧 English</a> •
+<b>🇫🇷 Français</b>
+
+Les animaux de LivestockCraft sont modélisés dans [Blockbench](https://www.blockbench.net/) puis
+affichés et animés avec [GeckoLib](https://github.com/bernie-g/geckolib) 4.x (Minecraft 1.21.1).
+
+## Dossiers
+
+Tous les chemins partent de `src/main/resources/assets/livestockcraft/` :
+
+| Dossier | Contenu | Nom de fichier |
+| ------- | ------- | -------------- |
+| `geo/entity/` | Modèles | `<name>.geo.json`, `<name>_baby.geo.json` pour un veau |
+| `animations/entity/` | Animations partagées | `bovine_adult.animation.json` (adultes), `bovine_baby.animation.json` (veaux) |
+| `textures/entity/` | Textures | `<name>.png`, `<name>_eyes_full_closed.png` |
+
+Utilisez le même nom en `snake_case` minuscule pour le modèle et ses textures, par ex.
+`aurochs.geo.json`, `aurochs.png` et `aurochs_eyes_full_closed.png`.
+
+Les deux fichiers d'animation sont la seule source de vérité pour les animations des bovins : chaque
+modèle adulte utilise `bovine_adult.animation.json`, chaque modèle de veau `bovine_baby.animation.json`.
+Ne les modifiez que pour ajouter ou changer une animation, jamais pour une race en particulier.
+
+Chaque modèle doit suivre le même squelette, vérifié par des tests unitaires :
+
+- identifier `geometry.livestockcraft.<name>`
+- un seul root bone nommé `bovine`, parent de `body`, `head` et des quatre pattes
+- tous les bones animés par le fichier d'animation partagé : `body`, `tail`, `head`, `left_ear`,
+  `right_ear`, `leg_front_left`, `leg_front_right`, `leg_left` et `leg_right`
+
+Réglez l'identifier et le nom du root bone dans le projet Blockbench lui-même, sinon le prochain export
+ramène les anciens noms.
+
+## De Blockbench au mod
+
+1. Dans Blockbench, installez le plugin **GeckoLib Animation Utils**
+   (*File > Plugins*, recherchez « GeckoLib »).
+2. Créez le modèle avec *File > New > GeckoLib Animated Model*, type d'objet **Entity**.
+   Gardez la taille de texture utilisée par le modèle (par ex. 64x64).
+3. Nommez clairement les bones (`head`, `body`, `leg_front_left`...) : les renderers et les animations
+   les référencent par leur nom.
+4. Exportez avec les actions d'export du plugin GeckoLib :
+   - le modèle (`.geo.json`) dans `geo/entity/`
+   - la texture (`.png`, depuis le menu contextuel de la texture) dans `textures/entity/`
+   - les animations (`.animation.json`, depuis l'onglet *Animate*) dans `animations/entity/`, uniquement
+     quand vous modifiez le fichier partagé `bovine_adult` ou `bovine_baby`
+5. Lancez le client de développement (`./gradlew :1.21.1-fabric:runClient` ou
+   `:1.21.1-neoforge:runClient`) et vérifiez l'entité en jeu.
+
+## Stades de domestication
+
+Chaque stade de domestication d'un bovin apprivoisé peut avoir sa propre apparence d'adulte et de veau.
+`BovineModel` les choisit d'après le stade synchronisé. `BovineDomestication` définit les seuils à 0 %,
+5 %, 25 %, 50 %, 75 % et 100 %.
+
+| Apparence | Modèle et texture |
+| --------- | ----------------- |
+| Veau aurochs (sauvage, ou apprivoisé au stade 0 ou 1) | `aurochs_baby` |
+| Adulte sauvage | `aurochs` |
+| Adulte apprivoisé, stade 0 ou 1 | `aurochs_tame` |
+| Adulte Bos taurus, stade 2 | `bos_taurus` |
+| Veau Bos taurus, stade 2 | `bos_taurus_baby` |
+| Adulte Aberdeenshire Hummlies, stade 3 | `aberdeenshire_hummlies` |
+| Veau Aberdeenshire Hummlies, stade 3 | `aberdeenshire_hummlies_baby` |
+| Adulte Angus Doddie, stade 4 | `angus_doddie` |
+| Veau Angus Doddie, stade 4 | `angus_doddie_baby` |
+| Adulte Black Angus, stade 5 | `black_angus` |
+| Veau Black Angus, stade 5 | `black_angus_baby` |
+
+Avec l'héritage par défaut, deux parents apprivoisés à 20 % ont un veau Bos taurus à 25 %, deux parents
+Bos taurus à 45 % ont un veau Aberdeenshire Hummlies à 50 %, deux parents Aberdeenshire Hummlies à 70 %
+ont un veau Angus Doddie à 75 %, et deux parents Angus Doddie à 95 % ont un veau Black Angus à 100 %.
+Chaque apparence utilise sa propre texture `_eyes_full_closed.png` quand les yeux sont fermés.
+
+Pour ajouter une race, exportez les geometries et textures de l'adulte et du veau sous l'ID de la race,
+puis ajoutez une ligne par apparence aux listes de stades dans `BovineModel`. Les animations ne
+changent pas.
+
+`bovine_adult.animation.json` contient `misc.idle`, `misc.eat`, `move.walk`, `move.run`,
+`misc.sleep_start`, `misc.sleep_loop`, `misc.sleep_stop`, `misc.rodeo` (ruades sous un cavalier) et
+`attack.strike` (seuls les adultes sauvages chargent). `bovine_baby.animation.json` contient les mêmes
+animations sauf `misc.rodeo` et `attack.strike` : les veaux ne sont jamais montés et ne chargent jamais.
+Le bone `head` suit aussi la direction du regard, géré dans le code.
+
+## Accessoires pour bovins
+
+Les accessoires cosmétiques ont leur propre guide : [Créer des accessoires pour bovins](bovine-accessories.fr.md).
+
+## Notes
+
+- Les commits qui ajoutent ou modifient uniquement des assets utilisent l'emoji 🎨 et ne doivent **pas**
+  utiliser `[ci skip]` : les assets sont inclus dans le jar.
+- Les dossiers vides sont conservés dans git avec un fichier `.gitkeep`, exclu du jar.

@@ -28,8 +28,8 @@
 </div>
 
 > [!WARNING]
-> **Early alpha.** The first animal, the aurochs, is playable, but domestication only goes up
-> to 50% for now. Expect changes between versions and keep backups of your worlds.
+> **Early alpha.** The first bovine breed path is playable up to 100%, while other breed paths
+> and yields are still in development. Expect changes between versions and keep backups of your worlds.
 
 ## 🐂 About
 
@@ -55,14 +55,17 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 - 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
   and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Feeding wakes it up.
 - 🥩 **Drops** leather, beef and, rarely, a **bovine horn**.
+- 🤠 **Rodeo**: ride a domesticated adult with a bull rope and press the movement key shown
+  to keep your grip. The lower its rate, the wilder the ride. Each bovine keeps its best time.
 
 **Items:**
 
 | Item | Use |
 | ---- | --- |
-| 📘 Bovine Passport | Right-click a bovine to see it in 3D with its breed, domestication rate and age |
+| 📘 Bovine Passport | Right-click a bovine to see it in 3D with its breed, domestication rate, age and rodeo record |
 | 🎁 Excellence Pouch | Will pick the quality ("show cattle") family when breeding. Not used yet |
 | 📯 Bovine Horn | Rare drop from adult bovines |
+| 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
 
 ## 🧬 How domestication works
 
@@ -77,14 +80,14 @@ flowchart LR
 1. **Taming** makes a wild aurochs passive and gives it its tamed look.
 2. **Breeding** two bovines at the **same rate** gives a calf one step higher.
 3. **Stages**: when the rate crosses a stage threshold, the animal gets a new model and texture,
-   closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, and 75%, with Bos taurus at 25% and Aberdeenshire Hummlies at 50%.
+   closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, 75%, and 100%, with Bos taurus at 25%, Aberdeenshire Hummlies at 50%, Angus Doddie at 75%, and Black Angus at 100%.
 
 ## 🗺️ Roadmap
 
 - [x] Wild and tamed aurochs, with calves, animations and sounds
-- [x] Domestication rate inherited at each birth, up to 50%
+- [x] Domestication rate inherited at each birth, up to 100%
 - [x] Bovine Passport, natural spawns, in-game config screen
-- [ ] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Black Angus)
+- [x] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [ ] Two families chosen with the breeding food: quality (Excellence Pouch) or yield (wheat)
 - [ ] Warm and cold aurochs depending on the biome
 - [ ] Quality Milk, an infinite milk with a cooldown
@@ -133,6 +136,8 @@ Changes apply after restarting the game.
 | Steps gained per birth | `1` | How many 5% steps a calf gains over its parents |
 | Bovine spawn rate | `1.0` | How often bovines spawn compared to vanilla cows (`0` = never) |
 | Fewer vanilla cows | `false` | Halves vanilla cow spawns where bovines spawn |
+| Rodeo mini-game | `true` | Lets players ride domesticated adult bovines with a bull rope |
+| Rodeo difficulty | `1.0` | Multiplier on rodeo speed and grip loss, from `0.25` (easier) to `4.0` (harder) |
 | Milking cooldown | `60` s | Not used yet: milking comes in a later version |
 
 ## 🛠️ Building from source
@@ -152,7 +157,8 @@ Mod metadata (`fabric.mod.json`, `neoforge.mods.toml`) is generated at build tim
 `build.<loader>.gradle.kts`. Don't write these files by hand.
 
 Models, animations and textures follow the Blockbench to GeckoLib workflow described in
-[docs/geckolib-workflow.md](docs/geckolib-workflow.md).
+[docs/geckolib-workflow.md](docs/geckolib-workflow.md). To make cosmetics, see
+[docs/bovine-accessories.md](docs/bovine-accessories.md).
 
 ## 🔖 Versioning and releases
 

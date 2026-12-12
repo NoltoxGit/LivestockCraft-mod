@@ -1,0 +1,85 @@
+package fr.noltox.livestockcraft.client.render;
+
+import java.util.List;
+
+/**
+ * Pure math that fits an accessory cube, drawn on the reference bovine, onto the matching cube of another breed. A box is
+ * {@code {minX, minY, minZ, maxX, maxY, maxZ}} in pixels, relative to its bone pivot.
+ */
+final class AccessoryFit {
+
+	/** Below this intersection over union, a breed cube is not the counterpart of a reference cube (e.g. horns). */
+	static final float MIN_OVERLAP = 0.5F;
+
+	private AccessoryFit() {
+	}
+
+	/** Index of the box nearest to the center of {@code box}, or -1 when {@code boxes} is empty. */
+	static int nearest(List<float[]> boxes, float... box) {
+		int best = -1;
+		float bestDistance = Float.MAX_VALUE;
+		for (int i = 0; i < boxes.size(); i++) {
+			float[] other = boxes.get(i);
+			float distance = 0;
+			for (int axis = 0; axis < 3; axis++) {
+				float center = (box[axis] + box[axis + 3]) / 2;
+				float gap = Math.max(Math.max(other[axis] - center, center - other[axis + 3]), 0);
+				distance += gap * gap;
+			}
+			if (distance < bestDistance) {
+				best = i;
+				bestDistance = distance;
+			}
+		}
+		return best;
+	}
+
+	/** Index of the box overlapping {@code box} the most, or -1 when none reaches {@link #MIN_OVERLAP}. */
+	static int counterpart(List<float[]> boxes, float... box) {
+		int best = -1;
+		float bestOverlap = MIN_OVERLAP;
+		for (int i = 0; i < boxes.size(); i++) {
+			float overlap = overlap(boxes.get(i), box);
+			if (overlap >= bestOverlap) {
+				best = i;
+				bestOverlap = overlap;
+			}
+		}
+		return best;
+	}
+
+	/** Moves {@code value} on {@code axis} (0 to 2) from box {@code from} to box {@code to}, stretching it with the box. */
+	static float map(float[] from, float[] to, int axis, float value) {
+		float size = from[axis + 3] - from[axis];
+		// A flat face (e.g. a tail plane) has no size to stretch: keep its offset from the box start.
+		float factor = size > 1.0E-4F ? (to[axis + 3] - to[axis]) / size : 1;
+		return to[axis] + (value - from[axis]) * factor;
+	}
+
+	/** GeckoLib bakes an unrotated cube as (-0.0, -0.0, 0.0), which {@code Vec3.equals} tells apart from zero. */
+	static boolean isRotated(double x, double y, double z) {
+		return x != 0 || y != 0 || z != 0;
+	}
+
+	/** Intersection over union of two boxes; flat boxes use their face area. */
+	private static float overlap(float[] a, float... b) {
+		float intersection = 1;
+		float volumeA = 1;
+		float volumeB = 1;
+		for (int axis = 0; axis < 3; axis++) {
+			float sizeA = a[axis + 3] - a[axis];
+			float sizeB = b[axis + 3] - b[axis];
+			float shared = Math.min(a[axis + 3], b[axis + 3]) - Math.max(a[axis], b[axis]);
+			if (shared < 0) {
+				return 0;
+			}
+			if (sizeA > 0 || sizeB > 0) {
+				intersection *= shared;
+				volumeA *= sizeA;
+				volumeB *= sizeB;
+			}
+		}
+		float union = volumeA + volumeB - intersection;
+		return union > 0 ? intersection / union : 1;
+	}
+}

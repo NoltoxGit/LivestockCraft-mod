@@ -3,13 +3,14 @@ package fr.noltox.livestockcraft.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.noltox.livestockcraft.domestication.DomesticationConfig;
+import fr.noltox.livestockcraft.rodeo.RodeoConfig;
 
 import org.junit.jupiter.api.Test;
 
 class SpawnWeightTest {
 
 	private static LivestockCraftConfig config(double multiplier, boolean reduceCows) {
-		return new LivestockCraftConfig(DomesticationConfig.DEFAULT, 60, multiplier, reduceCows);
+		return new LivestockCraftConfig(DomesticationConfig.DEFAULT, RodeoConfig.DEFAULT, 60, multiplier, reduceCows);
 	}
 
 	@Test

@@ -28,9 +28,9 @@
 </div>
 
 > [!WARNING]
-> **Alpha précoce.** Le premier animal, l'aurochs, est jouable, mais la domestication ne monte
-> que jusqu'à 50 % pour l'instant. Attendez-vous à des changements entre les versions et
-> sauvegardez vos mondes.
+> **Alpha précoce.** La première lignée bovine est jouable jusqu'à 100 %, tandis que les autres
+> lignées et rendements sont encore en développement. Attendez-vous à des changements entre les
+> versions et sauvegardez vos mondes.
 
 ## 🐂 Présentation
 
@@ -60,14 +60,18 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
   particules en courant et dort la nuit, les yeux fermés, avec des « Z » et sa respiration.
   Le nourrir le réveille.
 - 🥩 **Butin** : cuir, bœuf et, rarement, une **corne de bovin**.
+- 🤠 **Rodéo** : montez un adulte domestiqué avec une corde de rodéo et appuyez sur la touche de
+  déplacement affichée pour garder l'accroche. Plus son taux est bas, plus il est sauvage.
+  Chaque bovin garde son meilleur temps.
 
 **Objets :**
 
 | Objet | Utilisation |
 | ----- | ----------- |
-| 📘 Passeport bovin | Clic droit sur un bovin pour le voir en 3D, avec sa race, son taux de domestication et son âge |
+| 📘 Passeport bovin | Clic droit sur un bovin pour le voir en 3D, avec sa race, son taux de domestication, son âge et son record de rodéo |
 | 🎁 Sachet d'excellence | Choisira la famille qualité (« bête de concours ») à la reproduction. Pas encore utilisé |
 | 📯 Corne de bovin | Butin rare des bovins adultes |
+| 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
 
 ## 🧬 Fonctionnement de la domestication
 
@@ -82,14 +86,14 @@ flowchart LR
 1. **L'apprivoisement** rend un aurochs sauvage passif et lui donne son apparence apprivoisée.
 2. **La reproduction** de deux bovins au **même taux** donne un veau un palier plus haut.
 3. **Les stades** : quand le taux franchit un seuil, l'animal change de modèle et de texture,
-   un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 % et 75 %. Le Bos taurus apparaît à 25 % et l'Aberdeenshire Hummlies à 50 %.
+   un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 %, 75 % et 100 %. Le Bos taurus apparaît à 25 %, l'Aberdeenshire Hummlies à 50 %, l'Angus Doddie à 75 % et le Black Angus à 100 %.
 
 ## 🗺️ Feuille de route
 
 - [x] Aurochs sauvage et apprivoisé, avec veaux, animations et sons
-- [x] Taux de domestication hérité à chaque naissance, jusqu'à 50 %
+- [x] Taux de domestication hérité à chaque naissance, jusqu'à 100 %
 - [x] Passeport bovin, apparition naturelle, écran de configuration en jeu
-- [ ] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Black Angus)
+- [x] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [ ] Deux familles choisies selon la nourriture : qualité (Sachet d'excellence) ou rendement (blé)
 - [ ] Aurochs des climats chauds et froids selon le biome
 - [ ] Lait de qualité, à traite infinie avec un temps de recharge
@@ -138,6 +142,8 @@ sur Fabric). Les changements s'appliquent après un redémarrage du jeu.
 | Steps gained per birth | `1` | Nombre de paliers de 5 % gagnés par un veau par rapport à ses parents |
 | Bovine spawn rate | `1.0` | Fréquence d'apparition des bovins par rapport aux vaches vanilla (`0` = jamais) |
 | Fewer vanilla cows | `false` | Divise par deux l'apparition des vaches vanilla là où apparaissent les bovins |
+| Rodeo mini-game | `true` | Permet de monter les bovins adultes domestiqués avec une corde de rodéo |
+| Rodeo difficulty | `1.0` | Multiplicateur de vitesse du rodéo et de perte d'accroche, de `0.25` (plus facile) à `4.0` (plus dur) |
 | Milking cooldown | `60` s | Pas encore utilisé : la traite arrive dans une prochaine version |
 
 ## 🛠️ Compiler depuis les sources
@@ -158,7 +164,8 @@ sont générées à la compilation à partir de `stonecutter.properties.toml` et
 fichiers à la main.
 
 Les modèles, animations et textures suivent le processus Blockbench vers GeckoLib décrit dans
-[docs/geckolib-workflow.md](docs/geckolib-workflow.md) (en anglais).
+[docs/geckolib-workflow.fr.md](docs/geckolib-workflow.fr.md). Pour créer des cosmétiques, voir
+[docs/bovine-accessories.fr.md](docs/bovine-accessories.fr.md).
 
 ## 🔖 Versions et publications
 
