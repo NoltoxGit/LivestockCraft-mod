@@ -1,12 +1,14 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
+import com.diffplug.gradle.spotless.SpotlessExtensionImpl
 import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import me.modmuss50.mpp.ModPublishExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.apply
+import org.gradle.api.tasks.Delete
 import org.gradle.kotlin.dsl.assign
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.register
 
 class ModRootPlugin : Plugin<Project> {
 	override fun apply(project: Project) {
@@ -60,19 +62,28 @@ class ModRootPlugin : Plugin<Project> {
 	}
 
 	/**
-	 * Formatting of the shared sources. Applied once, on the root project, so it checks the real
-	 * files in src/ and never the per-loader copies Stonecutter generates. The root must not get
-	 * `base` (Stonecutter: the branch root should not be buildable), so each loader's `check`
-	 * depends on `:spotlessCheck` instead (see ModQuality.kt).
+	 * Formatting of the shared sources. Registered once, on the root project, so it checks the real
+	 * files in src/ and never the per-loader copies Stonecutter generates.
+	 *
+	 * SpotlessPlugin is intentionally not applied: it unconditionally applies `base`, turning the
+	 * Stonecutter branch root into a buildable project. The extension is registered directly with
+	 * `isEnforceCheck = false` (each loader's `check` depends on `:spotlessCheck` instead, see
+	 * ModQuality.kt), alongside a standalone `:clean` task that Spotless's tasks reference via
+	 * `mustRunAfter("clean")` and that also cleans `build/libs` from `buildAndCollect`.
 	 *
 	 * Light rule set only, matching .editorconfig (tabs, LF, final newline): google-java-format
 	 * uses spaces and a full formatter would also reflow Stonecutter's comment blocks.
 	 */
 	private fun Project.configureSpotless() {
-		apply(plugin = "com.diffplug.spotless")
+		tasks.register<Delete>("clean") {
+			group = "build"
+			description = "Deletes the root build directory."
+			delete(layout.buildDirectory)
+		}
 		// Spotless downloads its formatter steps (google-java-format for removeUnusedImports).
 		repositories.mavenCentral()
-		extensions.configure<SpotlessExtension> {
+		extensions.create(SpotlessExtension::class.java, "spotless", SpotlessExtensionImpl::class.java, this).apply {
+			isEnforceCheck = false
 			java {
 				target("src/main/java/**/*.java", "src/test/java/**/*.java")
 				removeUnusedImports()
