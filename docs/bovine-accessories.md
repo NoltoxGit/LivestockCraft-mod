@@ -28,8 +28,8 @@ All paths are under `src/main/resources/assets/livestockcraft/`:
 | ---- | ------- | ---- |
 | `geo/accessory/bovine/<model>.geo.json` | The 3D model | |
 | `textures/accessory/bovine/<texture>.png` | The texture painted on the model | Same as in Blockbench, e.g. 32x32 or 64x64 |
-| `textures/item/<item>.png` | The inventory icon | 16x16 |
-| `models/item/<item>.json` | The item model that shows the icon | |
+| `textures/item/accessory/bovine/<item>.png` | The inventory icon | 16x16 |
+| `versions/datagen/.../models/item/<item>.json` | Generated item model (via `runDatagen`) | |
 
 Use lowercase `snake_case` names. The model and its texture usually share the item's name.
 
@@ -38,9 +38,9 @@ Use lowercase `snake_case` names. The model and its texture usually share the it
 The easiest way to get the skeleton right is to start from the cow itself.
 
 1. In Blockbench, install the **GeckoLib Animation Utils** plugin (*File > Plugins*, search "GeckoLib").
-2. Copy `geo/entity/aurochs_tame.geo.json`, name the copy `<model>.geo.json` and open it in Blockbench.
+2. Copy `geo/entity/bovine/aurochs_tame.geo.json`, name the copy `<model>.geo.json` and open it in Blockbench.
    Convert the project to the **GeckoLib Animated Model** format, object type **Entity**.
-   To see the cow while you work, also load `textures/entity/aurochs_tame.png`.
+   To see the cow while you work, also load `textures/entity/bovine/aurochs_tame.png`.
 3. Add your cubes inside the bone of your slot (see the table above), around the body part.
    Give them a small **Inflate** value (the examples use 0.35 to 0.6) so they don't flicker
    through the cow's skin.
@@ -92,16 +92,7 @@ This example adds a straw hat in the head slot.
    The other tag is `BOVINE_BODY_ACCESSORIES`. Then run
    `./gradlew :1.21.1-fabric:runDatagen` and commit the generated files.
 
-3. **Icon**: draw `textures/item/straw_hat.png` and create `models/item/straw_hat.json`:
-
-   ```json
-   {
-     "parent": "minecraft:item/generated",
-     "textures": {
-       "layer0": "livestockcraft:item/straw_hat"
-     }
-   }
-   ```
+3. **Icon**: draw `textures/item/accessory/bovine/straw_hat.png`, register `flatItem(generator, ModItems.STRAW_HAT.get(), "accessory/bovine/straw_hat")` in `Models.generateItemModels` inside `FabricDataGeneratorEntrypoint`, and re-run `./gradlew :1.21.1-fabric:runDatagen` to generate `models/item/straw_hat.json`.
 
 4. **Name**: add `item.livestockcraft.straw_hat` to **both** `lang/en_us.json` and `lang/fr_fr.json`.
 

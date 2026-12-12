@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "livestockcraft:item/flower_crown"
+    "layer0": "livestockcraft:item/bovine/bovine_passport"
   }
 }

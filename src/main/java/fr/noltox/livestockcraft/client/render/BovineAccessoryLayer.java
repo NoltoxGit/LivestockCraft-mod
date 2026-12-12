@@ -35,7 +35,7 @@ import java.util.Map;
 public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 
 	/** The model accessories are drawn on, see docs/bovine-accessories.md. */
-	private static final ResourceLocation REFERENCE_MODEL = LivestockCraft.id("geo/entity/aurochs_tame.geo.json");
+	private static final ResourceLocation REFERENCE_MODEL = LivestockCraft.id("geo/entity/bovine/aurochs_tame.geo.json");
 
 	/** Original and fitted vertex positions of each accessory model, by model location. */
 	private final Map<ResourceLocation, Fit> fits = new HashMap<>();
