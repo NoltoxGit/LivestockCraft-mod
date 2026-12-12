@@ -91,6 +91,11 @@ class ResourceValidationTest {
 		assertEquals(List.of(), accessoryAssetErrors());
 	}
 
+	@Test
+	void blockModelsHaveTheirTextureAndAnimationsAndNothingIsOrphaned() throws IOException {
+		assertEquals(List.of(), blockAssetErrors());
+	}
+
 	private static List<String> invalidJsonFiles() throws IOException {
 		List<String> errors = new ArrayList<>();
 		for (Path root : List.of(RESOURCES, GENERATED)) {
@@ -303,6 +308,55 @@ class ResourceValidationTest {
 		for (String texture : accessoryTextures) {
 			if (!accessories.contains(texture)) {
 				errors.add("textures/accessory/bovine/" + texture + ".png is not used by any geo/accessory/bovine model");
+			}
+		}
+		return errors;
+	}
+
+	private static List<String> blockAssetErrors() throws IOException {
+		Set<String> models = names(ASSETS.resolve("geo/block"), ".geo.json");
+		Set<String> textures = names(ASSETS.resolve("textures/block"), ".png");
+		Set<String> animations = names(ASSETS.resolve("animations/block"), ".animation.json");
+		List<String> errors = new ArrayList<>();
+		for (String model : models) {
+			if (!textures.contains(model)) {
+				errors.add("geo/block/" + model + ".geo.json has no textures/block/" + model + ".png");
+			}
+			if (!animations.contains(model)) {
+				errors.add("geo/block/" + model + ".geo.json has no animations/block/" + model + ".animation.json");
+				continue;
+			}
+			String file = "geo/block/" + model + ".geo.json";
+			JsonObject geometry = jsonObject(ASSETS.resolve(file)).getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+			String identifier = geometry.getAsJsonObject("description").get("identifier").getAsString();
+			if (!identifier.equals("geometry." + NAMESPACE + "." + model)) {
+				errors.add(file + " has identifier " + identifier + ", expected geometry." + NAMESPACE + "." + model);
+			}
+			Set<String> bones = new TreeSet<>();
+			for (JsonElement element : geometry.getAsJsonArray("bones")) {
+				bones.add(element.getAsJsonObject().get("name").getAsString());
+			}
+			Set<String> missing = new TreeSet<>();
+			for (Map.Entry<String, JsonElement> entry : jsonObject(ASSETS.resolve("animations/block/" + model + ".animation.json"))
+				.getAsJsonObject("animations").entrySet()) {
+				JsonObject animated = entry.getValue().getAsJsonObject().getAsJsonObject("bones");
+				if (animated != null) {
+					missing.addAll(animated.keySet());
+				}
+			}
+			missing.removeAll(bones);
+			if (!missing.isEmpty()) {
+				errors.add(file + " lacks bones animated by animations/block/" + model + ".animation.json: " + missing);
+			}
+		}
+		for (String texture : textures) {
+			if (!models.contains(texture)) {
+				errors.add("textures/block/" + texture + ".png is not used by any geo/block model");
+			}
+		}
+		for (String animation : animations) {
+			if (!models.contains(animation)) {
+				errors.add("animations/block/" + animation + ".animation.json is not used by any geo/block model");
 			}
 		}
 		return errors;

@@ -46,6 +46,7 @@ public class NeoforgeClientEventSubscriber {
 	@SubscribeEvent
 	public static void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
 		LivestockCraftClient.registerRenderers(event::registerEntityRenderer);
+		LivestockCraftClient.registerBlockEntityRenderers(event::registerBlockEntityRenderer);
 	}
 
 	@SubscribeEvent

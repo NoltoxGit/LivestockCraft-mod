@@ -66,6 +66,10 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 | 🎁 Excellence Pouch | Will pick the quality ("show cattle") family when breeding. Not used yet |
 | 📯 Bovine Horn | Rare drop from adult bovines |
 | 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
+| ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties; compatible with hoppers and comparators. Creative menu only for now |
+| 🥩 Tough Beef | Slow-eating, low-hunger beef (raw or cooked) that can be ground into patties |
+| 🍔 Beef Patty | Standard-speed beef (raw or cooked) made by grinding tough beef |
+| ✨ Prime Beef | High-grade beef (raw or cooked); cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration |
 
 ## 🧬 How domestication works
 

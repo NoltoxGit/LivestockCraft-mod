@@ -6,5 +6,14 @@
       "minecraft:mob/horse/breathe2",
       "minecraft:mob/horse/breathe3"
     ]
+  },
+  "block.meat_grinder.grind": {
+    "subtitle": "subtitles.livestockcraft.block.meat_grinder.grind",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event"
+      }
+    ]
   }
 }

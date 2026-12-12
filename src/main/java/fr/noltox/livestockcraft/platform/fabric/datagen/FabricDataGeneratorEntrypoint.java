@@ -2,13 +2,17 @@ package fr.noltox.livestockcraft.platform.fabric.datagen;
 
 //? if fabric {
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.recipe.GrindingRecipe;
+import fr.noltox.livestockcraft.registry.ModBlocks;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
@@ -23,13 +27,22 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.ItemModelGenerators;
+import net.minecraft.data.models.blockstates.MultiPartGenerator;
+import net.minecraft.data.models.blockstates.Variant;
+import net.minecraft.data.models.blockstates.VariantProperties;
 import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.data.models.model.TextureMapping;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -56,7 +69,10 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 	public void onInitializeDataGenerator(FabricDataGenerator generator) {
 		FabricDataGenerator.Pack pack = generator.createPack();
 		pack.addProvider(ItemTags::new);
+		pack.addProvider(BlockTags::new);
 		pack.addProvider(EntityLoot::new);
+		pack.addProvider(BlockLoot::new);
+		pack.addProvider(Recipes::new);
 		pack.addProvider(Models::new);
 	}
 
@@ -83,6 +99,27 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				ModItems.NECK_SASH.get(),
 				ModItems.CATTLE_BLANKET.get()
 			);
+			getOrCreateTagBuilder(net.minecraft.tags.ItemTags.MEAT).add(
+				ModItems.TOUGH_BEEF.get(),
+				ModItems.COOKED_TOUGH_BEEF.get(),
+				ModItems.BEEF_PATTY.get(),
+				ModItems.COOKED_BEEF_PATTY.get(),
+				ModItems.PRIME_BEEF.get(),
+				ModItems.COOKED_PRIME_BEEF.get()
+			);
+		}
+	}
+
+	private static class BlockTags extends FabricTagProvider.BlockTagProvider {
+
+		BlockTags(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+			super(output, registries);
+		}
+
+		@Override
+		protected void addTags(HolderLookup.Provider registries) {
+			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+				.add(ModBlocks.MEAT_GRINDER.get());
 		}
 	}
 
@@ -147,6 +184,58 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		}
 	}
 
+	private static class BlockLoot extends FabricBlockLootTableProvider {
+
+		BlockLoot(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+			super(output, registries);
+		}
+
+		@Override
+		public void generate() {
+			dropSelf(ModBlocks.MEAT_GRINDER.get());
+		}
+	}
+
+	private static class Recipes extends FabricRecipeProvider {
+
+		Recipes(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+			super(output, registries);
+		}
+
+		@Override
+		public void buildRecipes(RecipeOutput exporter) {
+			cookingRecipes(exporter, ModItems.TOUGH_BEEF.get(), ModItems.COOKED_TOUGH_BEEF.get());
+			cookingRecipes(exporter, ModItems.BEEF_PATTY.get(), ModItems.COOKED_BEEF_PATTY.get());
+			cookingRecipes(exporter, ModItems.PRIME_BEEF.get(), ModItems.COOKED_PRIME_BEEF.get());
+
+			grindingRecipe(exporter, "tough_beef_to_beef_patty",
+				ModItems.TOUGH_BEEF.get(), ModItems.BEEF_PATTY.get());
+			grindingRecipe(exporter, "cooked_tough_beef_to_cooked_beef_patty",
+				ModItems.COOKED_TOUGH_BEEF.get(), ModItems.COOKED_BEEF_PATTY.get());
+		}
+
+		private static void cookingRecipes(RecipeOutput exporter, ItemLike raw, ItemLike cooked) {
+			String cookedName = getItemName(cooked);
+			SimpleCookingRecipeBuilder.smelting(Ingredient.of(raw), RecipeCategory.FOOD, cooked, 0.35F, 200)
+				.unlockedBy(getHasName(raw), has(raw))
+				.save(exporter, LivestockCraft.id(cookedName + "_from_smelting"));
+			SimpleCookingRecipeBuilder.smoking(Ingredient.of(raw), RecipeCategory.FOOD, cooked, 0.35F, 100)
+				.unlockedBy(getHasName(raw), has(raw))
+				.save(exporter, LivestockCraft.id(cookedName + "_from_smoking"));
+			SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(raw), RecipeCategory.FOOD, cooked, 0.35F, 600)
+				.unlockedBy(getHasName(raw), has(raw))
+				.save(exporter, LivestockCraft.id(cookedName + "_from_campfire_cooking"));
+		}
+
+		private static void grindingRecipe(RecipeOutput exporter, String path, ItemLike input, ItemLike output) {
+			exporter.accept(
+				LivestockCraft.id("grinding/" + path),
+				new GrindingRecipe(Ingredient.of(input), new ItemStack(output), GrindingRecipe.DEFAULT_GRINDING_TIME),
+				null
+			);
+		}
+	}
+
 	private static class Models extends FabricModelProvider {
 
 		Models(FabricDataOutput output) {
@@ -155,7 +244,14 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 
 		@Override
 		public void generateBlockStateModels(BlockModelGenerators generator) {
-			// No blocks yet.
+			ResourceLocation modelId = ModelTemplates.PARTICLE_ONLY.create(
+				ModBlocks.MEAT_GRINDER.get(),
+				TextureMapping.particle(ResourceLocation.withDefaultNamespace("block/iron_block")),
+				generator.modelOutput
+			);
+			generator.blockStateOutput.accept(MultiPartGenerator.multiPart(ModBlocks.MEAT_GRINDER.get())
+				.with(Variant.variant().with(VariantProperties.MODEL, modelId)));
+			generator.skipAutoItemBlock(ModBlocks.MEAT_GRINDER.get());
 		}
 
 		@Override
@@ -165,6 +261,13 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			flatItem(generator, ModItems.EXCELLENCE_POUCH.get(), "bovine/excellence_pouch");
 			flatItem(generator, ModItems.BOVINE_HORN.get(), "bovine/bovine_horn");
 			flatItem(generator, ModItems.BULL_ROPE.get(), "bovine/bull_rope");
+			flatItem(generator, ModItems.MEAT_GRINDER.get(), "block/meat_grinder");
+			flatItem(generator, ModItems.TOUGH_BEEF.get(), "food/beef/tough_beef");
+			flatItem(generator, ModItems.COOKED_TOUGH_BEEF.get(), "food/beef/cooked_tough_beef");
+			flatItem(generator, ModItems.BEEF_PATTY.get(), "food/beef/beef_patty");
+			flatItem(generator, ModItems.COOKED_BEEF_PATTY.get(), "food/beef/cooked_beef_patty");
+			flatItem(generator, ModItems.PRIME_BEEF.get(), "food/beef/prime_beef");
+			flatItem(generator, ModItems.COOKED_PRIME_BEEF.get(), "food/beef/cooked_prime_beef");
 			flatItem(generator, ModItems.FLOWER_CROWN.get(), "accessory/bovine/flower_crown");
 			flatItem(generator, ModItems.LEATHER_HALTER.get(), "accessory/bovine/leather_halter");
 			flatItem(generator, ModItems.FLAT_NOSE_HALTER.get(), "accessory/bovine/flat_nose_halter");

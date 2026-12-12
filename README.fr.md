@@ -72,6 +72,10 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 | 🎁 Sachet d'excellence | Choisira la famille qualité (« bête de concours ») à la reproduction. Pas encore utilisé |
 | 📯 Corne de bovin | Butin rare des bovins adultes |
 | 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
+| ⚙️ Hachoir | Bloc 3D qui hache le bœuf coriace un par un en steak haché ; compatible entonnoirs et comparateurs. Menu créatif seulement pour l'instant |
+| 🥩 Viande de bœuf coriace | Viande lente à manger et peu nourrissante (crue ou cuite) transformable au hachoir |
+| 🍔 Steak haché | Viande à vitesse normale (cru ou cuit) obtenue en hachant la viande coriace |
+| ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite) ; cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération |
 
 ## 🧬 Fonctionnement de la domestication
 
