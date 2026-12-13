@@ -3,9 +3,6 @@ package fr.noltox.livestockcraft.item;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.function.Supplier;
 
 /**
  * Food definitions for LivestockCraft meats.
@@ -26,43 +23,25 @@ public final class ModFoods {
 		public static final FoodSpec COOKED_PRIME_BEEF = new FoodSpec(8, 0.8F, 1.1F, 80);
 	}
 
-	public static final FoodProperties TOUGH_BEEF = fromSpec(FoodSpec.TOUGH_BEEF, null, 0.0F);
-	public static final FoodProperties COOKED_TOUGH_BEEF = fromSpec(FoodSpec.COOKED_TOUGH_BEEF, null, 0.0F);
-	public static final FoodProperties BEEF_PATTY = fromSpec(FoodSpec.BEEF_PATTY, null, 0.0F);
-	public static final FoodProperties COOKED_BEEF_PATTY = fromSpec(FoodSpec.COOKED_BEEF_PATTY, null, 0.0F);
-	public static final FoodProperties PRIME_BEEF = fromSpec(FoodSpec.PRIME_BEEF, null, 0.0F);
-	public static final FoodProperties COOKED_PRIME_BEEF = fromSpec(
-		FoodSpec.COOKED_PRIME_BEEF,
-		() -> new MobEffectInstance(MobEffects.REGENERATION, FoodSpec.COOKED_PRIME_BEEF.regenerationTicks(), 0),
-		1.0F
-	);
+	public static final FoodProperties TOUGH_BEEF = fromSpec(FoodSpec.TOUGH_BEEF);
+	public static final FoodProperties COOKED_TOUGH_BEEF = fromSpec(FoodSpec.COOKED_TOUGH_BEEF);
+	public static final FoodProperties BEEF_PATTY = fromSpec(FoodSpec.BEEF_PATTY);
+	public static final FoodProperties COOKED_BEEF_PATTY = fromSpec(FoodSpec.COOKED_BEEF_PATTY);
+	public static final FoodProperties PRIME_BEEF = fromSpec(FoodSpec.PRIME_BEEF);
+	public static final FoodProperties COOKED_PRIME_BEEF = fromSpec(FoodSpec.COOKED_PRIME_BEEF);
 
 	private ModFoods() {
 	}
 
-	private static FoodProperties fromSpec(
-		FoodSpec spec,
-		@Nullable Supplier<MobEffectInstance> effect,
-		float effectProbability
-	) {
-		return createFood(spec.nutrition(), spec.saturationModifier(), spec.eatSeconds(), effect, effectProbability);
-	}
-
-	private static FoodProperties createFood(
-		int nutrition,
-		float saturationModifier,
-		float eatSeconds,
-		@Nullable Supplier<MobEffectInstance> effect,
-		float effectProbability
-	) {
+	private static FoodProperties fromSpec(FoodSpec spec) {
 		FoodProperties.Builder builder = new FoodProperties.Builder()
-			.nutrition(nutrition)
-			.saturationModifier(saturationModifier);
-		if (effect != null) {
+			.nutrition(spec.nutrition())
+			.saturationModifier(spec.saturationModifier());
+		if (spec.regenerationTicks() > 0) {
 			//? if fabric {
-			builder.effect(effect.get(), effectProbability);
+			builder.effect(new MobEffectInstance(MobEffects.REGENERATION, spec.regenerationTicks()), 1.0F);
 			//?} elif neoforge {
-			/*builder.effect(effect, effectProbability);
+			/*builder.effect(() -> new MobEffectInstance(MobEffects.REGENERATION, spec.regenerationTicks()), 1.0F);
 			 *///?}
 		}
 		FoodProperties built = builder.build();
@@ -70,7 +49,7 @@ public final class ModFoods {
 			built.nutrition(),
 			built.saturation(),
 			built.canAlwaysEat(),
-			eatSeconds,
+			spec.eatSeconds(),
 			built.usingConvertsTo(),
 			built.effects()
 		);

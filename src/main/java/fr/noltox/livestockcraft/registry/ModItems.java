@@ -11,6 +11,7 @@ import fr.noltox.livestockcraft.item.ModFoods;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -19,7 +20,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
 
 import java.util.List;
-
 import java.util.function.Supplier;
 
 public final class ModItems {
@@ -164,7 +164,7 @@ public final class ModItems {
 		);
 	}
 
-	private static Supplier<Item> food(String name, net.minecraft.world.food.FoodProperties foodProperties) {
+	private static Supplier<Item> food(String name, FoodProperties foodProperties) {
 		return LivestockCraft.xplat().register(
 			BuiltInRegistries.ITEM, name,
 			() -> new Item(new Item.Properties().food(foodProperties))

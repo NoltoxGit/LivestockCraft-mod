@@ -43,8 +43,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -67,6 +65,8 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -266,7 +266,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private final BovineRodeoRide rodeo = new BovineRodeoRide(this);
 	/** Server only: goal registered during {@link #registerGoals} (before subclass field initializers). */
 	private @Nullable RodeoGoal rodeoGoal;
-
 
 	public BovineEntity(EntityType<? extends BovineEntity> type, Level level) {
 		super(type, level);
@@ -663,7 +662,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	// --- Taming ---
 
-	/** Palier 0 to palier 1: one taming food item tames a wild bovine. It does not start love mode. */
+	/** One taming food item tames a wild bovine without starting love mode. */
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		if (isInRodeo()) {
@@ -826,11 +825,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** Two bovines breed only at the same rate: two wild ones (0%), two at 5%, two at 10%... */
 	@Override
 	public boolean canMate(Animal otherAnimal) {
-		if (isInRodeo() || (otherAnimal instanceof BovineEntity otherBovine && otherBovine.isInRodeo())) {
-			return false;
-		}
-		return otherAnimal instanceof BovineEntity other && other.isTamed() == isTamed() && other.getRate() == getRate()
-			&& super.canMate(otherAnimal);
+		return otherAnimal instanceof BovineEntity other && !isInRodeo() && !other.isInRodeo()
+			&& other.isTamed() == isTamed() && other.getRate() == getRate() && super.canMate(otherAnimal);
 	}
 
 	/**
