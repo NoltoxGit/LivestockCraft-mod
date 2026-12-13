@@ -1,7 +1,6 @@
 package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.LivestockCraft;
-import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.rodeo.RodeoMath;
 import java.util.List;
@@ -21,20 +20,23 @@ public class BovinePassportScreen extends Screen {
 	private static final ResourceLocation TEXTURE = LivestockCraft.id("textures/gui/bovine/bovine_passport.png");
 	private static final int WIDTH = 256;
 	private static final int HEIGHT = 180;
-	/** Horizontal center of the right page in the book texture. */
-	private static final int RIGHT_PAGE_CENTER_X = 189;
+	/** Horizontal center of the title area to the left of the CERFE badge on the right page. */
+	private static final int TITLE_CENTER_X = 174;
+	/** Maximum width of the title area before the CERFE badge ({@code x = 217}). */
+	private static final int TITLE_MAX_WIDTH = 84;
+	/** Vertical band between the top punch holes ({@code y = 17}) and the first box border ({@code y = 41}). */
+	private static final int TITLE_AREA_TOP = 18;
+	private static final int TITLE_AREA_HEIGHT = 23;
+	private static final int TITLE_LINE_HEIGHT = 10;
+	/** Left margin, top margin and maximum line width of detail rows inside the right-page boxes ({@code x = 130..246}). */
+	private static final int DETAIL_X = 134;
+	private static final int DETAIL_START_Y = 48;
 	/** Maximum line width on the right page before wrapping to the next ruled line. */
-	private static final int RIGHT_PAGE_WIDTH = 104;
+	private static final int RIGHT_PAGE_WIDTH = 108;
 	/** Pixels per block of the 3D bovine. */
 	private static final int ENTITY_SCALE = 35;
 	private static final int TEXT_COLOR = 0x3F2A14;
 	private static final int LINE_HEIGHT = 14;
-	/** Breed names of tamed bovines, one per stage from {@link BovineDomestication#BOS_TAURUS_STAGE} on. */
-	private static final List<Component> BREEDS = List.of(
-		Component.translatable("livestockcraft.breed.bos_taurus"),
-		Component.translatable("livestockcraft.breed.aberdeenshire_hummlies"),
-		Component.translatable("livestockcraft.breed.angus_doddie"),
-		Component.translatable("livestockcraft.breed.black_angus"));
 	private static final Component STATUS_DOMESTICATED = Component.translatable("livestockcraft.passport.status.domesticated");
 	private static final Component STATUS_WILD = Component.translatable("livestockcraft.passport.status.wild");
 	private static final Component AGE_JUVENILE = Component.translatable("livestockcraft.passport.age.juvenile");
@@ -66,14 +68,12 @@ public class BovinePassportScreen extends Screen {
 		InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, left + 16, top + 20, left + 120, top + 160,
 			ENTITY_SCALE, 0.0625F, mouseX, mouseY, bovine);
 
-		// Right page: the details.
-		int x = left + 140;
-		int y = top + 20;
-		Component title = getTitle();
-		graphics.drawString(font, title, left + RIGHT_PAGE_CENTER_X - font.width(title) / 2, y, TEXT_COLOR, false);
-		y += LINE_HEIGHT * 2;
+		// Right page: header title (left of the CERFE badge) and details.
+		drawTitle(graphics, left, top);
+		int x = left + DETAIL_X;
+		int y = top + DETAIL_START_Y;
 		int rate = bovine.getRate();
-		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", breedName()), x, y);
+		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", bovine.getBreedName()), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.domestication", rate), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.status", rate > 0 ? STATUS_DOMESTICATED : STATUS_WILD), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.age", bovine.isBaby() ? AGE_JUVENILE : AGE_ADULT), x, y);
@@ -94,6 +94,16 @@ public class BovinePassportScreen extends Screen {
 		return minecraft != null && !minecraft.isSingleplayer();
 	}
 
+	private void drawTitle(GuiGraphics graphics, int left, int top) {
+		List<FormattedCharSequence> lines = font.split(getTitle(), TITLE_MAX_WIDTH);
+		int totalHeight = lines.isEmpty() ? 0 : (lines.size() - 1) * TITLE_LINE_HEIGHT + font.lineHeight;
+		int titleY = top + TITLE_AREA_TOP + Math.max(0, (TITLE_AREA_HEIGHT - totalHeight) / 2);
+		for (FormattedCharSequence line : lines) {
+			graphics.drawString(font, line, left + TITLE_CENTER_X - font.width(line) / 2, titleY, TEXT_COLOR, false);
+			titleY += TITLE_LINE_HEIGHT;
+		}
+	}
+
 	private int drawWrappedLine(GuiGraphics graphics, Component text, int x, int y) {
 		int nextY = y;
 		for (FormattedCharSequence line : font.split(text, RIGHT_PAGE_WIDTH)) {
@@ -101,14 +111,6 @@ public class BovinePassportScreen extends Screen {
 			nextY += LINE_HEIGHT;
 		}
 		return nextY;
-	}
-
-	private Component breedName() {
-		int breed = bovine.getStage() - BovineDomestication.BOS_TAURUS_STAGE;
-		if (bovine.isWild() || breed < 0) {
-			return bovine.getType().getDescription();
-		}
-		return BREEDS.get(Math.min(breed, BREEDS.size() - 1));
 	}
 
 	@Override
