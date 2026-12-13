@@ -100,7 +100,7 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 	/**
 	 * Reshapes the accessory onto the breed's body: each accessory cube follows the reference cube it was drawn on, moved
 	 * and stretched like that cube's counterpart in the breed (e.g. the deeper chest of the Black Angus). GeckoLib bakes
-	 * the vertices once and shares them, so the fitted positions are written before every render.
+	 * the vertices once and shares them, so the fitted positions only need rewriting when the breed changes.
 	 */
 	// A reload bakes new model instances: identity is the point.
 	@SuppressWarnings({"PMD.CompareObjectsWithEquals", "ReferenceEquality"})
@@ -110,6 +110,9 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 			// First use, or GeckoLib reloaded the model: its vertices are the original ones again.
 			fit = new Fit(accessory);
 			FITS.put(location, fit);
+		}
+		if (fit.appliedBreed == breed) {
+			return;
 		}
 		float[] fitted = fit.fitted.get(breed);
 		if (fitted == null) {
@@ -121,6 +124,7 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 			fit.fitted.put(breed, fitted);
 		}
 		writeVertices(accessory.topLevelBones(), fitted, 0);
+		fit.appliedBreed = breed;
 	}
 
 	private static int fitBones(List<GeoBone> bones, BakedGeoModel reference, BakedGeoModel breed, float[] original,
@@ -285,6 +289,7 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 	/** Vertex positions of one baked accessory model: the original ones and those fitted to each breed model. */
 	private static final class Fit {
 		private final BakedGeoModel accessory;
+		private @Nullable BakedGeoModel appliedBreed;
 		private final float[] original;
 		@SuppressWarnings("PMD.LooseCoupling")
 		private final IdentityHashMap<BakedGeoModel, float[]> fitted = new IdentityHashMap<>();
