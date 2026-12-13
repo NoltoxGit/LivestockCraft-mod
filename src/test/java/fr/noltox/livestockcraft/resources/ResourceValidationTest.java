@@ -3,6 +3,7 @@ package fr.noltox.livestockcraft.resources;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -11,6 +12,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -63,6 +65,14 @@ class ResourceValidationTest {
 	@Test
 	void everyLanguageHasTheEnglishKeys() throws IOException {
 		assertEquals(List.of(), languageKeyErrors());
+	}
+
+	@Test
+	void everyBovineBreedKeyIsTranslated() throws IOException {
+		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
+		for (String key : BovineDomestication.BREED_TRANSLATION_KEYS) {
+			assertTrue(english.has(key), "en_us.json is missing breed translation key: " + key);
+		}
 	}
 
 	/**

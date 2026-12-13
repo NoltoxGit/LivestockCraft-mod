@@ -25,6 +25,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -79,6 +80,7 @@ import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -89,6 +91,10 @@ import java.util.OptionalInt;
 public class BovineEntity extends Animal implements GeoEntity {
 
 	private static final PathRegistry PATHS = BuiltinPathRegistry.INSTANCE;
+	/** Cached breed name components, aligned with {@link BovineDomestication#BREED_TRANSLATION_KEYS}. */
+	private static final List<Component> BREED_NAMES = BovineDomestication.BREED_TRANSLATION_KEYS.stream()
+		.<Component>map(Component::translatable)
+		.toList();
 
 	private static final EntityDataAccessor<Boolean> DATA_TAMED =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
@@ -873,6 +879,27 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	public int getStage() {
 		return entityData.get(DATA_STAGE);
+	}
+
+	/**
+	 * Localized breed name of this bovine (Aurochs, Bos taurus, Aberdeenshire Hummlies, Angus Doddie or Black Angus).
+	 * Used both as the entity's default type name (HUD mods like Jade/WTHIT, screens, death messages) and in the passport.
+	 */
+	public Component getBreedName() {
+		int breed = BovineDomestication.breedIndex(isTamed(), getStage());
+		if (breed < 0) {
+			return getType().getDescription();
+		}
+		return BREED_NAMES.get(breed);
+	}
+
+	/**
+	 * Reports the bovine's current breed as its type name when unnamed (and as the parenthesized type in HUD mods when
+	 * renamed with a name tag), instead of always falling back to the {@code livestockcraft:bovine} "Aurochs" label.
+	 */
+	@Override
+	protected Component getTypeName() {
+		return getBreedName();
 	}
 
 	public Optional<String> getPathId() {
