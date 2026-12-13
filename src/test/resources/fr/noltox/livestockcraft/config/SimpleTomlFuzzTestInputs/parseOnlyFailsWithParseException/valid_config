@@ -1,0 +1,5 @@
+# seed
+enabled = true
+[rodeo]
+speed = 1.5
+weights = [1, 2.0e3, -3,]
