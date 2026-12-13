@@ -13,4 +13,4 @@
 - [ ] Player-visible changes were tested in the dev client of both NeoForge and Fabric.
 - [ ] New tier thresholds, yields or spawn values are configurable or data-driven.
 - [ ] Datagen output is regenerated and committed, if the generators changed.
-- [ ] Documentation and lang files are updated, if needed.
+- [ ] Documentation and lang files are updated (if needed).
