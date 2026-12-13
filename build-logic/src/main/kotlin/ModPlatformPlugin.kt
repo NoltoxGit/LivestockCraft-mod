@@ -136,6 +136,8 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 			add("testRuntimeOnly", lib("junit-platform-launcher"))
 			// JSON parser for the resource validation tests (the NeoForge test classpath has no Minecraft libraries).
 			add("testImplementation", lib("gson"))
+			// @FuzzTest: replays the seed corpus during `check`; fuzzes for real with JAZZER_FUZZ=1.
+			add("testImplementation", lib("jazzer-junit"))
 		}
 		val runTests = ctx.loader is Loader.Fabric
 		// Resource validation tests read the real resource folders, not a loader's processed copy.
