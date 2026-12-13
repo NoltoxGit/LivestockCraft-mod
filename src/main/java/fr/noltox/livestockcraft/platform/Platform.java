@@ -4,6 +4,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
@@ -17,6 +18,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -55,6 +57,9 @@ public interface Platform {
 
 	/** A builder for a mod creative tab, to register in {@code CREATIVE_MODE_TAB} through {@link #register}. */
 	CreativeModeTab.Builder creativeTabBuilder();
+
+	/** Appends item stacks to a vanilla creative tab each time it is built. */
+	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items);
 
 	/** Registers a server-to-client play payload. Client receiver is registered separately on client setup if needed. */
 	<T extends CustomPacketPayload> void registerS2CPayload(CustomPacketPayload.Type<T> type,

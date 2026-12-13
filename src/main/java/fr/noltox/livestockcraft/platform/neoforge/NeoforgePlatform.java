@@ -25,6 +25,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -34,6 +35,7 @@ import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -56,6 +58,7 @@ public final class NeoforgePlatform implements Platform {
 
 	private final Map<ResourceKey<?>, DeferredRegister<?>> registers = new LinkedHashMap<>();
 	private final List<Consumer<EntityAttributeCreationEvent>> attributeListeners = new ArrayList<>();
+	private final List<Consumer<BuildCreativeModeTabContentsEvent>> creativeTabListeners = new ArrayList<>();
 	private final List<Consumer<RegisterSpawnPlacementsEvent>> spawnPlacementListeners = new ArrayList<>();
 	private final List<Consumer<List<SpawnerData>>> creatureSpawnEdits = new ArrayList<>();
 	private final List<Consumer<PayloadRegistrar>> payloadRegistrations = new ArrayList<>();
@@ -99,6 +102,7 @@ public final class NeoforgePlatform implements Platform {
 		bound = true;
 		registers.values().forEach(register -> register.register(modBus));
 		modBus.addListener(EntityAttributeCreationEvent.class, event -> attributeListeners.forEach(listener -> listener.accept(event)));
+		modBus.addListener(BuildCreativeModeTabContentsEvent.class, event -> creativeTabListeners.forEach(listener -> listener.accept(event)));
 		modBus.addListener(RegisterSpawnPlacementsEvent.class, event -> spawnPlacementListeners.forEach(listener -> listener.accept(event)));
 		modBus.addListener(RegisterPayloadHandlersEvent.class, event -> {
 			PayloadRegistrar registrar = event.registrar("1");
@@ -163,6 +167,18 @@ public final class NeoforgePlatform implements Platform {
 	@Override
 	public CreativeModeTab.Builder creativeTabBuilder() {
 		return CreativeModeTab.builder();
+	}
+
+	// Entity types and resource keys are registry singletons: identity is the intended comparison.
+	@Override
+	@SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
+	public void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items) {
+		checkNotBound();
+		creativeTabListeners.add(event -> {
+			if (event.getTabKey() == tab) {
+				event.acceptAll(items.get());
+			}
+		});
 	}
 
 	@Override
