@@ -14,6 +14,8 @@ import java.util.Optional;
  */
 public final class HerdGoal extends Goal {
 
+	/** Minimum time between player scans while waiting for a rider. */
+	private static final int SEARCH_INTERVAL_TICKS = 4;
 	/** Ticks the bovine keeps running after the rider stopped pushing it: covers jumps and short stops. */
 	private static final int GRACE_TICKS = 10;
 	/** A new path every this many ticks, so the bovine follows the rider's turns. */
@@ -26,6 +28,7 @@ public final class HerdGoal extends Goal {
 	private final BovineEntity bovine;
 	private final double speed;
 	private Optional<LivingEntity> mount = Optional.empty();
+	private long nextSearch;
 	private double dirX;
 	private double dirZ;
 	private int lostTicks;
@@ -62,6 +65,11 @@ public final class HerdGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
+		long now = bovine.level().getGameTime();
+		if (now < nextSearch) {
+			return false;
+		}
+		nextSearch = now + SEARCH_INTERVAL_TICKS;
 		mount = findMount(bovine);
 		return mount.isPresent();
 	}

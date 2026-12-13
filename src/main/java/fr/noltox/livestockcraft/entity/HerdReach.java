@@ -32,10 +32,10 @@ public final class HerdReach {
 	 * @param radius horizontal reach of the rider
 	 */
 	static boolean isPushed(double dx, double dy, double dz, double moveX, double moveZ, double radius) {
-		double speed = Math.sqrt(moveX * moveX + moveZ * moveZ);
-		return speed > MIN_SPEED
-			&& dx * dx + dz * dz <= radius * radius
-			&& Math.abs(dy) <= MAX_HEIGHT
-			&& dx * moveX + dz * moveZ >= -FLANK * speed;
+		if (Math.abs(dy) <= MAX_HEIGHT && dx * dx + dz * dz <= radius * radius) {
+			double speed = Math.sqrt(moveX * moveX + moveZ * moveZ);
+			return speed > MIN_SPEED && dx * moveX + dz * moveZ >= -FLANK * speed;
+		}
+		return false;
 	}
 }

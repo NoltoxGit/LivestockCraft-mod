@@ -342,7 +342,20 @@ public class BovineEntity extends Animal implements GeoEntity {
 		// The vanilla goal sets no flags, so it would run along any other goal: a sleeping calf would slide after its
 		// parent, and a playing calf would be pulled back to it. With MOVE, the sleep interrupts it and the play
 		// (same priority) cannot be interrupted by it, nor interrupt it.
-		FollowParentGoal followParent = new FollowParentGoal(this, 1.25);
+		FollowParentGoal followParent = new FollowParentGoal(this, 1.25) {
+			private static final int SEARCH_INTERVAL = 10;
+			private int nextSearch;
+
+			@Override
+			public boolean canUse() {
+				// Vanilla scans nearby animals even when the calf is already beside its parent.
+				if (!isBaby() || tickCount < nextSearch) {
+					return false;
+				}
+				nextSearch = tickCount + SEARCH_INTERVAL;
+				return super.canUse();
+			}
+		};
 		followParent.setFlags(EnumSet.of(Goal.Flag.MOVE));
 		goalSelector.addGoal(5, followParent);
 		goalSelector.addGoal(5, new CalfPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
