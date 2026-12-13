@@ -50,6 +50,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 	private static final int[] SLOTS_FOR_DOWN = {MeatGrinderProgress.SLOT_OUTPUT};
 	private static final String TAG_PROGRESS = "GrindProgress";
 	private static final int SOUND_INTERVAL_TICKS = 15;
+	private static final SingleRecipeInput EMPTY_INPUT = new SingleRecipeInput(ItemStack.EMPTY);
 
 	private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("grinder.idle");
 	private static final RawAnimation CRANK = RawAnimation.begin().thenLoop("grinder.crank");
@@ -62,6 +63,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 		RecipeManager.createCheck(ModRecipes.GRINDING_TYPE.get());
 
 	private int progress;
+	private SingleRecipeInput recipeInput = EMPTY_INPUT;
 	private @Nullable Item cachedParticleItem;
 	private @Nullable ItemParticleOption cachedParticleOption;
 
@@ -125,7 +127,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 			grinder.resetGrindingState(level, pos, state);
 			return;
 		}
-		SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+		SingleRecipeInput recipeInput = grinder.inputFor(input);
 		Optional<RecipeHolder<GrindingRecipe>> match = grinder.quickCheck.getRecipeFor(recipeInput, level);
 		if (match.isEmpty()) {
 			grinder.resetGrindingState(level, pos, state);
@@ -145,8 +147,17 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 		if (grinder.progress >= recipe.grindingTime()) {
 			grinder.completeOperation(level, pos, input, recipe.assemble(recipeInput, level.registryAccess()));
 		} else {
-			setChanged(level, pos, state);
+			// Progress must be saved, but only inventory changes affect comparators.
+			level.blockEntityChanged(pos);
 		}
+	}
+
+	// Reuse the slot wrapper, but keep resolving the recipe so datapack reloads take effect.
+	private SingleRecipeInput inputFor(ItemStack stack) {
+		if (recipeInput.item().isEmpty()) {
+			recipeInput = new SingleRecipeInput(stack);
+		}
+		return recipeInput;
 	}
 
 	// The next tick sees the empty input and clears the GRINDING state.
@@ -164,7 +175,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 	private void resetGrindingState(Level level, BlockPos pos, BlockState state) {
 		if (progress != 0) {
 			progress = 0;
-			setChanged(level, pos, state);
+			level.blockEntityChanged(pos);
 		}
 		if (state.getValue(MeatGrinderBlock.GRINDING)) {
 			level.setBlock(pos, state.setValue(MeatGrinderBlock.GRINDING, false), Block.UPDATE_ALL);
@@ -215,7 +226,6 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 	public ItemStack takeInput() {
 		ItemStack taken = removeItemNoUpdate(MeatGrinderProgress.SLOT_INPUT);
 		if (!taken.isEmpty()) {
-			progress = 0;
 			markDirtyAndSync();
 		}
 		return taken;
@@ -233,6 +243,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 	}
 
 	private void markDirtyAndSync() {
+		recipeInput = EMPTY_INPUT;
 		setChanged();
 		Level currentLevel = getLevel();
 		if (currentLevel != null && !currentLevel.isClientSide) {
@@ -251,6 +262,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 	@Override
 	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.loadAdditional(tag, registries);
+		recipeInput = EMPTY_INPUT;
 		items.clear();
 		ContainerHelper.loadAllItems(tag, items, registries);
 		progress = Math.max(0, tag.getInt(TAG_PROGRESS));
@@ -326,6 +338,10 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 
 	@Override
 	public ItemStack removeItemNoUpdate(int slot) {
+		if (slot == MeatGrinderProgress.SLOT_INPUT) {
+			recipeInput = EMPTY_INPUT;
+			progress = 0;
+		}
 		return ContainerHelper.takeItem(items, slot);
 	}
 
