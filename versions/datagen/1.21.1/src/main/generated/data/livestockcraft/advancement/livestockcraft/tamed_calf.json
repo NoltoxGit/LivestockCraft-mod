@@ -1,0 +1,38 @@
+{
+  "parent": "livestockcraft:livestockcraft/root",
+  "criteria": {
+    "bred_tamed_calf": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{Tamed:1b}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.tamed_calf.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:aurochs_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.tamed_calf.title"
+    }
+  },
+  "requirements": [
+    [
+      "bred_tamed_calf"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

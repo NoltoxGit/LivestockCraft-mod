@@ -16,6 +16,7 @@ import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
 import fr.noltox.livestockcraft.rodeo.RodeoPrompt;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -670,6 +671,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 			if (!level().isClientSide) {
 				usePlayerItem(player, hand, stack);
 				tame();
+				// Not a TamableAnimal, so vanilla never fires the tame_animal criterion for us.
+				if (player instanceof ServerPlayer serverPlayer) {
+					CriteriaTriggers.TAME_ANIMAL.trigger(serverPlayer, this);
+				}
 			}
 			return InteractionResult.sidedSuccess(level().isClientSide);
 		}

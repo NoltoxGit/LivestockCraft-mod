@@ -76,5 +76,15 @@
   "livestockcraft.rodeo.toast.newRecordTitle": "Nouveau record rodéo !",
   "livestockcraft.rodeo.toast.finishedTitle": "Rodéo terminé !",
   "livestockcraft.rodeo.toast.newRecordSubtitle": "Temps : %s",
-  "livestockcraft.rodeo.toast.finishedSubtitle": "%s • %s"
+  "livestockcraft.rodeo.toast.finishedSubtitle": "%s • %s",
+  "advancements.livestockcraft.root.title": "Début de l'élevage",
+  "advancements.livestockcraft.root.description": "Apprivoiser un aurochs sauvage avec du blé. Il était beaucoup moins aimable il y a une seconde",
+  "advancements.livestockcraft.tamed_calf.title": "Heureux événement",
+  "advancements.livestockcraft.tamed_calf.description": "Faire naître un veau de deux bovins apprivoisés",
+  "advancements.livestockcraft.fully_domesticated.title": "La crème de la crème",
+  "advancements.livestockcraft.fully_domesticated.description": "Faire naître un veau domestiqué à 100 %. Son ancêtre vous chargeait, souvenez-vous",
+  "advancements.livestockcraft.accessory.title": "Top-modèle des prés",
+  "advancements.livestockcraft.accessory.description": "Mettre un accessoire à un bovin. La fashion week commence au pâturage",
+  "advancements.livestockcraft.rodeo.title": "Prendre le taureau par les cornes",
+  "advancements.livestockcraft.rodeo.description": "Lancer un rodéo avec une corde de rodéo. Accrochez-vous !"
 }

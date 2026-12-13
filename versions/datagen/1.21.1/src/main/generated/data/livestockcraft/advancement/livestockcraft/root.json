@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "tamed_aurochs": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "background": "minecraft:textures/gui/advancements/backgrounds/husbandry.png",
+    "description": {
+      "translate": "advancements.livestockcraft.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "tamed_aurochs"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
