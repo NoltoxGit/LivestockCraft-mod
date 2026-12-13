@@ -11,7 +11,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -133,7 +132,7 @@ public final class ConfigFile {
 			# changes its look and its yields.
 
 			# How much a calf gains at birth, in steps of 5%%, over the average rate of its two parents.
-			# Example with 1: parents at 20%% and 30%% (average 25%%) give a calf at 30%%.
+			# With 1 step, two parents at 25%% give a calf at 30%%.
 			# 0 means breeding never raises the rate. Range: 0 to %d. Default: 1
 			stepsGainedPerBirth = %d
 
@@ -161,7 +160,7 @@ public final class ConfigFile {
 			# Range: 0.0 to %s. Default: 1.0
 			bovineSpawnWeightMultiplier = %s
 
-			# true = vanilla cows spawn half as often where bovines spawn, so there are not more cattle overall.
+			# true = halve the vanilla cow spawn weight where bovines spawn.
 			# false = vanilla cows spawn as usual, next to the bovines. Default: false
 			reduceVanillaCowWeight = %s
 			""".formatted(
@@ -186,7 +185,10 @@ public final class ConfigFile {
 	}
 
 	private static void write(Path file, LivestockCraftConfig config) throws IOException {
-		Files.createDirectories(file.getParent());
+		Path parent = file.getParent();
+		if (parent != null) {
+			Files.createDirectories(parent);
+		}
 		Path temp = file.resolveSibling(FILE_NAME + ".tmp");
 		Files.writeString(temp, render(config), StandardCharsets.UTF_8);
 		Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
@@ -195,7 +197,6 @@ public final class ConfigFile {
 	/** Typed access to parsed values; records a warning and falls back to the default on any problem. */
 	private static final class Values {
 		private final Map<String, Object> values;
-		private final Set<String> used = new HashSet<>();
 		private final List<String> warnings = new ArrayList<>();
 		private boolean needsRewrite;
 
@@ -204,7 +205,6 @@ public final class ConfigFile {
 		}
 
 		private @Nullable Object raw(String key) {
-			used.add(key);
 			Object value = values.get(key);
 			if (value == null) {
 				needsRewrite = true;
@@ -259,7 +259,7 @@ public final class ConfigFile {
 
 		void warnUnknownKeys() {
 			for (String key : values.keySet()) {
-				if (!used.contains(key) && !KNOWN_KEYS.contains(key)) {
+				if (!KNOWN_KEYS.contains(key)) {
 					warnings.add(key + " is not a known option and is ignored");
 				}
 			}
