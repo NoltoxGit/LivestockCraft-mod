@@ -16,12 +16,24 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
 
 import java.util.List;
 
 import java.util.function.Supplier;
 
 public final class ModItems {
+
+	/**
+	 * Domesticated bovine spawn egg model overrides, in {@code custom_model_data} order starting at {@code 1}.
+	 * Wild and tamed Aurochs both use the base {@link #AUROCHS_SPAWN_EGG} model ({@code 0}).
+	 */
+	public static final List<String> BOVINE_SPAWN_EGG_VARIANTS = List.of(
+		"bos_taurus",
+		"aberdeenshire_hummlies",
+		"angus_doddie",
+		"black_angus"
+	);
 
 	/** Spawns a wild Aurochs. White colors: the egg has its own texture, so the vanilla tint must be neutral. */
 	public static final Supplier<Item> AUROCHS_SPAWN_EGG = LivestockCraft.xplat().register(
@@ -149,6 +161,10 @@ public final class ModItems {
 		ItemStack stack = new ItemStack(AUROCHS_SPAWN_EGG.get());
 		stack.set(DataComponents.ITEM_NAME, Component.translatable("item.livestockcraft." + variant + "_spawn_egg"));
 		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate)));
+		int modelData = BOVINE_SPAWN_EGG_VARIANTS.indexOf(variant) + 1;
+		if (modelData > 0) {
+			stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(modelData));
+		}
 		return stack;
 	}
 }
