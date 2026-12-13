@@ -441,6 +441,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 			if (isInRodeo() && onGround() && tickCount % 6 == 0) {
 				raiseBodyDust();
 			}
+		} else if (isInRodeo() && isNoAi()) {
+			// NoAI stops customServerAiStep, including the ride timer and dismount checks.
+			rodeo.cancel(true);
 		}
 	}
 
@@ -1048,7 +1051,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	/** Starts a rodeo ride with {@code player} mounted on this domesticated adult bovine. Server side only. */
 	public void startRodeo(ServerPlayer player) {
-		if (!level().isClientSide && isTamed() && !isBaby() && !isInRodeo() && !isVehicle() && isAlive()) {
+		if (!level().isClientSide && !isNoAi() && isTamed() && !isBaby() && !isInRodeo() && !isVehicle() && isAlive()) {
 			rodeo.start(player);
 		}
 	}
