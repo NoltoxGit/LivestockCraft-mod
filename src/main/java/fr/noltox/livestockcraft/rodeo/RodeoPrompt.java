@@ -37,6 +37,11 @@ public enum RodeoPrompt {
 		return VALUES.length;
 	}
 
+	/** Returns a prompt in declaration order without copying the array on each client tick. */
+	public static RodeoPrompt atIndex(int index) {
+		return VALUES[index];
+	}
+
 	/** Resolves an id received over the network, or {@code null} if out of range. */
 	public static @Nullable RodeoPrompt fromId(int id) {
 		for (RodeoPrompt prompt : VALUES) {

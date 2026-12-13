@@ -39,7 +39,6 @@ public final class RodeoClientState {
 	private static RodeoPrompt currentPrompt = RodeoPrompt.FORWARD;
 	private static int promptWindowMs = 1000;
 	private static double smoothPromptRemainingMs = 1000.0;
-	private static int combo;
 	private static int mountGraceTicks;
 	private static long lastUpdateNanos;
 	private static int feedbackKind = FEEDBACK_NONE;
@@ -123,8 +122,7 @@ public final class RodeoClientState {
 			return;
 		}
 
-		boolean wasActive = active;
-		if (!wasActive) {
+		if (!active || bovineId != payload.bovineId()) {
 			snapshotKeys(minecraft.options);
 			mountGraceTicks = MOUNT_GRACE_TICKS;
 			smoothElapsedMs = payload.elapsedMs();
@@ -148,11 +146,10 @@ public final class RodeoClientState {
 		}
 		promptWindowMs = Math.max(1, payload.promptWindowMs());
 		smoothPromptRemainingMs = payload.promptRemainingMs();
-		combo = payload.combo();
 		lastUpdateNanos = System.nanoTime();
 
 		if (event == RodeoSyncPayload.EVENT_HIT) {
-			float pitch = Mth.clamp(0.9F + combo * 0.08F, 0.9F, 1.8F);
+			float pitch = Mth.clamp(0.9F + payload.combo() * 0.08F, 0.9F, 1.8F);
 			playUiSound(minecraft, SoundEvents.EXPERIENCE_ORB_PICKUP, pitch, 0.45F);
 			feedbackKind = FEEDBACK_HIT;
 			feedbackUntilNanos = lastUpdateNanos + HIT_FEEDBACK_NANOS;
@@ -172,6 +169,9 @@ public final class RodeoClientState {
 			clear();
 			return;
 		}
+		if (minecraft.isPaused()) {
+			return;
+		}
 		if (mountGraceTicks > 0) {
 			mountGraceTicks--;
 		} else if (!(minecraft.player.getVehicle() instanceof BovineEntity bovine)
@@ -180,15 +180,12 @@ public final class RodeoClientState {
 			clear();
 			return;
 		}
-		if (minecraft.isPaused()) {
-			return;
-		}
 
-		RodeoPrompt[] prompts = RodeoPrompt.values();
-		for (int i = 0; i < prompts.length; i++) {
-			boolean down = keyMappingFor(minecraft.options, prompts[i]).isDown();
+		for (int i = 0; i < RodeoPrompt.count(); i++) {
+			RodeoPrompt prompt = RodeoPrompt.atIndex(i);
+			boolean down = keyMappingFor(minecraft.options, prompt).isDown();
 			if (minecraft.screen == null && down && !PREV_KEY_DOWN[i]) {
-				ModNetworking.sendRodeoInput(prompts[i]);
+				ModNetworking.sendRodeoInput(prompt);
 			}
 			PREV_KEY_DOWN[i] = down;
 		}
@@ -219,9 +216,8 @@ public final class RodeoClientState {
 	}
 
 	private static void snapshotKeys(Options options) {
-		RodeoPrompt[] prompts = RodeoPrompt.values();
-		for (int i = 0; i < prompts.length; i++) {
-			PREV_KEY_DOWN[i] = keyMappingFor(options, prompts[i]).isDown();
+		for (int i = 0; i < RodeoPrompt.count(); i++) {
+			PREV_KEY_DOWN[i] = keyMappingFor(options, RodeoPrompt.atIndex(i)).isDown();
 		}
 	}
 
@@ -235,7 +231,6 @@ public final class RodeoClientState {
 		smoothElapsedMs = 0.0;
 		smoothGrip = 1.0;
 		gripDrainPerSec = 0.0F;
-		combo = 0;
 		mountGraceTicks = 0;
 		feedbackKind = FEEDBACK_NONE;
 		urgentSoundPlayedForPrompt = false;
