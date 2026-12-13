@@ -13,7 +13,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -113,17 +112,7 @@ public final class ModItems {
 	}
 
 	public static void init() {
-		LivestockCraft.xplat().addToCreativeTab(CreativeModeTabs.SPAWN_EGGS, ModItems::bovineSpawnEggs);
-		LivestockCraft.xplat().addToCreativeTab(CreativeModeTabs.FOOD_AND_DRINKS, () -> List.of(
-			new ItemStack(TOUGH_BEEF.get()),
-			new ItemStack(COOKED_TOUGH_BEEF.get()),
-			new ItemStack(BEEF_PATTY.get()),
-			new ItemStack(COOKED_BEEF_PATTY.get()),
-			new ItemStack(PRIME_BEEF.get()),
-			new ItemStack(COOKED_PRIME_BEEF.get())
-		));
-		LivestockCraft.xplat().addToCreativeTab(CreativeModeTabs.FUNCTIONAL_BLOCKS,
-			() -> List.of(new ItemStack(MEAT_GRINDER.get())));
+		// Loading this class runs the registrations above.
 	}
 
 	private static List<ItemStack> bovineSpawnEggs() {
