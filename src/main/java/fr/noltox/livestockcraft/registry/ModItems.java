@@ -135,19 +135,25 @@ public final class ModItems {
 		// Loading this class runs the registrations above.
 	}
 
+	/** Returns the creative spawn egg matching a bovine's tamed state and domestication stage. */
+	public static ItemStack bovineSpawnEggFor(boolean tamed, int stage) {
+		int eggStage = BovineDomestication.spawnEggStage(tamed, stage);
+		if (eggStage == 0) {
+			return new ItemStack(AUROCHS_SPAWN_EGG.get());
+		}
+		String variant = BOVINE_SPAWN_EGG_VARIANTS.get(eggStage - 1).variant();
+		int rate = BovineDomestication.STAGE_THRESHOLDS.get(eggStage);
+		return bovineSpawnEgg(variant, rate, eggStage);
+	}
+
 	private static List<ItemStack> bovineSpawnEggs() {
-		int tamedRate = BovineDomestication.STAGE_THRESHOLDS.get(1);
-		int bosTaurusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BOS_TAURUS_STAGE);
-		int aberdeenshireHummliesRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE);
-		int angusDoddieRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.ANGUS_DODDIE_STAGE);
-		int blackAngusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BLACK_ANGUS_STAGE);
 		return List.of(
-			new ItemStack(AUROCHS_SPAWN_EGG.get()),
-			bovineSpawnEgg("tamed_aurochs", tamedRate),
-			bovineSpawnEgg("bos_taurus", bosTaurusRate),
-			bovineSpawnEgg("aberdeenshire_hummlies", aberdeenshireHummliesRate),
-			bovineSpawnEgg("angus_doddie", angusDoddieRate),
-			bovineSpawnEgg("black_angus", blackAngusRate)
+			bovineSpawnEggFor(false, 0),
+			bovineSpawnEggFor(true, 1),
+			bovineSpawnEggFor(true, BovineDomestication.BOS_TAURUS_STAGE),
+			bovineSpawnEggFor(true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE),
+			bovineSpawnEggFor(true, BovineDomestication.ANGUS_DODDIE_STAGE),
+			bovineSpawnEggFor(true, BovineDomestication.BLACK_ANGUS_STAGE)
 		);
 	}
 
@@ -165,16 +171,11 @@ public final class ModItems {
 		);
 	}
 
-	private static ItemStack bovineSpawnEgg(String variant, int rate) {
+	private static ItemStack bovineSpawnEgg(String variant, int rate, int customModelData) {
 		ItemStack stack = new ItemStack(AUROCHS_SPAWN_EGG.get());
 		stack.set(DataComponents.ITEM_NAME, Component.translatable("item.livestockcraft." + variant + "_spawn_egg"));
 		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate)));
-		for (int i = 0; i < BOVINE_SPAWN_EGG_VARIANTS.size(); i++) {
-			if (BOVINE_SPAWN_EGG_VARIANTS.get(i).variant().equals(variant)) {
-				stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(i + 1));
-				break;
-			}
-		}
+		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(customModelData));
 		return stack;
 	}
 }

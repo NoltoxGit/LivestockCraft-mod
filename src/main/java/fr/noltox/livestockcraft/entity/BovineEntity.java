@@ -12,6 +12,7 @@ import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.domestication.PathRegistry;
 import fr.noltox.livestockcraft.menu.BovineInventoryMenu;
 import fr.noltox.livestockcraft.registry.ModEntities;
+import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
@@ -900,6 +901,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	protected Component getTypeName() {
 		return getBreedName();
+	}
+
+	@Override
+	public ItemStack getPickResult() {
+		return ModItems.bovineSpawnEggFor(isTamed(), getStage());
 	}
 
 	public Optional<String> getPathId() {
