@@ -374,7 +374,6 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(fullyDomesticated))))
 				.save(output, id("fully_domesticated"));
 
-			// shortcut: misses accessories put on through the accessory screen; add a custom criterion if players ask.
 			Advancement.Builder.advancement().parent(root)
 				.display(ModItems.FLOWER_CROWN.get(), title("accessory"), description("accessory"), null,
 					AdvancementType.TASK, true, true, false)

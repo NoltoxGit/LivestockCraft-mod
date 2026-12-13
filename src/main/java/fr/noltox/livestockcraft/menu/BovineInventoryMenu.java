@@ -4,6 +4,8 @@ import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.accessory.BovineAccessories;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.registry.ModMenus;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -64,8 +66,10 @@ public class BovineInventoryMenu extends AbstractContainerMenu {
 				@Override
 				public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
 					super.setByPlayer(newStack, oldStack);
-					if (!newStack.isEmpty() && bovine != null && !bovine.level().isClientSide) {
+					if (!newStack.isEmpty() && !ItemStack.matches(newStack, oldStack)
+						&& bovine != null && playerInventory.player instanceof ServerPlayer player) {
 						bovine.playSound(SoundEvents.LLAMA_SWAG.value(), 1.0F, 1.0F);
+						CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(player, newStack, bovine);
 					}
 				}
 			});

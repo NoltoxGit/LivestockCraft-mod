@@ -698,19 +698,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 			return InteractionResult.sidedSuccess(level().isClientSide);
 		}
 		if (canWearAccessories()) {
-			if (player.isSecondaryUseActive()) {
-				openAccessoryInventory(player);
-				return InteractionResult.sidedSuccess(level().isClientSide);
+			if (player.isSecondaryUseActive() || (stack.isEmpty() && hand == InteractionHand.MAIN_HAND)) {
+				return openAccessoryInventory(player);
 			}
 			Optional<AccessorySlot> accessorySlot = BovineAccessories.slotFor(stack);
 			if (accessorySlot.isPresent()) {
 				if (!tryEquipAccessory(player, stack, accessorySlot.get())) {
-					openAccessoryInventory(player);
+					return openAccessoryInventory(player);
 				}
-				return InteractionResult.sidedSuccess(level().isClientSide);
-			}
-			if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
-				openAccessoryInventory(player);
 				return InteractionResult.sidedSuccess(level().isClientSide);
 			}
 		}
@@ -783,13 +778,15 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return true;
 	}
 
-	private void openAccessoryInventory(Player player) {
+	private InteractionResult openAccessoryInventory(Player player) {
 		if (player instanceof ServerPlayer serverPlayer) {
 			LivestockCraft.xplat().openEntityMenu(serverPlayer,
 				new SimpleMenuProvider((syncId, inv, p) -> new BovineInventoryMenu(syncId, inv, accessories, this),
 					getDisplayName()),
 				getId());
 		}
+		// Opening the menu with an accessory in hand must not count as equipping it.
+		return InteractionResult.SUCCESS_NO_ITEM_USED;
 	}
 
 	@Override
@@ -1139,7 +1136,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 				int slot = entry.getByte(TAG_SLOT) & 255;
 				if (slot < AccessorySlot.COUNT) {
 					ItemStack stack = ItemStack.parse(registryAccess(), entry).orElse(ItemStack.EMPTY);
-					if (BovineAccessories.accepts(AccessorySlot.VALUES.get(slot), stack)) {
+					// Tags govern new insertions. Keep existing equipment recoverable after a datapack change.
+					if (!stack.isEmpty()) {
 						accessories.setItem(slot, stack);
 					}
 				}
