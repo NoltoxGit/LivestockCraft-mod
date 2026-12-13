@@ -25,14 +25,22 @@ import java.util.function.Supplier;
 public final class ModItems {
 
 	/**
-	 * Domesticated bovine spawn egg model overrides, in {@code custom_model_data} order starting at {@code 1}.
-	 * Wild and tamed Aurochs both use the base {@link #AUROCHS_SPAWN_EGG} model ({@code 0}).
+	 * One model override on {@link #AUROCHS_SPAWN_EGG}: {@code variant} is the model/translation stem and
+	 * {@code texture} is the file stem under {@code textures/item/spawn_egg/}.
 	 */
-	public static final List<String> BOVINE_SPAWN_EGG_VARIANTS = List.of(
-		"bos_taurus",
-		"aberdeenshire_hummlies",
-		"angus_doddie",
-		"black_angus"
+	public record SpawnEggVariant(String variant, String texture) {
+	}
+
+	/**
+	 * Tamed and domesticated bovine spawn egg model overrides, in {@code custom_model_data} order starting at {@code 1}
+	 * (matching stages 1..5). Wild Aurochs uses the base {@link #AUROCHS_SPAWN_EGG} model ({@code 0}).
+	 */
+	public static final List<SpawnEggVariant> BOVINE_SPAWN_EGG_VARIANTS = List.of(
+		new SpawnEggVariant("tamed_aurochs", "aurochs"),
+		new SpawnEggVariant("bos_taurus", "bos_taurus"),
+		new SpawnEggVariant("aberdeenshire_hummlies", "aberdeenshire_hummlies"),
+		new SpawnEggVariant("angus_doddie", "angus_doddie"),
+		new SpawnEggVariant("black_angus", "black_angus")
 	);
 
 	/** Spawns a wild Aurochs. White colors: the egg has its own texture, so the vanilla tint must be neutral. */
@@ -161,9 +169,11 @@ public final class ModItems {
 		ItemStack stack = new ItemStack(AUROCHS_SPAWN_EGG.get());
 		stack.set(DataComponents.ITEM_NAME, Component.translatable("item.livestockcraft." + variant + "_spawn_egg"));
 		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate)));
-		int modelData = BOVINE_SPAWN_EGG_VARIANTS.indexOf(variant) + 1;
-		if (modelData > 0) {
-			stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(modelData));
+		for (int i = 0; i < BOVINE_SPAWN_EGG_VARIANTS.size(); i++) {
+			if (BOVINE_SPAWN_EGG_VARIANTS.get(i).variant().equals(variant)) {
+				stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(i + 1));
+				break;
+			}
 		}
 		return stack;
 	}

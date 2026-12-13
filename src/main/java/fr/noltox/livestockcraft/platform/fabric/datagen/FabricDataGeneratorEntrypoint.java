@@ -307,17 +307,17 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		}
 
 		private static void bovineSpawnEggModels(ItemModelGenerators generator) {
-			List<String> variants = ModItems.BOVINE_SPAWN_EGG_VARIANTS;
-			for (String variant : variants) {
+			List<ModItems.SpawnEggVariant> variants = ModItems.BOVINE_SPAWN_EGG_VARIANTS;
+			for (ModItems.SpawnEggVariant entry : variants) {
 				ModelTemplates.FLAT_ITEM.create(
-					LivestockCraft.id("item/" + variant + "_spawn_egg"),
-					TextureMapping.layer0(LivestockCraft.id("item/spawn_egg/" + variant + "_spawn_egg")),
+					LivestockCraft.id("item/" + entry.variant() + "_spawn_egg"),
+					TextureMapping.layer0(LivestockCraft.id("item/spawn_egg/" + entry.texture() + "_spawn_egg")),
 					generator.output
 				);
 			}
 			ModelTemplates.FLAT_ITEM.create(
 				ModelLocationUtils.getModelLocation(ModItems.AUROCHS_SPAWN_EGG.get()),
-				TextureMapping.layer0(LivestockCraft.id("item/spawn_egg/aurochs_spawn_egg")),
+				TextureMapping.layer0(LivestockCraft.id("item/spawn_egg/aurochs_wild_spawn_egg")),
 				generator.output,
 				(modelLocation, textures) -> {
 					JsonObject json = ModelTemplates.FLAT_ITEM.createBaseTemplate(modelLocation, textures);
@@ -327,7 +327,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 						predicate.addProperty("custom_model_data", i + 1);
 						JsonObject override = new JsonObject();
 						override.add("predicate", predicate);
-						override.addProperty("model", LivestockCraft.id("item/" + variants.get(i) + "_spawn_egg").toString());
+						override.addProperty("model", LivestockCraft.id("item/" + variants.get(i).variant() + "_spawn_egg").toString());
 						overrides.add(override);
 					}
 					json.add("overrides", overrides);
