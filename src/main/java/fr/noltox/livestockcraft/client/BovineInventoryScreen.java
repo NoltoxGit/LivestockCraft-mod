@@ -21,9 +21,6 @@ public class BovineInventoryScreen extends AbstractContainerScreen<BovineInvento
 	private static final int SLOT_ICON_U = 176;
 	private static final int SLOT_ICON_SIZE = 16;
 
-	private float xMouse;
-	private float yMouse;
-
 	public BovineInventoryScreen(BovineInventoryMenu menu, Inventory playerInventory, Component title) {
 		super(menu, playerInventory, title);
 		this.imageWidth = 176;
@@ -32,8 +29,6 @@ public class BovineInventoryScreen extends AbstractContainerScreen<BovineInvento
 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		this.xMouse = mouseX;
-		this.yMouse = mouseY;
 		super.render(graphics, mouseX, mouseY, partialTick);
 		this.renderTooltip(graphics, mouseX, mouseY);
 	}
@@ -55,7 +50,7 @@ public class BovineInventoryScreen extends AbstractContainerScreen<BovineInvento
 		if (bovine != null) {
 			InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
 				left + 30, top + 18, left + 168, top + 70,
-				ENTITY_SCALE, 0.0625F, xMouse, yMouse, bovine);
+				ENTITY_SCALE, 0.0625F, mouseX, mouseY, bovine);
 		}
 	}
 

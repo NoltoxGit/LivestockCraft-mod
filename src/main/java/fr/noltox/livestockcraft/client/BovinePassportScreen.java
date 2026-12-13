@@ -75,7 +75,8 @@ public class BovinePassportScreen extends Screen {
 		int rate = bovine.getRate();
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", bovine.getBreedName()), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.domestication", rate), x, y);
-		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.status", rate > 0 ? STATUS_DOMESTICATED : STATUS_WILD), x, y);
+		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.status",
+			bovine.isTamed() ? STATUS_DOMESTICATED : STATUS_WILD), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.age", bovine.isBaby() ? AGE_JUVENILE : AGE_ADULT), x, y);
 		int bestRodeoMs = bovine.getBestRodeoTimeMs();
 		if ((bovine.isTamed() && !bovine.isBaby()) || bestRodeoMs > 0) {

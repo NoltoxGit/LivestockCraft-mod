@@ -54,8 +54,8 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 			return calf ? baby : wild;
 		}
 		List<Look> looks = calf ? tamedCalves : tamedAdults;
-		// The stage is synced from the server: clamp it so a stage without a look falls back to the last one.
-		return looks.get(Math.min(animatable.getStage(), looks.size() - 1));
+		// Clamp the server-synced stage to the available models.
+		return looks.get(Math.clamp(animatable.getStage(), 0, looks.size() - 1));
 	}
 
 	@Override
@@ -86,6 +86,9 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 			return;
 		}
 		EntityModelData data = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+		if (data == null) {
+			return;
+		}
 		float pitch = data.headPitch() * Mth.DEG_TO_RAD;
 		float yaw = data.netHeadYaw() * Mth.DEG_TO_RAD;
 		if (animatable.isStriking()) {
