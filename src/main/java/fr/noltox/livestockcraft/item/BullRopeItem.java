@@ -25,7 +25,7 @@ public class BullRopeItem extends Item {
 		if (!(target instanceof BovineEntity bovine)) {
 			return InteractionResult.PASS;
 		}
-		if (!bovine.isAlive() || bovine.isInRodeo() || bovine.isVehicle() || player.isPassenger()) {
+		if (!bovine.isAlive() || bovine.isNoAi() || bovine.isInRodeo() || bovine.isVehicle() || player.isPassenger()) {
 			return InteractionResult.PASS;
 		}
 		if (!LivestockCraft.config().rodeo().enabled()) {

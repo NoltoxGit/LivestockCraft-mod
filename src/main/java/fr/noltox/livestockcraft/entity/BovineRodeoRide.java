@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.IntUnaryOperator;
 
 /**
  * Server side state of a bovine's rodeo ride: the session, its rider, and the love time paused while riding. Only the
@@ -36,10 +37,12 @@ final class BovineRodeoRide {
 	private static final class Active {
 		final RodeoSession session;
 		final ServerPlayer rider;
+		final IntUnaryOperator randomInt;
 		int syncCooldown = SYNC_INTERVAL_TICKS;
 
-		Active(RodeoSession session, ServerPlayer rider) {
-			this.session = session;
+		Active(BovineEntity bovine, ServerPlayer rider) {
+			randomInt = bovine.getRandom()::nextInt;
+			session = new RodeoSession(bovine.getRate(), LivestockCraft.config().rodeo().difficultyMultiplier(), randomInt);
 			this.rider = rider;
 		}
 	}
@@ -62,9 +65,7 @@ final class BovineRodeoRide {
 			bovine.setInLoveTime(0);
 		}
 		bovine.calmForRodeo();
-		RodeoSession session = new RodeoSession(bovine.getRate(), LivestockCraft.config().rodeo().difficultyMultiplier(),
-			bovine.getRandom()::nextInt);
-		Active ride = new Active(session, player);
+		Active ride = new Active(bovine, player);
 		active = Optional.of(ride);
 		bovine.setInRodeo(true);
 		bovine.playSound(SoundEvents.LEASH_KNOT_PLACE, 1.0F, 1.0F);
@@ -78,9 +79,10 @@ final class BovineRodeoRide {
 		if (ride.isEmpty()) {
 			return;
 		}
-		switch (ride.get().session.handleInput(prompt, bovine.getRandom()::nextInt)) {
-			case HIT -> sync(ride.get(), RodeoSyncPayload.EVENT_HIT);
-			case MISS -> miss(ride.get());
+		Active current = ride.get();
+		switch (current.session.handleInput(prompt, current.randomInt)) {
+			case HIT -> sync(current, RodeoSyncPayload.EVENT_HIT);
+			case MISS -> miss(current);
 			case BUCKED -> endBucked();
 			default -> { }
 		}
@@ -117,7 +119,7 @@ final class BovineRodeoRide {
 			cancel(true);
 			return;
 		}
-		RodeoSession.Outcome outcome = ride.session.tick(bovine.getRandom()::nextInt);
+		RodeoSession.Outcome outcome = ride.session.tick(ride.randomInt);
 		if (outcome == RodeoSession.Outcome.BUCKED) {
 			endBucked();
 		} else if (outcome == RodeoSession.Outcome.TIMEOUT) {
