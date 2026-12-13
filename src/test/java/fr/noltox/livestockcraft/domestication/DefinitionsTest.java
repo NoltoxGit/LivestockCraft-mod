@@ -102,4 +102,25 @@ class DefinitionsTest {
 		assertEquals("cold", Climate.COLD.id());
 		assertTrue(Family.byId("BEEF").isEmpty());
 	}
+
+	@Test
+	void breedIndexMatchesTamedAndStage() {
+		assertEquals(-1, BovineDomestication.breedIndex(false, 0));
+		assertEquals(-1, BovineDomestication.breedIndex(false, BovineDomestication.BLACK_ANGUS_STAGE));
+		assertEquals(-1, BovineDomestication.breedIndex(true, -1));
+		assertEquals(-1, BovineDomestication.breedIndex(true, 0));
+		assertEquals(-1, BovineDomestication.breedIndex(true, 1));
+		assertEquals(0, BovineDomestication.breedIndex(true, BovineDomestication.BOS_TAURUS_STAGE));
+		assertEquals(1, BovineDomestication.breedIndex(true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE));
+		assertEquals(2, BovineDomestication.breedIndex(true, BovineDomestication.ANGUS_DODDIE_STAGE));
+		assertEquals(3, BovineDomestication.breedIndex(true, BovineDomestication.BLACK_ANGUS_STAGE));
+		assertEquals(BovineDomestication.BREED_TRANSLATION_KEYS.size() - 1,
+			BovineDomestication.breedIndex(true, 99));
+		assertEquals(List.of(
+			"livestockcraft.breed.bos_taurus",
+			"livestockcraft.breed.aberdeenshire_hummlies",
+			"livestockcraft.breed.angus_doddie",
+			"livestockcraft.breed.black_angus"),
+			BovineDomestication.BREED_TRANSLATION_KEYS);
+	}
 }
