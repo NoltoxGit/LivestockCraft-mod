@@ -68,6 +68,27 @@ class ResourceValidationTest {
 	}
 
 	@Test
+	void savedCalfEggsKeepTheirTranslatedNames() throws IOException {
+		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
+		for (String breed : List.of("aurochs", "tamed_aurochs", "bos_taurus", "aberdeenshire_hummlies",
+			"angus_doddie", "black_angus")) {
+			String key = "item.livestockcraft." + breed + "_calf_spawn_egg";
+			assertTrue(english.has(key), "Missing item name stored in older worlds: " + key);
+		}
+	}
+
+	@Test
+	void everyGeneratedItemTagIsTranslated() throws IOException {
+		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
+		Path tags = GENERATED.resolve("data").resolve(NAMESPACE).resolve("tags/item");
+		for (Path tag : files(tags, ".json")) {
+			String name = tags.relativize(tag).toString().replace('\\', '.').replace('/', '.');
+			String key = "tag.item." + NAMESPACE + "." + name.substring(0, name.length() - ".json".length());
+			assertTrue(english.has(key), "Missing item tag translation: " + key);
+		}
+	}
+
+	@Test
 	void everyBovineBreedKeyIsTranslated() throws IOException {
 		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
 		for (String key : BovineDomestication.BREED_TRANSLATION_KEYS) {
