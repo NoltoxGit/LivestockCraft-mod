@@ -7,6 +7,72 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.50.6-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.5-alpha...v26.50.6-alpha) - 2026-12-13
+
+### ✨ Features
+
+- Add tough beef, prime beef and the meat grinder ([6daf03f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6daf03f71ce82ef5c25355d60e0629b73cbdaef5))
+- Add LivestockCraft advancement tab with humorous milestones ([9754f17](https://github.com/NoltoxGit/LivestockCraft-mod/commit/9754f176ca2244ce35ca5653543f7922edad81a5))
+- Return matching breed spawn egg on middle-click pick-block ([b50402b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b50402b1861761afd69ecf6f839856da0d3d360a))
+
+### 🐛 Bug fixes
+
+- Report each bovine's breed name as its entity type name ([58ba040](https://github.com/NoltoxGit/LivestockCraft-mod/commit/58ba04023b1c77103ba6cff5087e02014c7c2623))
+- Stop bovine accessories from being fitted twice after a reload ([a7a3529](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a7a35296a69d186e0fbe0467efb4dc5bbdef4c2c))
+- Keep equipped items and reward only real accessory changes ([6947f67](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6947f67668fdf5a1f05542421f0d5bda151b52b3))
+- End rodeo rides safely on disconnect or disabled AI ([3137be5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/3137be509d196f2227b1e7bd33821acec46fb08f))
+- Preserve spawn egg and creative tab APIs for existing addons ([a41ded6](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a41ded679c45f40ac105b629bb7cad7cce8ebb4f))
+
+### ⚡ Performance
+
+- Limit repeated calf pathfinding and herd checks ([21f7c33](https://github.com/NoltoxGit/LivestockCraft-mod/commit/21f7c338283f5c3a3d685b4f566dfb06d8bc258d))
+- Avoid redundant grinder allocations and comparator updates ([7cb2e99](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7cb2e99eaf1f6c22c84e180df9c68adc73f1b758))
+- Reuse fitted accessory geometry across matching bovines ([bf79ae0](https://github.com/NoltoxGit/LivestockCraft-mod/commit/bf79ae02fa7781f229e4a27912f2cc5099201e9b))
+- Reduce rodeo HUD allocations and preserve paused ride state ([a763dd3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a763dd32e0baa27c6fbf6b902f867d0262e94906))
+
+### 🎨 Models, textures and assets
+
+- Update meat grinder geometry and textures ([a8ca5b0](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a8ca5b050b9a794bbc6424c6918807129b638a34))
+- Update meat grinder texture ([0982472](https://github.com/NoltoxGit/LivestockCraft-mod/commit/0982472f6617a6a19b462971e69a32e794e7c8ef))
+- Update bovine accessory textures ([d23d48d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d23d48d8f7ddcf6c46d2ed9ea07466b7246418e9))
+- Update bovine passport GUI ([1c312d5](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1c312d5eac0eff278ac1c06e9cc6028e1b93de47))
+- Align bovine passport text with the updated GUI texture ([dde482c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/dde482cd6df1fed8036f135804fff37a5870be47))
+- Stop the flower crown flickering on the Aberdeenshire Hummlies tuft ([53dfacf](https://github.com/NoltoxGit/LivestockCraft-mod/commit/53dfacfe7311fdc03a7e1f18e3d700d65543c316))
+- Add per-breed textures for bovine spawn eggs ([efdb2c3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/efdb2c309a4a10207413c25000a01e10ef1f1b4d))
+- Update bovine inventory texture ([e119010](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e119010d8eb3ed8bd18e368c58406750222d6d0f))
+- Update bovine spawn egg models and textures ([1b51c05](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1b51c05f00cb141df61596fdc64d31a138af07e3))
+
+### 🌍 Translations
+
+- Restore saved calf egg names and translate item tags ([c863fc7](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c863fc7c8192dcf32b159714d0e1b00e0e6fa3d4))
+
+### ♻️ Refactoring
+
+- Move bovine assets into subfolders and generate item models (#59) ([f8105e7](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f8105e7da70c4665041ab51d32befdad9ec45b6b))
+- Simplify food definitions, config parsing and breeding checks ([47f8d25](https://github.com/NoltoxGit/LivestockCraft-mod/commit/47f8d253229f9aac7923a01c355a2baad3504b38))
+
+### 🔥 Removals
+
+- Remove the bovine calf spawn eggs ([226b913](https://github.com/NoltoxGit/LivestockCraft-mod/commit/226b91344004dc31f8fa90b8f4400838b9f20a3a))
+- Keep mod items only in the LivestockCraft creative tab ([1f1b9db](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1f1b9db03d5c5772d84c2909b142e2685ab30e69))
+
+### 👷 CI
+
+- Run CI on every push to develop and document the develop flow ([2b65217](https://github.com/NoltoxGit/LivestockCraft-mod/commit/2b65217d2321e162970d67e2437485374fc12a7f))
+
+### 📝 Documentation
+
+- Mark tough beef and prime beef as creative-only in the README ([5a1e1a8](https://github.com/NoltoxGit/LivestockCraft-mod/commit/5a1e1a81b6b43c12e734b159064dd5572d055516))
+- Update pull request template for documentation clarity ([1d6b5b1](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1d6b5b13cdb3acacf0225c9974ef6133b6883034))
+
+### ✅ Tests
+
+- Check that every adult bovine breed fits every accessory ([880be5a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/880be5a740a6da832aec5920fc527de13bdd2286))
+- Reject unreadable or empty release jars ([712f57d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/712f57d209cc3841d837b6104d1a56d701002235))
+
+### Other changes
+
+- Add files via upload ([af7ebda](https://github.com/NoltoxGit/LivestockCraft-mod/commit/af7ebdac57ccf0d5cfa668b8fdf7e5845f7462ac))
 ## [26.50.5-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.4-alpha...v26.50.5-alpha) - 2026-12-12
 
 ### ✨ Features
