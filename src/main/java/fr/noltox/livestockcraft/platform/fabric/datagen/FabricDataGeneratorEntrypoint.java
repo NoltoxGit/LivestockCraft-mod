@@ -1,6 +1,8 @@
 package fr.noltox.livestockcraft.platform.fabric.datagen;
 
 //? if fabric {
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.recipe.GrindingRecipe;
 import fr.noltox.livestockcraft.registry.ModBlocks;
@@ -273,7 +275,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 
 		@Override
 		public void generateItemModels(ItemModelGenerators generator) {
-			flatItem(generator, ModItems.AUROCHS_SPAWN_EGG.get(), "spawn_egg/aurochs_spawn_egg");
+			bovineSpawnEggModels(generator);
 			flatItem(generator, ModItems.BOVINE_PASSPORT.get(), "bovine/bovine_passport");
 			flatItem(generator, ModItems.EXCELLENCE_POUCH.get(), "bovine/excellence_pouch");
 			flatItem(generator, ModItems.BOVINE_HORN.get(), "bovine/bovine_horn");
@@ -301,6 +303,36 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				ModelLocationUtils.getModelLocation(item),
 				TextureMapping.layer0(LivestockCraft.id("item/" + textureSubpath)),
 				generator.output
+			);
+		}
+
+		private static void bovineSpawnEggModels(ItemModelGenerators generator) {
+			List<String> variants = ModItems.BOVINE_SPAWN_EGG_VARIANTS;
+			for (String variant : variants) {
+				ModelTemplates.FLAT_ITEM.create(
+					LivestockCraft.id("item/" + variant + "_spawn_egg"),
+					TextureMapping.layer0(LivestockCraft.id("item/spawn_egg/" + variant + "_spawn_egg")),
+					generator.output
+				);
+			}
+			ModelTemplates.FLAT_ITEM.create(
+				ModelLocationUtils.getModelLocation(ModItems.AUROCHS_SPAWN_EGG.get()),
+				TextureMapping.layer0(LivestockCraft.id("item/spawn_egg/aurochs_spawn_egg")),
+				generator.output,
+				(modelLocation, textures) -> {
+					JsonObject json = ModelTemplates.FLAT_ITEM.createBaseTemplate(modelLocation, textures);
+					JsonArray overrides = new JsonArray();
+					for (int i = 0; i < variants.size(); i++) {
+						JsonObject predicate = new JsonObject();
+						predicate.addProperty("custom_model_data", i + 1);
+						JsonObject override = new JsonObject();
+						override.add("predicate", predicate);
+						override.addProperty("model", LivestockCraft.id("item/" + variants.get(i) + "_spawn_egg").toString());
+						overrides.add(override);
+					}
+					json.add("overrides", overrides);
+					return json;
+				}
 			);
 		}
 	}

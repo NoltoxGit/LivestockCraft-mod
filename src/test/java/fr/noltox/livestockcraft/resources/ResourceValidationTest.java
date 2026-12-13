@@ -233,6 +233,19 @@ class ResourceValidationTest {
 		models.addAll(files(GENERATED_ASSETS.resolve("models/item"), ".json"));
 		for (Path model : models) {
 			JsonObject json = jsonObject(model);
+			if (json.has("overrides")) {
+				for (JsonElement element : json.getAsJsonArray("overrides")) {
+					String id = element.getAsJsonObject().get("model").getAsString();
+					if (!id.startsWith(NAMESPACE + ":")) {
+						continue;
+					}
+					String path = id.substring(NAMESPACE.length() + 1);
+					if (!Files.isRegularFile(ASSETS.resolve("models").resolve(path + ".json"))
+						&& !Files.isRegularFile(GENERATED_ASSETS.resolve("models").resolve(path + ".json"))) {
+						errors.add("models/item/" + model.getFileName() + " override uses missing model " + id);
+					}
+				}
+			}
 			if (!json.has("textures")) {
 				continue;
 			}

@@ -1,5 +1,31 @@
 {
   "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "livestockcraft:item/bos_taurus_spawn_egg",
+      "predicate": {
+        "custom_model_data": 1
+      }
+    },
+    {
+      "model": "livestockcraft:item/aberdeenshire_hummlies_spawn_egg",
+      "predicate": {
+        "custom_model_data": 2
+      }
+    },
+    {
+      "model": "livestockcraft:item/angus_doddie_spawn_egg",
+      "predicate": {
+        "custom_model_data": 3
+      }
+    },
+    {
+      "model": "livestockcraft:item/black_angus_spawn_egg",
+      "predicate": {
+        "custom_model_data": 4
+      }
+    }
+  ],
   "textures": {
     "layer0": "livestockcraft:item/spawn_egg/aurochs_spawn_egg"
   }
