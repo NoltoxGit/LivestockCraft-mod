@@ -10,9 +10,9 @@ name: codeql
 #   and alert paths are mapped back to src/main/java before the upload.
 on:
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, develop ]
   schedule:
     - cron: '27 4 * * 1' # weekly, Monday 04:27 UTC
 

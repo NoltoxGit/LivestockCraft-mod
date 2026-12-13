@@ -7,7 +7,7 @@ name: pre-commit
 # - gitleaks: the hook only scans staged changes; the secret-scan workflow scans the whole history.
 on:
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
   pull_request:
 
 permissions:

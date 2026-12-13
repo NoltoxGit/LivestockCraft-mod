@@ -151,7 +151,7 @@ Commit messages must be **compatible with automatic commit generation in VS Code
 
 ### Skipping CI (`[ci skip]`)
 
-Each push to `main` runs the build, CodeQL, dependency submission and the other checks (pre-commit, secret scan, workflow lint, Scorecard). Skip them when a commit cannot change the build, to save CI minutes.
+Each push to `main` or `develop` runs the build, CodeQL, dependency submission and the other checks (pre-commit, secret scan, workflow lint, Scorecard). Skip them when a commit cannot change the build, to save CI minutes.
 
 - Add `[ci skip]` as the **last line of the body** (not in the subject, so the changelog stays clean). A commit without bullets then has a body made of this single line.
 - Add it **only if every changed file** is in this list:
@@ -168,7 +168,7 @@ Each push to `main` runs the build, CodeQL, dependency submission and the other 
 - When unsure, do not skip.
 - The `build` workflow also ignores these files on its own (`paths-ignore` in `.github/workflows/build.yml`), so a docs-only push does not build even without the marker. `[ci skip]` is still required: it also skips CodeQL and the other push workflows. Keep both lists in sync.
 - GitHub only reads the message of the **last commit of a push**. If a push contains code commits, the last commit must not carry `[ci skip]`, otherwise the code is not built: push the documentation commit separately, or push it before the code.
-- On a pull request branch, never put `[ci skip]` on the last pushed commit: the required status checks would never report and the pull request could not be merged. Pull requests do not need it: the build job already skips docs-only changes.
+- On `develop` (or any pull request branch), never put `[ci skip]` on the last pushed commit: the required status checks would never report and the pull request could not be merged. Pull requests do not need it: the build job already skips docs-only changes.
 - `[ci skip]` only affects `push` and `pull_request` triggers. The manual `release` workflow is never skipped, and `CHANGELOG.md` is only written by that workflow.
 
 ### Emoji reference
@@ -243,11 +243,13 @@ To make Copilot generate messages in this format, add to `.vscode/settings.json`
 }
 ```
 
-### Pull requests
+### Branches and pull requests
 
-- The pull request title follows the commit format above; the `pr-title` workflow checks it.
-- Pull requests are **squash-merged** by default: the title becomes the commit subject on `main` and its emoji picks the changelog section.
-- Use **rebase merge** only when every commit of the pull request already follows this format and should stay a separate changelog entry.
+- All work is committed and pushed to the long-lived **`develop`** branch. No branch per change.
+- `develop` is merged into `main` by **one pull request** (develop -> main), **rebase-merged**: every commit keeps its own changelog entry, so each one must follow the format above. Merge commits are dropped by the rebase.
+- The `pr-title` workflow skips the develop -> main pull request (its title never reaches `main`).
+- After each merge into `main` and each release, sync `develop` with `main` (`git checkout develop && git reset --hard origin/main && git push --force-with-lease`): the rebase and the `🔖` release commit create new commits on `main`.
+- Other pull requests (Dependabot, external contributors) are **squash-merged**: the title becomes the commit subject on `main` and its emoji picks the changelog section; `pr-title` checks it.
 
 ### Changelog and releases
 
