@@ -15,6 +15,8 @@ import java.util.EnumSet;
  */
 public final class SleepGoal extends Goal {
 
+	private static final int SURROUNDINGS_CHECK_TICKS = 10;
+
 	private final BovineEntity bovine;
 	private final int chance;
 	private final int standUpTicks;
@@ -38,7 +40,7 @@ public final class SleepGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		return bovine.getRandom().nextInt(reducedTickDelay(chance)) == 0 && canSleep() && bovine.onGround();
+		return bovine.getRandom().nextInt(reducedTickDelay(chance)) == 0 && bovine.onGround() && canSleep(true);
 	}
 
 	@Override
@@ -51,13 +53,13 @@ public final class SleepGoal extends Goal {
 		return true;
 	}
 
-	private boolean canSleep() {
+	private boolean canSleep(boolean checkRain) {
 		Level level = bovine.level();
 		// Day time, not Level.isNight: that one follows the sky light, which a daytime thunderstorm darkens enough.
 		return !level.dimensionType().hasFixedTime() && SleepSchedule.isNight(level.getDayTime())
 			&& !bovine.isInRodeo() && !bovine.isWakeCooldownActive() && !bovine.isInLove() && !bovine.isInWater()
 			&& !bovine.isPassenger() && !isPulledByLeash() && bovine.getTarget() == null
-			&& bovine.getLastHurtByMob() == null && !isExposedToRain(level);
+			&& bovine.getLastHurtByMob() == null && (!checkRain || !isExposedToRain(level));
 	}
 
 	private boolean isExposedToRain(Level level) {
@@ -86,12 +88,13 @@ public final class SleepGoal extends Goal {
 			if (!bovine.getNavigation().isDone()) {
 				bovine.getNavigation().stop();
 			}
-			// A rider driving the herd wakes it up: checked every 10 ticks, as the player list is scanned.
-			if (bovine.tickCount % 10 == 0 && HerdGoal.findMount(bovine).isPresent()) {
+			// Spread player scans and rain exposure checks across the herd while asleep.
+			boolean checkSurroundings = (bovine.tickCount + bovine.getId()) % SURROUNDINGS_CHECK_TICKS == 0;
+			if (checkSurroundings && HerdGoal.findMount(bovine).isPresent()) {
 				bovine.wakeUp();
 			}
 			// Morning, or woken up by the bovine itself (fed, hurt, a rider): asleep is then already false.
-			if (!bovine.isAsleep() || !canSleep()) {
+			if (!bovine.isAsleep() || !canSleep(checkSurroundings)) {
 				bovine.setAsleep(false);
 				lying = false;
 				standingUp = standUpTicks;

@@ -37,6 +37,13 @@ class HerdReachTest {
 	}
 
 	@Test
+	void reachIncludesExactDistanceAndHeightButRequiresMovementAboveTheThreshold() {
+		assertTrue(HerdReach.isPushed(6.0, -HerdReach.MAX_HEIGHT, 8.0, MOVE_X, 0.0, HerdReach.PUSH_RADIUS));
+		assertTrue(HerdReach.isPushed(0.0, HerdReach.MAX_HEIGHT, HerdReach.KEEP_RADIUS, 0.0, MOVE_X, HerdReach.KEEP_RADIUS));
+		assertFalse(HerdReach.isPushed(2.0, 0.0, 0.0, HerdReach.MIN_SPEED, 0.0, HerdReach.PUSH_RADIUS));
+	}
+
+	@Test
 	void standingRiderPushesNothing() {
 		assertFalse(HerdReach.isPushed(2.0, 0.0, 0.0, 0.0, 0.0, HerdReach.PUSH_RADIUS));
 	}

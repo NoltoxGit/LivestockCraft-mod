@@ -20,6 +20,8 @@ public final class CalfPlayGoal extends Goal {
 	private static final float LAP_ANGLE_STEP = 0.6F;
 	/** How far an adult may be to be circled, like the vanilla FollowParentGoal search. */
 	private static final double ADULT_SEARCH_RANGE = 8.0;
+	/** Minimum delay between path attempts when a calf is boxed in or already at its target. */
+	private static final int PATH_RETRY_TICKS = 4;
 
 	private final BovineEntity calf;
 	private final double speed;
@@ -27,6 +29,7 @@ public final class CalfPlayGoal extends Goal {
 	private final int chance;
 	private Optional<BovineEntity> adult = Optional.empty();
 	private int ticks;
+	private int nextPathTick;
 	private float angle;
 	private float direction;
 
@@ -52,7 +55,7 @@ public final class CalfPlayGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return ticks < durationTicks && calf.isBaby() && adult.map(BovineEntity::isAlive).orElse(true);
+		return ticks < durationTicks && calf.isBaby() && (adult.isEmpty() || adult.get().isAlive());
 	}
 
 	@Override
@@ -82,13 +85,13 @@ public final class CalfPlayGoal extends Goal {
 	@Override
 	public void tick() {
 		ticks++;
-		// A new path only when the last point is reached, not every tick.
-		if (calf.getNavigation().isDone()) {
+		if (ticks >= nextPathTick && calf.getNavigation().isDone()) {
 			moveOn();
 		}
 	}
 
 	private void moveOn() {
+		nextPathTick = ticks + PATH_RETRY_TICKS;
 		if (adult.isPresent()) {
 			BovineEntity circled = adult.get();
 			angle += direction * LAP_ANGLE_STEP;
