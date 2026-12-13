@@ -3,7 +3,6 @@ package fr.noltox.livestockcraft.registry;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
-import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
@@ -135,17 +134,11 @@ public final class ModItems {
 		int blackAngusRate = BovineDomestication.STAGE_THRESHOLDS.get(BovineDomestication.BLACK_ANGUS_STAGE);
 		return List.of(
 			new ItemStack(AUROCHS_SPAWN_EGG.get()),
-			bovineSpawnEgg("aurochs_calf", DomesticationMath.MIN_RATE, true),
-			bovineSpawnEgg("tamed_aurochs", tamedRate, false),
-			bovineSpawnEgg("tamed_aurochs_calf", tamedRate, true),
-			bovineSpawnEgg("bos_taurus", bosTaurusRate, false),
-			bovineSpawnEgg("bos_taurus_calf", bosTaurusRate, true),
-			bovineSpawnEgg("aberdeenshire_hummlies", aberdeenshireHummliesRate, false),
-			bovineSpawnEgg("aberdeenshire_hummlies_calf", aberdeenshireHummliesRate, true),
-			bovineSpawnEgg("angus_doddie", angusDoddieRate, false),
-			bovineSpawnEgg("angus_doddie_calf", angusDoddieRate, true),
-			bovineSpawnEgg("black_angus", blackAngusRate, false),
-			bovineSpawnEgg("black_angus_calf", blackAngusRate, true)
+			bovineSpawnEgg("tamed_aurochs", tamedRate),
+			bovineSpawnEgg("bos_taurus", bosTaurusRate),
+			bovineSpawnEgg("aberdeenshire_hummlies", aberdeenshireHummliesRate),
+			bovineSpawnEgg("angus_doddie", angusDoddieRate),
+			bovineSpawnEgg("black_angus", blackAngusRate)
 		);
 	}
 
@@ -163,10 +156,10 @@ public final class ModItems {
 		);
 	}
 
-	private static ItemStack bovineSpawnEgg(String variant, int rate, boolean calf) {
+	private static ItemStack bovineSpawnEgg(String variant, int rate) {
 		ItemStack stack = new ItemStack(AUROCHS_SPAWN_EGG.get());
 		stack.set(DataComponents.ITEM_NAME, Component.translatable("item.livestockcraft." + variant + "_spawn_egg"));
-		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate, calf)));
+		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate)));
 		return stack;
 	}
 }
