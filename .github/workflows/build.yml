@@ -8,14 +8,19 @@ name: build
 # - on pull_request, the `changes` job checks the same list and the build job is
 #   skipped with `if:`. A whole workflow skipped by path filters would leave a
 #   required status check pending forever, while a job skipped by `if:` passes.
-#   Pushes to main skip the `changes` job, so the build jobs need `always()`.
+#   Pushes skip the `changes` job, so the build jobs need `always()`.
+#
+# Work happens on `develop`, so its pushes are built even when no pull request is open.
+# While the develop -> main pull request is open, each push to develop builds twice
+# (push and pull_request). This is accepted: skipping one of them with `if:` would
+# report a passing check under the same name and could hide a failed build.
 #
 # Caches are written only on main; pull requests restore them read-only, to keep
 # the 10 GB repository cache quota for main.
 on:
-  # Branches are built by their pull request: building their pushes too would run every build twice.
+  # Other branches are built by their pull request.
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -34,7 +39,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  # Only superseded pull request runs are cancelled; every push to main is built.
+  # Only superseded pull request runs are cancelled; every push to main and develop is built.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

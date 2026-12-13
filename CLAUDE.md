@@ -1,11 +1,13 @@
 @AGENTS.md
 
-## Every change goes through a pull request
+## All work goes on `develop`, merged to `main` by one pull request
 
+- Commit and push every change to the `develop` branch. Do not create a branch per change.
 - Never push to `main` directly, even for a one-line fix or a docs change, and even when the
   account could bypass the branch ruleset.
-- Work on a branch, open a pull request, and merge it only once its required checks pass.
-- Why: CI, CodeQL and the other checks run on pull requests, and OpenSSF Scorecard
+- `develop` reaches `main` through a single pull request (develop -> main), rebase-merged
+  once its required checks pass (see AGENTS.md, section 5).
+- Why: CI, CodeQL and the other checks run on every push to `develop`, and OpenSSF Scorecard
   (CI-Tests, SAST, Code-Review) only counts changes merged through a pull request.
 - The only exception is the `release` workflow, which commits the release and tags it.
 

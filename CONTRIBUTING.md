@@ -53,15 +53,15 @@ the `quality-reports` artifact.
 
 ## Making a change
 
-1. Fork the repository and create a branch from `main`.
+1. Fork the repository and create a branch from `develop`.
 2. Keep the change small and focused: one feature or fix per pull request.
 3. Run `./gradlew check`. For anything players can see, also try it in the dev client of
    **both** loaders.
 4. Commit with the format of [AGENTS.md, section 5](AGENTS.md#5-git--commit-conventions):
    an emoji, a space and a short imperative summary, for example `🐛 Fix calf tier not synced`.
-5. Open a pull request and fill in the template.
+5. Open a pull request against `develop` and fill in the template.
 
-Pull requests are squash-merged: the pull request title becomes the commit message on `main`
+Pull requests are squash-merged: the pull request title becomes the commit message
 and its emoji decides the changelog section. A check enforces the format of the title.
 
 ### Translations

@@ -7,7 +7,7 @@ name: workflow-lint
 #   injection, credential persistence...). Fails on findings.
 on:
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
   pull_request:
 
 permissions:
