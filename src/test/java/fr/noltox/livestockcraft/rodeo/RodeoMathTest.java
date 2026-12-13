@@ -79,6 +79,20 @@ class RodeoMathTest {
 		assertEquals("00:00.000", RodeoMath.formatDuration(0));
 		assertEquals("00:08.450", RodeoMath.formatDuration(8450));
 		assertEquals("02:05.005", RodeoMath.formatDuration(125_005));
+		assertEquals("09:09.099", RodeoMath.formatDuration(549_099));
+		assertEquals("10:10.100", RodeoMath.formatDuration(610_100));
+		assertEquals("99:59.999", RodeoMath.formatDuration(5_999_999));
+		assertEquals("100:00.000", RodeoMath.formatDuration(6_000_000));
+		assertEquals("35791:23.647", RodeoMath.formatDuration(Integer.MAX_VALUE));
+	}
+
+	@Test
+	void promptIndexFollowsDeclarationOrder() {
+		RodeoPrompt[] prompts = RodeoPrompt.values();
+		assertEquals(prompts.length, RodeoPrompt.count());
+		for (int i = 0; i < prompts.length; i++) {
+			assertEquals(prompts[i], RodeoPrompt.atIndex(i));
+		}
 	}
 
 	@Test

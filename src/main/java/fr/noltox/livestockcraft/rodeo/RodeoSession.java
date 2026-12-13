@@ -36,8 +36,7 @@ public final class RodeoSession {
 	public RodeoSession(int domesticationRate, double difficultyMultiplier, IntUnaryOperator randomInt) {
 		this.domesticationRate = domesticationRate;
 		this.difficultyMultiplier = difficultyMultiplier;
-		RodeoPrompt[] values = RodeoPrompt.values();
-		this.currentPrompt = values[randomInt.applyAsInt(values.length)];
+		this.currentPrompt = RodeoPrompt.atIndex(randomInt.applyAsInt(RodeoPrompt.count()));
 		this.promptWindowTicks = RodeoMath.promptWindowTicks(0, domesticationRate, difficultyMultiplier);
 		this.promptRemainingTicks = this.promptWindowTicks;
 	}

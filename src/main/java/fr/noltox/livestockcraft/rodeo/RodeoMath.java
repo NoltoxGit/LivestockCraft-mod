@@ -2,7 +2,6 @@ package fr.noltox.livestockcraft.rodeo;
 
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 
-import java.util.Locale;
 import java.util.function.IntUnaryOperator;
 
 /**
@@ -80,10 +79,9 @@ public final class RodeoMath {
 	 * Picks the next QTE prompt, never repeating {@code previous} so consecutive prompts are unambiguous.
 	 */
 	public static RodeoPrompt nextPrompt(RodeoPrompt previous, IntUnaryOperator randomInt) {
-		RodeoPrompt[] values = RodeoPrompt.values();
-		int pick = randomInt.applyAsInt(values.length - 1);
-		RodeoPrompt candidate = values[pick];
-		return candidate == previous ? values[values.length - 1] : candidate;
+		int last = RodeoPrompt.count() - 1;
+		RodeoPrompt candidate = RodeoPrompt.atIndex(randomInt.applyAsInt(last));
+		return candidate == previous ? RodeoPrompt.atIndex(last) : candidate;
 	}
 
 	/** Formats a non-negative duration in milliseconds as {@code MM:SS.SSS}. */
@@ -92,7 +90,10 @@ public final class RodeoMath {
 		int minutes = clamped / 60_000;
 		int seconds = (clamped % 60_000) / 1_000;
 		int millis = clamped % 1_000;
-		return String.format(Locale.ROOT, "%02d:%02d.%03d", minutes, seconds, millis);
+		// The HUD formats the timer every frame. Pad directly to avoid creating a Formatter.
+		return (minutes < 10 ? "0" : "") + minutes
+			+ (seconds < 10 ? ":0" : ":") + seconds
+			+ (millis < 10 ? ".00" : millis < 100 ? ".0" : ".") + millis;
 	}
 
 	private static double lerp(double a, double b, double t) {
