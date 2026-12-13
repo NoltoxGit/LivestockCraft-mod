@@ -34,13 +34,19 @@ for jar in "$@"; do
 		status=1
 		continue
 	fi
-	unexpected="$(unzip -Z1 "$jar" | grep -vE "$pattern" || true)"
+	# Use the build JDK and fail closed if the archive cannot be listed.
+	if ! entries="$(jar tf "$jar" | tr -d '\r')" || [[ -z "$entries" ]]; then
+		echo "::error file=${jar}::Empty or unreadable jar"
+		status=1
+		continue
+	fi
+	unexpected="$(grep -vE "$pattern" <<< "$entries" || [[ $? == 1 ]])"
 	if [[ -n "$unexpected" ]]; then
 		echo "::error file=${jar}::Unexpected files in $(basename "$jar"):"
 		sed 's/^/  /' <<< "$unexpected"
 		status=1
 	else
-		echo "OK: $(basename "$jar") ($(unzip -Z1 "$jar" | wc -l) entries)"
+		echo "OK: $(basename "$jar") ($(wc -l <<< "$entries") entries)"
 	fi
 done
 exit "$status"
