@@ -37,8 +37,12 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 	/** The model accessories are drawn on, see docs/bovine-accessories.md. */
 	private static final ResourceLocation REFERENCE_MODEL = LivestockCraft.id("geo/entity/bovine/aurochs_tame.geo.json");
 
-	/** Original and fitted vertex positions of each accessory model, by model location. */
-	private final Map<ResourceLocation, Fit> fits = new HashMap<>();
+	/**
+	 * Original and fitted vertex positions of each accessory model, by model location. Static: a resource reload can
+	 * rebuild this layer after GeckoLib rebaked and the old layer already fitted the new model, and a fresh map would
+	 * then read the fitted vertices as the originals and fit them twice (a body accessory a pixel above the hump).
+	 */
+	private static final Map<ResourceLocation, Fit> FITS = new HashMap<>();
 
 	public BovineAccessoryLayer(GeoRenderer<BovineEntity> renderer) {
 		super(renderer);
@@ -100,12 +104,12 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 	 */
 	// A reload bakes new model instances: identity is the point.
 	@SuppressWarnings({"PMD.CompareObjectsWithEquals", "ReferenceEquality"})
-	private void fitVertices(ResourceLocation location, BakedGeoModel accessory, BakedGeoModel breed) {
-		Fit fit = fits.get(location);
+	private static void fitVertices(ResourceLocation location, BakedGeoModel accessory, BakedGeoModel breed) {
+		Fit fit = FITS.get(location);
 		if (fit == null || fit.accessory != accessory) {
 			// First use, or GeckoLib reloaded the model: its vertices are the original ones again.
 			fit = new Fit(accessory);
-			fits.put(location, fit);
+			FITS.put(location, fit);
 		}
 		float[] fitted = fit.fitted.get(breed);
 		if (fitted == null) {
