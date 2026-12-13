@@ -31,4 +31,15 @@ public final class BovineDomestication {
 		}
 		return Math.min(breed, BREED_TRANSLATION_KEYS.size() - 1);
 	}
+
+	/**
+	 * Spawn egg stage index for a bovine's tamed state and stage: {@code 0} for a wild Aurochs, {@code 1} for a
+	 * tamed Aurochs, and {@code 2..5} for domesticated breeds (clamped to the last threshold).
+	 */
+	public static int spawnEggStage(boolean tamed, int stage) {
+		if (!tamed) {
+			return 0;
+		}
+		return Math.clamp(stage, 1, STAGE_THRESHOLDS.size() - 1);
+	}
 }

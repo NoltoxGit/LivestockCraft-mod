@@ -123,4 +123,22 @@ class DefinitionsTest {
 			"livestockcraft.breed.black_angus"),
 			BovineDomestication.BREED_TRANSLATION_KEYS);
 	}
+
+	@Test
+	void spawnEggStageMatchesTamedAndStage() {
+		assertEquals(0, BovineDomestication.spawnEggStage(false, 0));
+		assertEquals(0, BovineDomestication.spawnEggStage(false, BovineDomestication.BLACK_ANGUS_STAGE));
+		assertEquals(1, BovineDomestication.spawnEggStage(true, -1));
+		assertEquals(1, BovineDomestication.spawnEggStage(true, 0));
+		assertEquals(1, BovineDomestication.spawnEggStage(true, 1));
+		assertEquals(BovineDomestication.BOS_TAURUS_STAGE,
+			BovineDomestication.spawnEggStage(true, BovineDomestication.BOS_TAURUS_STAGE));
+		assertEquals(BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE,
+			BovineDomestication.spawnEggStage(true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE));
+		assertEquals(BovineDomestication.ANGUS_DODDIE_STAGE,
+			BovineDomestication.spawnEggStage(true, BovineDomestication.ANGUS_DODDIE_STAGE));
+		assertEquals(BovineDomestication.BLACK_ANGUS_STAGE,
+			BovineDomestication.spawnEggStage(true, BovineDomestication.BLACK_ANGUS_STAGE));
+		assertEquals(BovineDomestication.BLACK_ANGUS_STAGE, BovineDomestication.spawnEggStage(true, 99));
+	}
 }
