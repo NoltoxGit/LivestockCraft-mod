@@ -76,5 +76,15 @@
   "livestockcraft.rodeo.toast.newRecordTitle": "New Rodeo Record!",
   "livestockcraft.rodeo.toast.finishedTitle": "Rodeo Complete!",
   "livestockcraft.rodeo.toast.newRecordSubtitle": "Time: %s",
-  "livestockcraft.rodeo.toast.finishedSubtitle": "%s • %s"
+  "livestockcraft.rodeo.toast.finishedSubtitle": "%s • %s",
+  "advancements.livestockcraft.root.title": "The Beginning of Livestock Farming",
+  "advancements.livestockcraft.root.description": "Tame a wild Aurochs with wheat. It was a lot less friendly a second ago",
+  "advancements.livestockcraft.tamed_calf.title": "Udderly Adorable",
+  "advancements.livestockcraft.tamed_calf.description": "Breed two tamed bovines and welcome a calf into the family",
+  "advancements.livestockcraft.fully_domesticated.title": "The Cream of the Crop",
+  "advancements.livestockcraft.fully_domesticated.description": "Breed a 100% domesticated calf. Its ancestor charged at you, remember?",
+  "advancements.livestockcraft.accessory.title": "Moo-del Behavior",
+  "advancements.livestockcraft.accessory.description": "Put an accessory on a bovine. Fashion week starts in the pasture",
+  "advancements.livestockcraft.rodeo.title": "Take the Bull by the Horns",
+  "advancements.livestockcraft.rodeo.description": "Start a rodeo with a Bull Rope. Hold on tight!"
 }

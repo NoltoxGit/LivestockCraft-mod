@@ -1,0 +1,39 @@
+{
+  "parent": "livestockcraft:livestockcraft/tamed_calf",
+  "criteria": {
+    "bred_fully_domesticated_calf": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{DomesticationRate:100}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.fully_domesticated.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:award_rosette"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.fully_domesticated.title"
+    }
+  },
+  "requirements": [
+    [
+      "bred_fully_domesticated_calf"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

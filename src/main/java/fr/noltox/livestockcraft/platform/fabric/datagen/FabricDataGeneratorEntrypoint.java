@@ -10,11 +10,18 @@ import fr.noltox.livestockcraft.registry.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.BredAnimalsTrigger;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
@@ -23,6 +30,10 @@ import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.critereon.NbtPredicate;
+import net.minecraft.advancements.critereon.PlayerInteractTrigger;
+import net.minecraft.advancements.critereon.StartRidingTrigger;
+import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.models.BlockModelGenerators;
@@ -36,9 +47,12 @@ import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -60,8 +74,10 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 
@@ -74,6 +90,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		pack.addProvider(BlockLoot::new);
 		pack.addProvider(Recipes::new);
 		pack.addProvider(Models::new);
+		pack.addProvider(Advancements::new);
 	}
 
 	private static class ItemTags extends FabricTagProvider.ItemTagProvider {
@@ -285,6 +302,83 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				TextureMapping.layer0(LivestockCraft.id("item/" + textureSubpath)),
 				generator.output
 			);
+		}
+	}
+
+	/**
+	 * The LivestockCraft advancement tab. Its root is taming a first aurochs, so the tab appears once the player starts
+	 * breeding. Every criterion is vanilla: breeding checks the calf's saved data, riding a bovine is a rodeo.
+	 */
+	private static class Advancements extends FabricAdvancementProvider {
+
+		Advancements(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+			super(output, registries);
+		}
+
+		@Override
+		public void generateAdvancement(HolderLookup.Provider registries, Consumer<AdvancementHolder> output) {
+			AdvancementHolder root = Advancement.Builder.advancement()
+				.display(Items.WHEAT, title("root"), description("root"),
+					ResourceLocation.withDefaultNamespace("textures/gui/advancements/backgrounds/husbandry.png"),
+					AdvancementType.TASK, true, true, false)
+				.addCriterion("tamed_aurochs", TameAnimalTrigger.TriggerInstance.tamedAnimal(bovine()))
+				.save(output, id("root"));
+
+			CompoundTag tamed = new CompoundTag();
+			tamed.putBoolean("Tamed", true);
+			AdvancementHolder tamedCalf = Advancement.Builder.advancement().parent(root)
+				.display(ModItems.AUROCHS_SPAWN_EGG.get(), title("tamed_calf"), description("tamed_calf"), null,
+					AdvancementType.TASK, true, true, false)
+				.addCriterion("bred_tamed_calf",
+					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(tamed))))
+				.save(output, id("tamed_calf"));
+
+			CompoundTag fullyDomesticated = new CompoundTag();
+			fullyDomesticated.putInt("DomesticationRate", 100);
+			Advancement.Builder.advancement().parent(tamedCalf)
+				.display(ModItems.AWARD_ROSETTE.get(), title("fully_domesticated"), description("fully_domesticated"),
+					null, AdvancementType.CHALLENGE, true, true, false)
+				.addCriterion("bred_fully_domesticated_calf",
+					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(fullyDomesticated))))
+				.save(output, id("fully_domesticated"));
+
+			// shortcut: misses accessories put on through the accessory screen; add a custom criterion if players ask.
+			Advancement.Builder.advancement().parent(root)
+				.display(ModItems.FLOWER_CROWN.get(), title("accessory"), description("accessory"), null,
+					AdvancementType.TASK, true, true, false)
+				.addCriterion("head_accessory", accessoryUsedOnBovine(ModTags.BOVINE_HEAD_ACCESSORIES))
+				.addCriterion("body_accessory", accessoryUsedOnBovine(ModTags.BOVINE_BODY_ACCESSORIES))
+				.requirements(AdvancementRequirements.Strategy.OR)
+				.save(output, id("accessory"));
+
+			// A player only rides a bovine during a rodeo.
+			Advancement.Builder.advancement().parent(root)
+				.display(ModItems.BULL_ROPE.get(), title("rodeo"), description("rodeo"), null,
+					AdvancementType.TASK, true, true, false)
+				.addCriterion("rode_bovine", StartRidingTrigger.TriggerInstance.playerStartsRiding(
+					EntityPredicate.Builder.entity().vehicle(bovine())))
+				.save(output, id("rodeo"));
+		}
+
+		private static EntityPredicate.Builder bovine() {
+			return EntityPredicate.Builder.entity().of(ModEntities.BOVINE.get());
+		}
+
+		private static Criterion<PlayerInteractTrigger.TriggerInstance> accessoryUsedOnBovine(TagKey<Item> accessories) {
+			return PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(ItemPredicate.Builder.item().of(accessories),
+				Optional.of(EntityPredicate.wrap(bovine())));
+		}
+
+		private static String id(String name) {
+			return LivestockCraft.id("livestockcraft/" + name).toString();
+		}
+
+		private static Component title(String name) {
+			return Component.translatable("advancements.livestockcraft." + name + ".title");
+		}
+
+		private static Component description(String name) {
+			return Component.translatable("advancements.livestockcraft." + name + ".description");
 		}
 	}
 }

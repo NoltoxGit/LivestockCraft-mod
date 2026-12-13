@@ -1,0 +1,58 @@
+{
+  "parent": "livestockcraft:livestockcraft/root",
+  "criteria": {
+    "body_accessory": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine"
+            }
+          }
+        ],
+        "item": {
+          "items": "#livestockcraft:bovine_body_accessories"
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    },
+    "head_accessory": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine"
+            }
+          }
+        ],
+        "item": {
+          "items": "#livestockcraft:bovine_head_accessories"
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.accessory.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:flower_crown"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.accessory.title"
+    }
+  },
+  "requirements": [
+    [
+      "head_accessory",
+      "body_accessory"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
