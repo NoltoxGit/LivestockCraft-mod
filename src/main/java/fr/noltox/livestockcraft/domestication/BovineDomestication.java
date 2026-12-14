@@ -16,6 +16,11 @@ public final class BovineDomestication {
 		"livestockcraft.breed.aberdeenshire_hummlies",
 		"livestockcraft.breed.angus_doddie",
 		"livestockcraft.breed.black_angus");
+	public static final List<String> DAIRY_BREED_TRANSLATION_KEYS = List.of(
+		"livestockcraft.breed.bos_taurus",
+		"livestockcraft.breed.black_pie",
+		"livestockcraft.breed.holstein",
+		"livestockcraft.breed.prim_holstein");
 
 	private BovineDomestication() {
 	}

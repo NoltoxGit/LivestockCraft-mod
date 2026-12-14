@@ -96,6 +96,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final List<Component> BREED_NAMES = BovineDomestication.BREED_TRANSLATION_KEYS.stream()
 		.<Component>map(Component::translatable)
 		.toList();
+	private static final List<Component> DAIRY_BREED_NAMES = BovineDomestication.DAIRY_BREED_TRANSLATION_KEYS.stream()
+		.<Component>map(Component::translatable)
+		.toList();
 
 	private static final EntityDataAccessor<Boolean> DATA_TAMED =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
@@ -123,6 +126,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final String TAG_RATE = "DomesticationRate";
 	private static final String TAG_PATH = "BreedPath";
 	private static final String TAG_FAMILY = "Family";
+	private static final String TAG_EXCELLENCE_FEED = "ExcellenceBreedingFeed";
 	private static final String TAG_CLIMATE = "Climate";
 	private static final String TAG_LOCK = "LockedStage";
 	/** Ticks left before a woken bovine may sleep again, so a reload does not put it back to bed at once. */
@@ -237,6 +241,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
 	private float grazeBlend;
 	private float grazeBlendO;
+	/** Server only: the food that started the current love period was an Excellence Pouch. */
+	private boolean excellenceBreedingFeed;
 	/** Server only: true while {@link CalfPlayGoal} runs. */
 	private boolean playing;
 	/** Server only: true while {@link HerdGoal} runs. */
@@ -712,7 +718,13 @@ public class BovineEntity extends Animal implements GeoEntity {
 				return InteractionResult.sidedSuccess(level().isClientSide);
 			}
 		}
-		return super.mobInteract(player, hand);
+		boolean pouch = stack.is(ModItems.EXCELLENCE_POUCH.get());
+		boolean wasInLove = isInLove();
+		InteractionResult result = super.mobInteract(player, hand);
+		if (!level().isClientSide && pouch && !wasInLove && isInLove()) {
+			excellenceBreedingFeed = true;
+		}
+		return result;
 	}
 
 	// --- Accessories ---
@@ -827,19 +839,37 @@ public class BovineEntity extends Animal implements GeoEntity {
 	}
 
 	/**
-	 * Tamed bovines breed with the vanilla cow food. Wild ones breed with their own food: the taming food would tame
-	 * them first, see {@link #mobInteract}.
+	 * Tamed bovines breed with vanilla cow food. Adults below Bos taurus also accept the Excellence Pouch.
+	 * Wild ones breed with their own food, since the taming food would tame them first.
 	 */
 	@Override
 	public boolean isFood(ItemStack stack) {
-		return isTamed() ? stack.is(ItemTags.COW_FOOD) : stack.is(ModTags.BOVINE_WILD_BREEDING_FOOD);
+		return isTamed() ? stack.is(ItemTags.COW_FOOD)
+			|| (getStage() < BovineDomestication.BOS_TAURUS_STAGE && !isBaby() && stack.is(ModItems.EXCELLENCE_POUCH.get()))
+			: stack.is(ModTags.BOVINE_WILD_BREEDING_FOOD);
 	}
 
-	/** Two bovines breed only at the same rate: two wild ones (0%), two at 5%, two at 10%... */
+	@Override
+	public void setInLove(@Nullable Player player) {
+		excellenceBreedingFeed = false;
+		super.setInLove(player);
+	}
+
+	@Override
+	public void resetLove() {
+		// The ride restores paused love afterward, even if a hit resets vanilla's active timer.
+		if (rodeo.pausedInLoveTime() == 0) {
+			excellenceBreedingFeed = false;
+		}
+		super.resetLove();
+	}
+
+	/** Two bovines breed only at the same rate and within the same line once it is assigned. */
 	@Override
 	public boolean canMate(Animal otherAnimal) {
 		return otherAnimal instanceof BovineEntity other && !isInRodeo() && !other.isInRodeo()
-			&& other.isTamed() == isTamed() && other.getRate() == getRate() && super.canMate(otherAnimal);
+			&& other.isTamed() == isTamed() && other.getRate() == getRate()
+			&& entityData.get(DATA_PATH).equals(other.entityData.get(DATA_PATH)) && super.canMate(otherAnimal);
 	}
 
 	/**
@@ -858,6 +888,13 @@ public class BovineEntity extends Animal implements GeoEntity {
 			child.setTamed(true);
 			child.setLock(lock);
 			child.setRate(rate);
+			getPath().ifPresent(child::assignBreedPath);
+			if (child.getStage() >= BovineDomestication.BOS_TAURUS_STAGE && child.getPathId().isEmpty()) {
+				boolean breeding = !equals(other);
+				child.assignBreedPath(BuiltinPathRegistry.temperateLine(
+					breeding && isInLove() && excellenceBreedingFeed,
+					breeding && other.isInLove() && other.excellenceBreedingFeed));
+			}
 		}
 		return child;
 	}
@@ -892,7 +929,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	}
 
 	/**
-	 * Localized breed name of this bovine (Aurochs, Bos taurus, Aberdeenshire Hummlies, Angus Doddie or Black Angus).
+	 * Localized breed name of this bovine at its current stage and path.
 	 * Used both as the entity's default type name (HUD mods like Jade/WTHIT, screens, death messages) and in the passport.
 	 */
 	public Component getBreedName() {
@@ -900,7 +937,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		if (breed < 0) {
 			return getType().getDescription();
 		}
-		return BREED_NAMES.get(breed);
+		return (isDairy() ? DAIRY_BREED_NAMES : BREED_NAMES).get(breed);
 	}
 
 	/**
@@ -914,7 +951,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	@Override
 	public ItemStack getPickResult() {
-		return ModItems.bovineSpawnEggFor(isTamed(), getStage());
+		return ModItems.bovineSpawnEggFor(isTamed(), getStage(), getPath().orElse(null));
+	}
+
+	public boolean isDairy() {
+		return entityData.get(DATA_PATH).equals(BuiltinPathRegistry.PRIM_HOLSTEIN.id());
 	}
 
 	public Optional<String> getPathId() {
@@ -929,6 +970,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	public void setPathId(@Nullable String pathId) {
 		entityData.set(DATA_PATH, pathId == null ? "" : pathId);
+	}
+
+	private void assignBreedPath(BreedPath path) {
+		setPathId(path.id());
+		setFamily(path.family());
 	}
 
 	public Optional<Family> getFamily() {
@@ -981,6 +1027,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 		if (rodeo.pausedInLoveTime() > 0) {
 			tag.putInt("InLove", rodeo.pausedInLoveTime());
 		}
+		if (excellenceBreedingFeed && (isInLove() || rodeo.pausedInLoveTime() > 0)) {
+			tag.putBoolean(TAG_EXCELLENCE_FEED, true);
+		}
 		saveAccessories(tag);
 	}
 
@@ -1008,10 +1057,19 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	/** Keeps the calf option available to integrations using the original spawn egg API. */
 	public static CompoundTag createSpawnEggData(int rate, boolean calf) {
+		return createSpawnEggData(rate, calf, null);
+	}
+
+	/** Initial data for a creative spawn egg with an assigned breed path. */
+	public static CompoundTag createSpawnEggData(int rate, boolean calf, @Nullable BreedPath path) {
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", LivestockCraft.id("bovine").toString());
 		tag.putBoolean(TAG_TAMED, rate > 0);
 		tag.putInt(TAG_RATE, rate);
+		if (path != null) {
+			tag.putString(TAG_PATH, path.id());
+			tag.putString(TAG_FAMILY, path.family().id());
+		}
 		if (calf) {
 			tag.putInt("Age", BABY_START_AGE);
 		}
@@ -1026,6 +1084,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 		setRate(tag.getInt(TAG_RATE));
 		setPathId(tag.contains(TAG_PATH, Tag.TAG_STRING) ? tag.getString(TAG_PATH) : null);
 		setFamily(Family.byId(tag.getString(TAG_FAMILY)).orElse(null));
+		if (isTamed() && getStage() >= BovineDomestication.BOS_TAURUS_STAGE && getPathId().isEmpty()) {
+			// Old saves already used the beef breeds from stage 3 onward. Bos taurus is shared.
+			assignBreedPath(getStage() == BovineDomestication.BOS_TAURUS_STAGE
+				? BuiltinPathRegistry.PRIM_HOLSTEIN : BuiltinPathRegistry.BLACK_ANGUS);
+		}
+		excellenceBreedingFeed = isInLove() && tag.getBoolean(TAG_EXCELLENCE_FEED);
 		setClimate(Climate.byId(tag.getString(TAG_CLIMATE)).orElse(Climate.WARM));
 		int lock = tag.contains(TAG_LOCK, Tag.TAG_INT) ? tag.getInt(TAG_LOCK) : -1;
 		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());

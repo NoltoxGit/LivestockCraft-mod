@@ -76,7 +76,24 @@ class DefinitionsTest {
 		assertEquals("angus_doddie", path.skinId(4));
 		assertEquals("black_angus", path.skinId(5));
 		assertEquals(Optional.of(path), registry.defaultFor(Family.BEEF));
-		assertTrue(registry.defaultFor(Family.YIELD).isEmpty());
+	}
+
+	@Test
+	void primHolsteinPathIsTheDairyDefault() {
+		PathRegistry registry = BuiltinPathRegistry.INSTANCE;
+		BreedPath path = registry.byId("prim_holstein").orElseThrow();
+		assertEquals(Family.YIELD, path.family());
+		assertEquals(List.of("aurochs", "aurochs_tame", "bos_taurus", "black_pie", "holstein", "prim_holstein"),
+			path.skinIds());
+		assertEquals(Optional.of(path), registry.defaultFor(Family.YIELD));
+	}
+
+	@Test
+	void temperateBeefRequiresAnExcellencePouchForEachParent() {
+		assertEquals(BuiltinPathRegistry.BLACK_ANGUS, BuiltinPathRegistry.temperateLine(true, true));
+		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.temperateLine(true, false));
+		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.temperateLine(false, true));
+		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.temperateLine(false, false));
 	}
 
 	@Test

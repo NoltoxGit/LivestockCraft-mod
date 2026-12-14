@@ -3,6 +3,8 @@ package fr.noltox.livestockcraft.registry;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.BreedPath;
+import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
@@ -18,11 +20,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Supplier;
 
 public final class ModItems {
+	private static final int FIRST_DAIRY_EGG_MODEL = 6;
+
 
 	/**
 	 * One model override on {@link #AUROCHS_SPAWN_EGG}: {@code variant} is the model/translation stem and
@@ -32,15 +37,18 @@ public final class ModItems {
 	}
 
 	/**
-	 * Tamed and domesticated bovine spawn egg model overrides, in {@code custom_model_data} order starting at {@code 1}
-	 * (matching stages 1..5). Wild Aurochs uses the base {@link #AUROCHS_SPAWN_EGG} model ({@code 0}).
+	 * Tamed and domesticated bovine spawn egg model overrides, in {@code custom_model_data} order. Wild Aurochs
+	 * uses the base {@link #AUROCHS_SPAWN_EGG} model, and the dairy breeds follow the original overrides 1..5.
 	 */
 	public static final List<SpawnEggVariant> BOVINE_SPAWN_EGG_VARIANTS = List.of(
 		new SpawnEggVariant("tamed_aurochs", "aurochs"),
 		new SpawnEggVariant("bos_taurus", "bos_taurus"),
 		new SpawnEggVariant("aberdeenshire_hummlies", "aberdeenshire_hummlies"),
 		new SpawnEggVariant("angus_doddie", "angus_doddie"),
-		new SpawnEggVariant("black_angus", "black_angus")
+		new SpawnEggVariant("black_angus", "black_angus"),
+		new SpawnEggVariant("black_pie", "black_pie"),
+		new SpawnEggVariant("holstein", "holstein"),
+		new SpawnEggVariant("prim_holstein", "prim_holstein")
 	);
 
 	/** Spawns a wild Aurochs. White colors: the egg has its own texture, so the vanilla tint must be neutral. */
@@ -55,7 +63,7 @@ public final class ModItems {
 		() -> new BovinePassportItem(new Item.Properties().stacksTo(1))
 	);
 
-	/** Big bag of selected grain. No use yet: it will steer breeding towards the beef family. */
+	/** Selected grain that can steer a bovine calf towards the beef line. */
 	public static final Supplier<Item> EXCELLENCE_POUCH = LivestockCraft.xplat().register(
 		BuiltInRegistries.ITEM, "excellence_pouch", () -> new Item(new Item.Properties())
 	);
@@ -137,13 +145,23 @@ public final class ModItems {
 
 	/** Returns the creative spawn egg matching a bovine's tamed state and domestication stage. */
 	public static ItemStack bovineSpawnEggFor(boolean tamed, int stage) {
+		return bovineSpawnEggFor(tamed, stage, null);
+	}
+
+	/** Returns the creative spawn egg matching a bovine's breed. */
+	public static ItemStack bovineSpawnEggFor(boolean tamed, int stage, @Nullable BreedPath path) {
 		int eggStage = BovineDomestication.spawnEggStage(tamed, stage);
 		if (eggStage == 0) {
 			return new ItemStack(AUROCHS_SPAWN_EGG.get());
 		}
-		String variant = BOVINE_SPAWN_EGG_VARIANTS.get(eggStage - 1).variant();
+		boolean dairyBreed = BuiltinPathRegistry.PRIM_HOLSTEIN.equals(path) && eggStage > BovineDomestication.BOS_TAURUS_STAGE;
+		int modelData = dairyBreed
+			? FIRST_DAIRY_EGG_MODEL + eggStage - BovineDomestication.BOS_TAURUS_STAGE - 1 : eggStage;
+		String variant = BOVINE_SPAWN_EGG_VARIANTS.get(modelData - 1).variant();
 		int rate = BovineDomestication.STAGE_THRESHOLDS.get(eggStage);
-		return bovineSpawnEgg(variant, rate, eggStage);
+		// Encode only non-default paths so matching creative and picked eggs keep the same components.
+		boolean beefBosTaurus = eggStage == BovineDomestication.BOS_TAURUS_STAGE && BuiltinPathRegistry.BLACK_ANGUS.equals(path);
+		return bovineSpawnEgg(variant, rate, modelData, dairyBreed || beefBosTaurus ? path : null);
 	}
 
 	private static List<ItemStack> bovineSpawnEggs() {
@@ -153,7 +171,10 @@ public final class ModItems {
 			bovineSpawnEggFor(true, BovineDomestication.BOS_TAURUS_STAGE),
 			bovineSpawnEggFor(true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE),
 			bovineSpawnEggFor(true, BovineDomestication.ANGUS_DODDIE_STAGE),
-			bovineSpawnEggFor(true, BovineDomestication.BLACK_ANGUS_STAGE)
+			bovineSpawnEggFor(true, BovineDomestication.BLACK_ANGUS_STAGE),
+			bovineSpawnEggFor(true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, BuiltinPathRegistry.PRIM_HOLSTEIN),
+			bovineSpawnEggFor(true, BovineDomestication.ANGUS_DODDIE_STAGE, BuiltinPathRegistry.PRIM_HOLSTEIN),
+			bovineSpawnEggFor(true, BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.PRIM_HOLSTEIN)
 		);
 	}
 
@@ -171,10 +192,10 @@ public final class ModItems {
 		);
 	}
 
-	private static ItemStack bovineSpawnEgg(String variant, int rate, int customModelData) {
+	private static ItemStack bovineSpawnEgg(String variant, int rate, int customModelData, @Nullable BreedPath path) {
 		ItemStack stack = new ItemStack(AUROCHS_SPAWN_EGG.get());
 		stack.set(DataComponents.ITEM_NAME, Component.translatable("item.livestockcraft." + variant + "_spawn_egg"));
-		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate)));
+		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate, false, path)));
 		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(customModelData));
 		return stack;
 	}

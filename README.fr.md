@@ -69,7 +69,7 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 | Objet | Utilisation |
 | ----- | ----------- |
 | 📘 Passeport bovin | Clic droit sur un bovin pour le voir en 3D, avec sa race, son taux de domestication, son âge et son record de rodéo |
-| 🎁 Sachet d'excellence | Choisira la famille qualité (« bête de concours ») à la reproduction. Pas encore utilisé |
+| 🎁 Sachet d'excellence | Aliment de reproduction qui permet de sélectionner la lignée à viande tempérée. Menu créatif uniquement |
 | 📯 Corne de bovin | Butin rare des bovins adultes |
 | 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
 | ⚙️ Hachoir | Bloc 3D qui hache le bœuf coriace un par un en steak haché ; compatible entonnoirs et comparateurs. Menu créatif seulement pour l'instant |
@@ -90,7 +90,26 @@ flowchart LR
 1. **L'apprivoisement** rend un aurochs sauvage passif et lui donne son apparence apprivoisée.
 2. **La reproduction** de deux bovins au **même taux** donne un veau un palier plus haut.
 3. **Les stades** : quand le taux franchit un seuil, l'animal change de modèle et de texture,
-   un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 %, 75 % et 100 %. Le Bos taurus apparaît à 25 %, l'Aberdeenshire Hummlies à 50 %, l'Angus Doddie à 75 % et le Black Angus à 100 %.
+   un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 %, 75 % et 100 %.
+
+### Lignées bovines tempérées
+
+Avec les réglages par défaut, deux aurochs apprivoisés à 20 % de domestication donnent un veau
+Bos taurus à 25 %. La lignée du veau est fixée à la naissance lorsqu'il atteint le stade Bos taurus.
+Seuls les deux aliments qui ont déclenché la reproduction comptent. Donnez un sachet d'excellence
+à chacun des deux parents pour obtenir la lignée à viande. Deux portions de blé, ou un sachet et une
+portion de blé, donnent la lignée laitière. Elle est aussi choisie par défaut en l'absence d'aliment
+enregistré.
+
+| Lignée | 50 % | 75 % | 100 % |
+| ------ | ---- | ---- | ----- |
+| À viande | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
+| Laitière | Pie noir | Holstein | Prim'Holstein |
+
+Le passeport bovin affiche la lignée au stade Bos taurus, où les deux lignées ont la même
+apparence. Une fois la lignée fixée, les bovins se reproduisent avec du blé et la transmettent si
+les deux parents partagent la même. Les races à viande des anciens mondes sont conservées. Les
+anciens Bos taurus sans lignée enregistrée rejoignent la lignée laitière.
 
 ## 🗺️ Feuille de route
 
@@ -98,7 +117,7 @@ flowchart LR
 - [x] Taux de domestication hérité à chaque naissance, jusqu'à 100 %
 - [x] Passeport bovin, apparition naturelle, écran de configuration en jeu
 - [x] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
-- [ ] Deux familles choisies selon la nourriture : qualité (Sachet d'excellence) ou rendement (blé)
+- [x] Lignées tempérées à viande et laitière choisies d'après les aliments qui déclenchent la reproduction
 - [ ] Aurochs des climats chauds et froids selon le biome
 - [ ] Lait de qualité, à traite infinie avec un temps de recharge
 - [ ] D'autres animaux

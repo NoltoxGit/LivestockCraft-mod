@@ -5,9 +5,9 @@ import java.util.Optional;
 
 /** Breeding goal chosen by the food used for breeding. */
 public enum Family {
-	/** Quality: show cattle, selected with the Excellence Pouch. */
+	/** Beef line, selected with an Excellence Pouch for each parent. */
 	BEEF,
-	/** Quantity: selected with plain wheat. */
+	/** Dairy line, selected by default or with wheat. Retains the saved {@code yield} id. */
 	YIELD;
 
 	private final String id = name().toLowerCase(Locale.ROOT);

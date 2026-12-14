@@ -63,7 +63,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 | Item | Use |
 | ---- | --- |
 | 📘 Bovine Passport | Right-click a bovine to see it in 3D with its breed, domestication rate, age and rodeo record |
-| 🎁 Excellence Pouch | Will pick the quality ("show cattle") family when breeding. Not used yet |
+| 🎁 Excellence Pouch | Breeding feed used to select the temperate beef line. Creative menu only |
 | 📯 Bovine Horn | Rare drop from adult bovines |
 | 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
 | ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties; compatible with hoppers and comparators. Creative menu only for now |
@@ -84,7 +84,23 @@ flowchart LR
 1. **Taming** makes a wild aurochs passive and gives it its tamed look.
 2. **Breeding** two bovines at the **same rate** gives a calf one step higher.
 3. **Stages**: when the rate crosses a stage threshold, the animal gets a new model and texture,
-   closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, 75%, and 100%, with Bos taurus at 25%, Aberdeenshire Hummlies at 50%, Angus Doddie at 75%, and Black Angus at 100%.
+   closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, 75%, and 100%.
+
+### Temperate cattle lines
+
+With the default settings, two tamed aurochs at 20% domestication produce a Bos taurus calf at 25%.
+The calf's line is set at birth when it first reaches the Bos taurus stage. Only the food that put each
+parent into love mode counts. Give one Excellence Pouch to each parent for the beef line. Two wheat
+or a pouch and wheat give the dairy line. Dairy is also the default when there is no recorded feed.
+
+| Line | 50% | 75% | 100% |
+| ---- | --- | --- | ---- |
+| Beef | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
+| Dairy | Pie Noir | Holstein | Prim'Holstein |
+
+The Bovine Passport shows the line while both paths still look like Bos taurus. After selection,
+bovines breed with wheat and pass on their line when both parents are from the same line. Older
+saves keep their existing beef breeds. Older Bos taurus with no saved line join the dairy line.
 
 ## 🗺️ Roadmap
 
@@ -92,7 +108,7 @@ flowchart LR
 - [x] Domestication rate inherited at each birth, up to 100%
 - [x] Bovine Passport, natural spawns, in-game config screen
 - [x] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
-- [ ] Two families chosen with the breeding food: quality (Excellence Pouch) or yield (wheat)
+- [x] Temperate beef and dairy lines selected by the parents' breeding feed
 - [ ] Warm and cold aurochs depending on the biome
 - [ ] Quality Milk, an infinite milk with a cooldown
 - [ ] More animals

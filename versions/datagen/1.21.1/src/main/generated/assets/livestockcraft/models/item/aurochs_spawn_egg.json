@@ -30,6 +30,24 @@
       "predicate": {
         "custom_model_data": 5
       }
+    },
+    {
+      "model": "livestockcraft:item/black_pie_spawn_egg",
+      "predicate": {
+        "custom_model_data": 6
+      }
+    },
+    {
+      "model": "livestockcraft:item/holstein_spawn_egg",
+      "predicate": {
+        "custom_model_data": 7
+      }
+    },
+    {
+      "model": "livestockcraft:item/prim_holstein_spawn_egg",
+      "predicate": {
+        "custom_model_data": 8
+      }
     }
   ],
   "textures": {
