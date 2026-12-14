@@ -28,8 +28,8 @@
 </div>
 
 > [!WARNING]
-> **Alpha précoce.** La première lignée bovine est jouable jusqu'à 100 %, tandis que les autres
-> lignées et rendements sont encore en développement. Attendez-vous à des changements entre les
+> **Alpha précoce.** Les lignées tempérées à viande et laitière sont jouables jusqu'à 100 %. Les
+> lignées des climats froids et chauds sont prévues. Attendez-vous à des changements entre les
 > versions et sauvegardez vos mondes.
 
 ## 🐂 Présentation
@@ -53,42 +53,51 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 - ⚔️ **Sauvage et fier** : un adulte sauvage charge celui qui le frappe. Les veaux et les bovins
   apprivoisés s'enfuient.
 - 🌾 **Apprivoisé avec du blé** : un blé le rend passif et lance sa domestication à 5 %.
-- 🍼 **Élevage sur plusieurs générations** : deux bovins au même taux donnent un veau d'un
-  palier (5 %) au-dessus. Les aurochs sauvages se reproduisent avec des graines de blé, les
-  apprivoisés avec du blé. Les veaux jouent ensemble.
+- 🍼 **Élevage sur plusieurs générations** : par défaut, deux bovins apprivoisés au même taux
+  donnent un veau qui gagne cinq points de pourcentage, jusqu'à 100 %. Les aurochs sauvages se
+  reproduisent avec des graines de blé, les apprivoisés avec du blé. Les veaux jouent ensemble.
+- 🥛 **Traite** : utilisez un seau vide sur une Pie noir, une Holstein ou une Prim'Holstein adulte
+  pour récolter du lait. Chaque vache a son propre délai de traite.
 - 🌙 **Vit au rythme du jour et de la nuit** : broute (l'herbe devient de la terre), soulève des
   particules en courant et dort la nuit, les yeux fermés, avec des « Z » et sa respiration.
-  Le nourrir le réveille.
+  Les bovins cessent de se pousser dès que l'un d'eux dort. Nourrir un bovin endormi le réveille.
 - 🥩 **Butin** : cuir, bœuf et, rarement, une **corne de bovin**.
-- 🤠 **Rodéo** : montez un adulte domestiqué avec une corde de rodéo et appuyez sur la touche de
-  déplacement affichée pour garder l'accroche. Plus son taux est bas, plus il est sauvage.
-  Chaque bovin garde son meilleur temps.
+- 🤠 **Rodéo** : montez un adulte domestiqué avec une corde de rodéo et appuyez sur la touche
+  affichée pour garder l'accroche. Les touches par défaut sont **D**, **F**, **J**, **K** et **Espace**.
+  Vous pouvez les modifier dans la catégorie **LivestockCraft** des réglages de touches de Minecraft.
+  Plus le taux de domestication est bas, plus le rodéo est difficile. Chaque bovin garde son meilleur temps.
+- 🎨 **Apparence des races** : les veaux Pie noir, Holstein et Prim'Holstein disposent de nouveaux
+  modèles et textures. Les accessoires des Pie noir adultes sont remontés d'un pixel. L'œuf d'apparition
+  d'aurochs sauvage et le hachoir ont de nouvelles icônes d'inventaire.
 
 **Objets :**
 
 | Objet | Utilisation |
 | ----- | ----------- |
-| 📘 Passeport bovin | Clic droit sur un bovin pour le voir en 3D, avec sa race, son taux de domestication, son âge et son record de rodéo |
-| 🎁 Sachet d'excellence | Aliment de reproduction qui permet de sélectionner la lignée à viande tempérée. Menu créatif uniquement |
-| 📯 Corne de bovin | Butin rare des bovins adultes |
+| 📘 Passeport du bovin | Clic droit sur un bovin pour le voir en 3D, avec sa race, son taux de domestication, son âge et son record de rodéo |
+| 🎁 Sachet d'excellence | Réduit le temps de croissance restant de tout veau d'environ 25 %, contre environ 10 % pour le blé. Sert aussi à sélectionner la lignée à viande tempérée. Menu créatif uniquement |
+| 📯 Corne de bovin | Butin rare des bovins adultes. À l'usage, la corne joue un son au hasard parmi deux, avec 7 secondes de recharge comme la corne de chèvre vanilla |
 | 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
-| ⚙️ Hachoir | Bloc 3D qui hache le bœuf coriace un par un en steak haché ; compatible entonnoirs et comparateurs. Menu créatif seulement pour l'instant |
-| 🥩 Viande de bœuf coriace | Viande lente à manger et peu nourrissante (crue ou cuite) transformable au hachoir. Menu créatif seulement pour l'instant |
+| ⚙️ Hachoir | Bloc 3D qui transforme chaque morceau de bœuf coriace en steak haché. Compatible avec les entonnoirs et les comparateurs. Menu créatif seulement pour l'instant |
+| 🥩 Viande de bœuf coriace crue | Viande lente à manger et peu nourrissante. Le hachoir transforme la viande coriace crue ou cuite en steak haché. Menu créatif seulement pour l'instant |
 | 🍔 Steak haché | Viande à vitesse normale (cru ou cuit) obtenue en hachant la viande coriace |
-| ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite) ; cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération. Menu créatif seulement pour l'instant |
+| ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite). Cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération. Menu créatif seulement pour l'instant |
+| 🐮 Licol en cuir, Licol à nez plat, Anneau nasal | Accessoires cosmétiques de tête pour les bovins adultes apprivoisés |
 
 ## 🧬 Fonctionnement de la domestication
 
 ```mermaid
 flowchart LR
-    W["🐂 Aurochs sauvage<br/>0 %"] -- "🌾 blé" --> T["Apprivoisé<br/>5 %"]
-    T -- "🍼 reproduction" --> C1["Veau<br/>10 %"]
-    C1 -- "🍼 reproduction" --> C2["Veau<br/>15 %"]
-    C2 -. "... +5 % à chaque naissance" .-> B["🐄 Race finale<br/>100 %"]
+    W["Aurochs sauvage<br/>0 %"] -- "Blé" --> T["Aurochs apprivoisé<br/>5 %"]
+    T -- "Élevage sur plusieurs générations" --> B["Bos taurus<br/>25 %"]
+    B --> C["Première race de la lignée<br/>50 %"]
+    C --> D["Deuxième race de la lignée<br/>75 %"]
+    D --> E["Race finale de la lignée<br/>100 %"]
 ```
 
 1. **L'apprivoisement** rend un aurochs sauvage passif et lui donne son apparence apprivoisée.
-2. **La reproduction** de deux bovins au **même taux** donne un veau un palier plus haut.
+2. **La reproduction** de deux bovins apprivoisés au **même taux** donne par défaut un veau qui
+   gagne cinq points de pourcentage.
 3. **Les stades** : quand le taux franchit un seuil, l'animal change de modèle et de texture,
    un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 %, 75 % et 100 %.
 
@@ -101,24 +110,38 @@ Seuls les deux aliments qui ont déclenché la reproduction comptent. Donnez un 
 portion de blé, donnent la lignée laitière. Elle est aussi choisie par défaut en l'absence d'aliment
 enregistré.
 
-| Lignée | 50 % | 75 % | 100 % |
-| ------ | ---- | ---- | ----- |
-| À viande | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
-| Laitière | Pie noir | Holstein | Prim'Holstein |
-
-Le passeport bovin affiche la lignée au stade Bos taurus, où les deux lignées ont la même
+Le passeport du bovin affiche la lignée au stade Bos taurus, où les deux lignées ont la même
 apparence. Une fois la lignée fixée, les bovins se reproduisent avec du blé et la transmettent si
 les deux parents partagent la même. Les races à viande des anciens mondes sont conservées. Les
 anciens Bos taurus sans lignée enregistrée rejoignent la lignée laitière.
+
+### Plan des lignées bovines
+
+Bos taurus à 25 % est la base commune à toutes les lignées. Le climat et le type de production
+déterminent les races prévues pour les paliers suivants.
+
+| Climat | Lignée | 50 % | 75 % | 100 % |
+| ------ | ------ | ---- | ---- | ----- |
+| Tempéré | À viande | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
+| Tempéré | Laitière | Pie noir | Prim'Holstein | Holstein |
+| Froid | À viande | Galloway | Highland | Shorthorn |
+| Froid | Laitière | Vosgienne (mixte) | Montbéliarde (mixte) | Ferrandaise |
+| Chaud | À viande | Watusi | Afrikaner | Ndama |
+| Chaud | Laitière | Sindhi rouge | Sahiwal | Zébu laitier australien (AMZ) |
+
+Le schéma de progression d'origine appelle le palier à viande tempéré de 50 % « Buchan Humlie ».
+Dans le jeu, ce palier s'appelle « Aberdeenshire Hummlies ». Dans la lignée laitière actuellement
+jouable, Holstein est à 75 % et Prim'Holstein à 100 %. Les lignées froides et chaudes sont prévues.
 
 ## 🗺️ Feuille de route
 
 - [x] Aurochs sauvage et apprivoisé, avec veaux, animations et sons
 - [x] Taux de domestication hérité à chaque naissance, jusqu'à 100 %
-- [x] Passeport bovin, apparition naturelle, écran de configuration en jeu
+- [x] Passeport du bovin, apparition naturelle, écran de configuration en jeu
 - [x] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [x] Lignées tempérées à viande et laitière choisies d'après les aliments qui déclenchent la reproduction
-- [ ] Aurochs des climats chauds et froids selon le biome
+- [x] Traite des trois races laitières tempérées
+- [ ] Lignées bovines des climats chauds et froids selon le biome
 - [ ] Lait de qualité, à traite infinie avec un temps de recharge
 - [ ] D'autres animaux
 
@@ -167,7 +190,7 @@ sur Fabric). Les changements s'appliquent après un redémarrage du jeu.
 | Fewer vanilla cows | `false` | Divise par deux l'apparition des vaches vanilla là où apparaissent les bovins |
 | Rodeo mini-game | `true` | Permet de monter les bovins adultes domestiqués avec une corde de rodéo |
 | Rodeo difficulty | `1.0` | Multiplicateur de vitesse du rodéo et de perte d'accroche, de `0.25` (plus facile) à `4.0` (plus dur) |
-| Milking cooldown | `60` s | Pas encore utilisé : la traite arrive dans une prochaine version |
+| Délai de traite | `60` s | Temps à attendre avant de traire à nouveau la même vache laitière |
 
 ## 🛠️ Compiler depuis les sources
 

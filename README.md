@@ -28,8 +28,8 @@
 </div>
 
 > [!WARNING]
-> **Early alpha.** The first bovine breed path is playable up to 100%, while other breed paths
-> and yields are still in development. Expect changes between versions and keep backups of your worlds.
+> **Early alpha.** The temperate beef and dairy lines are playable up to 100%. The cold and warm
+> lines are planned. Expect changes between versions and keep backups of your worlds.
 
 ## 🐂 About
 
@@ -50,39 +50,50 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 - 🌍 **Spawns next to vanilla cows**, at a configurable rate.
 - ⚔️ **Wild and proud**: a wild adult charges whoever hurts it. Calves and tamed bovines flee instead.
 - 🌾 **Tamed with wheat**: one wheat makes it passive and starts its domestication at 5%.
-- 🍼 **Breeding across generations**: two bovines at the same rate have a calf one step (5%) above them.
+- 🍼 **Breeding across generations**: by default, two tamed bovines at the same rate have a calf
+  five percentage points above them, up to 100%.
   Wild aurochs breed with wheat seeds, tamed ones with wheat. Calves play together.
+- 🥛 **Milking** works on adult Pie Noir, Holstein and Prim'Holstein cows. Use an empty bucket to
+  collect milk, then wait for the cow's milking cooldown to expire before milking her again.
 - 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
-  and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Feeding wakes it up.
+  and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Bovines stop pushing each
+  other when either is asleep. Feeding wakes a sleeping bovine.
 - 🥩 **Drops** leather, beef and, rarely, a **bovine horn**.
-- 🤠 **Rodeo**: ride a domesticated adult with a bull rope and press the movement key shown
-  to keep your grip. The lower its rate, the wilder the ride. Each bovine keeps its best time.
+- 🤠 **Rodeo**: ride a domesticated adult with a bull rope and press the key shown to keep your grip.
+  The defaults are **D**, **F**, **J**, **K** and **Space**. You can rebind them in the **LivestockCraft**
+  category under **Options → Controls → Key Binds**. The lower its rate, the wilder the ride. Each
+  bovine keeps its best time.
+- 🎨 **Breed-specific visuals** include updated models and textures for Pie Noir, Holstein and
+  Prim'Holstein calves. Fitted accessories sit one pixel higher on Pie Noir adults. The wild aurochs
+  spawn egg and the meat grinder have updated inventory icons.
 
 **Items:**
 
 | Item | Use |
 | ---- | --- |
-| 📘 Bovine Passport | Right-click a bovine to see it in 3D with its breed, domestication rate, age and rodeo record |
-| 🎁 Excellence Pouch | Breeding feed used to select the temperate beef line. Creative menu only |
-| 📯 Bovine Horn | Rare drop from adult bovines |
+| 📘 Cattle Passport | Right-click a bovine to see it in 3D with its breed, domestication rate, age and rodeo record |
+| 🎁 Excellence Pouch | Cuts any calf's remaining growth time by about 25%, compared with about 10% for wheat. Also used to select the temperate beef line. Creative menu only |
+| 📯 Bovine Horn | Rare drop from adult bovines. Use it to play one of two calls at random, with a 7-second cooldown like the vanilla goat horn |
 | 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
-| ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties; compatible with hoppers and comparators. Creative menu only for now |
-| 🥩 Tough Beef | Slow-eating, low-hunger beef (raw or cooked) that can be ground into patties. Creative menu only for now |
+| ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties. Compatible with hoppers and comparators. Creative menu only for now |
+| 🥩 Raw Tough Beef | Slow-eating, low-hunger beef. Raw or cooked tough beef can be ground into patties. Creative menu only for now |
 | 🍔 Beef Patty | Standard-speed beef (raw or cooked) made by grinding tough beef |
-| ✨ Prime Beef | High-grade beef (raw or cooked); cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Creative menu only for now |
+| ✨ Prime Beef | High-grade beef (raw or cooked). Cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Creative menu only for now |
+| 🐮 Leather Cattle Halter, Flat Nose Cattle Halter, Bull Ring | Cosmetic head accessories for tamed adult bovines |
 
 ## 🧬 How domestication works
 
 ```mermaid
 flowchart LR
-    W["🐂 Wild aurochs<br/>0%"] -- "🌾 wheat" --> T["Tamed<br/>5%"]
-    T -- "🍼 breed" --> C1["Calf<br/>10%"]
-    C1 -- "🍼 breed" --> C2["Calf<br/>15%"]
-    C2 -. "... every birth +5%" .-> B["🐄 Final breed<br/>100%"]
+    W["Wild aurochs<br/>0%"] -- "Wheat" --> T["Tamed aurochs<br/>5%"]
+    T -- "Breed across generations" --> B["Bos taurus<br/>25%"]
+    B --> C["First breed in the line<br/>50%"]
+    C --> D["Second breed in the line<br/>75%"]
+    D --> E["Final breed in the line<br/>100%"]
 ```
 
 1. **Taming** makes a wild aurochs passive and gives it its tamed look.
-2. **Breeding** two bovines at the **same rate** gives a calf one step higher.
+2. **Breeding** two tamed bovines at the **same rate** gives a calf one step higher by default.
 3. **Stages**: when the rate crosses a stage threshold, the animal gets a new model and texture,
    closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, 75%, and 100%.
 
@@ -93,23 +104,37 @@ The calf's line is set at birth when it first reaches the Bos taurus stage. Only
 parent into love mode counts. Give one Excellence Pouch to each parent for the beef line. Two wheat
 or a pouch and wheat give the dairy line. Dairy is also the default when there is no recorded feed.
 
-| Line | 50% | 75% | 100% |
-| ---- | --- | --- | ---- |
-| Beef | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
-| Dairy | Pie Noir | Holstein | Prim'Holstein |
-
-The Bovine Passport shows the line while both paths still look like Bos taurus. After selection,
+The Cattle Passport shows the line while both paths still look like Bos taurus. After selection,
 bovines breed with wheat and pass on their line when both parents are from the same line. Older
 saves keep their existing beef breeds. Older Bos taurus with no saved line join the dairy line.
+
+### Cattle lineage plan
+
+Bos taurus at 25% is the common base of every line. The planned breeds at each later threshold
+depend on climate and the type of production.
+
+| Climate | Line | 50% | 75% | 100% |
+| ------- | ---- | --- | --- | ---- |
+| Temperate | Beef | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
+| Temperate | Dairy | Pie Noir | Prim'Holstein | Holstein |
+| Cold | Beef | Galloway | Highland | Shorthorn |
+| Cold | Dairy | Vosgienne (dual-purpose) | Montbéliarde (dual-purpose) | Ferrandaise |
+| Warm | Beef | Watusi | Afrikaner | Ndama |
+| Warm | Dairy | Red Sindhi | Sahiwal | Australian Milking Zebu (AMZ) |
+
+The original progression diagram labels the 50% temperate beef stage Buchan Humlie. The game
+calls this stage Aberdeenshire Hummlies. In the current playable dairy line, Holstein is at 75%
+and Prim'Holstein is at 100%. The cold and warm lines are planned.
 
 ## 🗺️ Roadmap
 
 - [x] Wild and tamed aurochs, with calves, animations and sounds
 - [x] Domestication rate inherited at each birth, up to 100%
-- [x] Bovine Passport, natural spawns, in-game config screen
+- [x] Cattle Passport, natural spawns, in-game config screen
 - [x] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [x] Temperate beef and dairy lines selected by the parents' breeding feed
-- [ ] Warm and cold aurochs depending on the biome
+- [x] Milking for the three temperate dairy breeds
+- [ ] Warm and cold cattle lines depending on the biome
 - [ ] Quality Milk, an infinite milk with a cooldown
 - [ ] More animals
 
@@ -158,7 +183,7 @@ Changes apply after restarting the game.
 | Fewer vanilla cows | `false` | Halves vanilla cow spawns where bovines spawn |
 | Rodeo mini-game | `true` | Lets players ride domesticated adult bovines with a bull rope |
 | Rodeo difficulty | `1.0` | Multiplier on rodeo speed and grip loss, from `0.25` (easier) to `4.0` (harder) |
-| Milking cooldown | `60` s | Not used yet: milking comes in a later version |
+| Milking cooldown | `60` s | Time before the same dairy cow can be milked again |
 
 ## 🛠️ Building from source
 
