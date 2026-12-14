@@ -36,6 +36,7 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 
 	/** The model accessories are drawn on, see docs/bovine-accessories.md. */
 	private static final ResourceLocation REFERENCE_MODEL = LivestockCraft.id("geo/entity/bovine/aurochs_tame.geo.json");
+	private static final ResourceLocation BLACK_PIE_MODEL = LivestockCraft.id("geo/entity/bovine/black_pie.geo.json");
 
 	/**
 	 * Original and fitted vertex positions of each accessory model, by model location. Static: a resource reload can
@@ -55,6 +56,7 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 		if (buffer == null || !animatable.canWearAccessories()) {
 			return;
 		}
+		float heightOffset = BLACK_PIE_MODEL.equals(getRenderer().getGeoModel().getModelResource(animatable)) ? 1.0F : 0.0F;
 		for (AccessorySlot slot : AccessorySlot.VALUES) {
 			ItemStack stack = animatable.getAccessory(slot);
 			if (stack.isEmpty() || !(stack.getItem() instanceof BovineAccessoryItem item)) {
@@ -64,7 +66,7 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 			if (accessoryModel == null) {
 				continue;
 			}
-			syncModelBones(bakedModel, accessoryModel);
+			syncModelBones(bakedModel, accessoryModel, heightOffset);
 			fitVertices(item.modelLocation(), accessoryModel, bakedModel);
 			RenderType accessoryType = RenderType.entityCutoutNoCull(item.textureLocation());
 			getRenderer().reRender(accessoryModel, poseStack, bufferSource, animatable, accessoryType,
@@ -73,10 +75,15 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 	}
 
 	/** Copies the animated pose of each bone onto the accessory bone of the same name. */
-	private static void syncModelBones(BakedGeoModel sourceModel, BakedGeoModel targetModel) {
+	private static void syncModelBones(BakedGeoModel sourceModel, BakedGeoModel targetModel, float heightOffset) {
 		List<GeoBone> sourceRoots = sourceModel.topLevelBones();
 		for (GeoBone targetRoot : targetModel.topLevelBones()) {
-			syncBoneRecursive(sourceRoots, targetRoot, findBone(sourceRoots, targetRoot.getName()));
+			GeoBone sourceRoot = findBone(sourceRoots, targetRoot.getName());
+			syncBoneRecursive(sourceRoots, targetRoot, sourceRoot);
+			if (sourceRoot != null) {
+				// GeckoLib bone positions are in model pixels. Move the entire fitted accessory once at its root.
+				targetRoot.setPosY(targetRoot.getPosY() + heightOffset);
+			}
 		}
 	}
 
