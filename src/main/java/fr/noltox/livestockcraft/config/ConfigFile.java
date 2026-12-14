@@ -148,7 +148,6 @@ public final class ConfigFile {
 
 			[milking]
 			# Seconds to wait before the same bovine can be milked again. Range: 0 to %d. Default: 60
-			# Not used yet: milking comes in a later version.
 			cooldownSeconds = %d
 
 			[spawning]

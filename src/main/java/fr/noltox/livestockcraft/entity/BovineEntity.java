@@ -17,6 +17,7 @@ import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
 import fr.noltox.livestockcraft.rodeo.RodeoPrompt;
+import net.minecraft.SharedConstants;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -65,6 +66,8 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -131,6 +134,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final String TAG_LOCK = "LockedStage";
 	/** Ticks left before a woken bovine may sleep again, so a reload does not put it back to bed at once. */
 	private static final String TAG_AWAKE = "AwakeTicks";
+	private static final String TAG_MILK_READY_AT = "MilkReadyAt";
 	private static final String TAG_ACCESSORIES = "Accessories";
 	private static final String TAG_SLOT = "Slot";
 
@@ -161,6 +165,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * (21.6 px, so 0.74 block): a little larger than a vanilla calf.
 	 */
 	private static final float BABY_SCALE = 0.55F;
+	/** An Excellence Pouch removes a quarter of the remaining growth time. */
+	private static final int POUCH_GROWTH_DIVISOR = 4;
 	private static final float ADULT_VOICE_PITCH = 0.75F;
 	private static final float CALF_VOICE_PITCH = 0.9F;
 	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
@@ -251,6 +257,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private boolean panicking;
 	/** Server only: game time until which a woken bovine stays awake. */
 	private long awakeUntil;
+	/** Server only: game time when this bovine can be milked again. */
+	private long milkReadyAt;
 	/**
 	 * Server only: game time until which a hurt bovine keeps fleeing. Game time, unlike {@code tickCount} that
 	 * restarts at 0 when the entity is loaded again, cannot make a reloaded bovine flee for minutes.
@@ -620,6 +628,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return entityData.get(DATA_ASLEEP);
 	}
 
+	/** Cattle do not push each other while either one is asleep. */
+	@Override
+	public void push(Entity other) {
+		if (!(other instanceof BovineEntity bovine) || (!isAsleep() && !bovine.isAsleep())) {
+			super.push(other);
+		}
+	}
+
 	/** Set by {@link SleepGoal} on the server. */
 	void setAsleep(boolean asleep) {
 		entityData.set(DATA_ASLEEP, asleep);
@@ -682,18 +698,26 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return isRunning() && walkAnimation.isMoving() && onGround() && !isInWater() && !isInLava() && isAlive();
 	}
 
-	// --- Taming ---
+	// --- Interactions ---
 
-	/** One taming food item tames a wild bovine without starting love mode. */
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		if (isInRodeo()) {
 			return InteractionResult.PASS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
+		boolean pouch = stack.is(ModItems.EXCELLENCE_POUCH.get());
 		// Feeding wakes a sleeping bovine up, so it can be tamed or bred at night like during the day.
 		if (!level().isClientSide && (isFood(stack) || stack.is(ModTags.BOVINE_TAMING_FOOD))) {
 			wakeUp();
+		}
+		if (pouch && isBaby()) {
+			usePlayerItem(player, hand, stack);
+			// Only the server knows the actual age. A zero-second advance still plays the vanilla client particles.
+			int seconds = level().isClientSide ? 0
+				: (int) Math.ceilDiv(-(long) getAge(), POUCH_GROWTH_DIVISOR * SharedConstants.TICKS_PER_SECOND);
+			ageUp(seconds, true);
+			return InteractionResult.sidedSuccess(level().isClientSide);
 		}
 		if (isWild() && stack.is(ModTags.BOVINE_TAMING_FOOD)) {
 			if (!level().isClientSide) {
@@ -707,6 +731,16 @@ public class BovineEntity extends Animal implements GeoEntity {
 			return InteractionResult.sidedSuccess(level().isClientSide);
 		}
 		if (canWearAccessories()) {
+			if (isDairy() && getStage() > BovineDomestication.BOS_TAURUS_STAGE) {
+				if (stack.is(Items.BUCKET)) {
+					return milk(player, hand, stack);
+				}
+				// Let an offhand bucket take precedence over opening the accessory inventory with an empty hand.
+				if (hand == InteractionHand.MAIN_HAND && stack.isEmpty() && !player.isSecondaryUseActive()
+					&& player.getOffhandItem().is(Items.BUCKET)) {
+					return InteractionResult.PASS;
+				}
+			}
 			if (player.isSecondaryUseActive() || (stack.isEmpty() && hand == InteractionHand.MAIN_HAND)) {
 				return openAccessoryInventory(player);
 			}
@@ -718,13 +752,27 @@ public class BovineEntity extends Animal implements GeoEntity {
 				return InteractionResult.sidedSuccess(level().isClientSide);
 			}
 		}
-		boolean pouch = stack.is(ModItems.EXCELLENCE_POUCH.get());
 		boolean wasInLove = isInLove();
 		InteractionResult result = super.mobInteract(player, hand);
 		if (!level().isClientSide && pouch && !wasInLove && isInLove()) {
 			excellenceBreedingFeed = true;
 		}
 		return result;
+	}
+
+	private InteractionResult milk(Player player, InteractionHand hand, ItemStack bucket) {
+		if (level().isClientSide) {
+			// The server plays the sound and swings the hand when it accepts the interaction.
+			return InteractionResult.CONSUME;
+		}
+		long gameTime = level().getGameTime();
+		if (gameTime < milkReadyAt) {
+			return InteractionResult.FAIL;
+		}
+		milkReadyAt = gameTime + (long) LivestockCraft.config().milkCooldownSeconds() * SharedConstants.TICKS_PER_SECOND;
+		player.setItemInHand(hand, ItemUtils.createFilledResult(bucket, player, Items.MILK_BUCKET.getDefaultInstance()));
+		playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
+		return InteractionResult.SUCCESS;
 	}
 
 	// --- Accessories ---
@@ -839,14 +887,15 @@ public class BovineEntity extends Animal implements GeoEntity {
 	}
 
 	/**
-	 * Tamed bovines breed with vanilla cow food. Adults below Bos taurus also accept the Excellence Pouch.
-	 * Wild ones breed with their own food, since the taming food would tame them first.
+	 * Every calf can eat an Excellence Pouch. Tamed adults below Bos taurus also accept it as breeding food.
+	 * Otherwise, tamed bovines eat vanilla cow food and wild ones eat their own breeding food.
 	 */
 	@Override
 	public boolean isFood(ItemStack stack) {
-		return isTamed() ? stack.is(ItemTags.COW_FOOD)
-			|| (getStage() < BovineDomestication.BOS_TAURUS_STAGE && !isBaby() && stack.is(ModItems.EXCELLENCE_POUCH.get()))
-			: stack.is(ModTags.BOVINE_WILD_BREEDING_FOOD);
+		if (stack.is(ModItems.EXCELLENCE_POUCH.get()) && (isBaby() || (isTamed() && getStage() < BovineDomestication.BOS_TAURUS_STAGE))) {
+			return true;
+		}
+		return stack.is(isTamed() ? ItemTags.COW_FOOD : ModTags.BOVINE_WILD_BREEDING_FOOD);
 	}
 
 	@Override
@@ -1018,6 +1067,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 		if (awake > 0) {
 			tag.putInt(TAG_AWAKE, (int) awake);
 		}
+		if (milkReadyAt > level().getGameTime()) {
+			tag.putLong(TAG_MILK_READY_AT, milkReadyAt);
+		}
 		if (getBestRodeoTimeMs() > 0) {
 			tag.putInt(TAG_BEST_RODEO_MS, getBestRodeoTimeMs());
 			if (!getBestRodeoPlayer().isEmpty()) {
@@ -1094,6 +1146,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		int lock = tag.contains(TAG_LOCK, Tag.TAG_INT) ? tag.getInt(TAG_LOCK) : -1;
 		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
 		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
+		milkReadyAt = tag.getLong(TAG_MILK_READY_AT);
 		setBestRodeoTimeMs(Math.max(0, tag.getInt(TAG_BEST_RODEO_MS)));
 		setBestRodeoPlayer(tag.contains(TAG_BEST_RODEO_PLAYER, Tag.TAG_STRING) ? tag.getString(TAG_BEST_RODEO_PLAYER) : "");
 		loadAccessories(tag);
