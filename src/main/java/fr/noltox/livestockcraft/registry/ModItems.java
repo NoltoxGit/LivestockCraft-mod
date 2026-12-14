@@ -71,7 +71,7 @@ public final class ModItems {
 
 	/** Dropped by adult bovines and used to play a bovine call. */
 	public static final Supplier<Item> BOVINE_HORN = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "bovine_horn", () -> new BovineHornItem(new Item.Properties())
+		BuiltInRegistries.ITEM, "bovine_horn", () -> new BovineHornItem(new Item.Properties().stacksTo(1))
 	);
 
 	/** Right-click a domesticated adult bovine to mount it for a rodeo mini-game. */
