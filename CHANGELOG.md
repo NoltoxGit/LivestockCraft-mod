@@ -7,6 +7,34 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.51.0-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.6-alpha...v26.51.0-alpha) - 2026-12-14
+
+### ✨ Features
+
+- Select temperate bovine lines through breeding feed ([0d809b1](https://github.com/NoltoxGit/LivestockCraft-mod/commit/0d809b13785bf8c7bb7a0c4b0ff661dae76ae656))
+- Add playable bovine horn calls ([af4a977](https://github.com/NoltoxGit/LivestockCraft-mod/commit/af4a9778d273919ff547cdcd848c223e426102eb))
+- Add configurable rodeo controls ([82721e3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/82721e315df7737292b3ad7bd5a7450882c7dcc5))
+
+### 🐛 Bug fixes
+
+- Fix calf feeding, dairy milking and sleeping collisions ([7e4540f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7e4540f43e17a3f4841521a0e0101d5269c41fc0))
+
+### 🎨 Models, textures and assets
+
+- Add temperate dairy bovine models and textures ([56dc220](https://github.com/NoltoxGit/LivestockCraft-mod/commit/56dc22017e95731d1df8f5446c188644a7b17f98))
+- Update calf models, textures and bovine accessories ([159f1bc](https://github.com/NoltoxGit/LivestockCraft-mod/commit/159f1bc1e4c15203cf505e645a2447ecacc6cb19))
+
+### 🌍 Translations
+
+- Update cattle item names and control translations ([9aeb5c8](https://github.com/NoltoxGit/LivestockCraft-mod/commit/9aeb5c8028f0bddd894f36b9ac35ae50f463fdc3))
+
+### 📝 Documentation
+
+- Document cattle lineages and interactions ([103d618](https://github.com/NoltoxGit/LivestockCraft-mod/commit/103d6186c51b19c567eaafbb0487a7b62e544c3f))
+
+### ✅ Tests
+
+- Fuzz the config TOML parser with Jazzer ([ac96701](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ac96701fa58b29da73ea3a5650fa4bfdce7ba241))
 ## [26.50.6-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.5-alpha...v26.50.6-alpha) - 2026-12-13
 
 ### ✨ Features
