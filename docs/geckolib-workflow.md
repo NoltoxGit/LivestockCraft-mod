@@ -52,7 +52,7 @@ brings the old names back.
 ## Domestication stages
 
 Each domestication stage of a tamed bovine can have its own adult and calf looks. `BovineModel` picks them from
-the synced stage. `BovineDomestication` defines the thresholds at 0%, 5%, 25%, 50%, 75%, and 100%.
+the synced stage and breed path. `BovineDomestication` defines the thresholds at 0%, 5%, 25%, 50%, 75%, and 100%.
 
 | Look | Model and texture |
 | ---- | ----------------- |
@@ -67,15 +67,17 @@ the synced stage. `BovineDomestication` defines the thresholds at 0%, 5%, 25%, 5
 | Angus Doddie calf, stage 4 | `angus_doddie_baby` |
 | Black Angus adult, stage 5 | `black_angus` |
 | Black Angus calf, stage 5 | `black_angus_baby` |
+| Pie Noir adult and calf, stage 3 | `black_pie`, `black_pie_baby` |
+| Holstein adult and calf, stage 4 | `holstein`, `holstein_baby` |
+| Prim'Holstein adult and calf, stage 5 | `prim_holstein`, `prim_holstein_baby` |
 
-With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%, two Bos
-taurus parents at 45% have an Aberdeenshire Hummlies calf at 50%, two Aberdeenshire Hummlies
-parents at 70% have an Angus Doddie calf at 75%, and two Angus Doddie parents at 95% have a
-Black Angus calf at 100%.
+With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%. Its breed path
+is assigned at that birth, and the paths get distinct models from stage 3 onward.
+[Temperate cattle lines](../README.md#temperate-cattle-lines) describes the feeding rules.
 Each bovine look uses its own `_eyes_full_closed.png` texture while its eyes are closed.
 
 To add another breed, export its adult and calf geometry and textures under its breed ID, then add
-one line for each look to the stage lists in `BovineModel`. The animations need no change.
+each look to the stage lists for its path in `BovineModel`. The animations need no change.
 
 `bovine_adult.animation.json` has `misc.idle`, `misc.eat`, `move.walk`, `move.run`, `misc.sleep_start`,
 `misc.sleep_loop`, `misc.sleep_stop`, `misc.rodeo` (bucking under a rider) and `attack.strike` (only wild adults

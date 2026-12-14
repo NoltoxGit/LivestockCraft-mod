@@ -91,7 +91,8 @@ class ResourceValidationTest {
 	@Test
 	void everyBovineBreedKeyIsTranslated() throws IOException {
 		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
-		for (String key : BovineDomestication.BREED_TRANSLATION_KEYS) {
+		for (String key : Stream.concat(BovineDomestication.BREED_TRANSLATION_KEYS.stream(),
+			BovineDomestication.DAIRY_BREED_TRANSLATION_KEYS.stream()).distinct().toList()) {
 			assertTrue(english.has(key), "en_us.json is missing breed translation key: " + key);
 		}
 	}

@@ -13,7 +13,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Models and textures for aurochs, Bos taurus, Aberdeenshire Hummlies, Angus Doddie and Black Angus adults and calves.
+ * Models and textures for bovine adults and calves across both temperate lines.
  * Every adult shares {@code bovine_adult.animation.json} and every calf {@code bovine_baby.animation.json}. The head follows
  * the look direction, except while grazing (the graze animation then drives the head alone) and during a strike (the
  * look is added on top).
@@ -24,18 +24,20 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	private final Look wild = look("aurochs");
 	private final Look baby = look("aurochs_baby");
 	private final Look tamed = look("aurochs_tame");
-	/** Tamed adult looks, one per stage of {@link BovineDomestication#STAGE_THRESHOLDS}. */
+	/** Adult looks for the common stages and the beef line. */
 	private final List<Look> tamedAdults = List.of(tamed, tamed,
 		look("bos_taurus"),
 		look("aberdeenshire_hummlies"),
 		look("angus_doddie"),
 		look("black_angus"));
-	/** Tamed calf looks, one per stage of {@link BovineDomestication#STAGE_THRESHOLDS}. */
+	/** Calf looks for the common stages and the beef line. */
 	private final List<Look> tamedCalves = List.of(baby, baby,
 		look("bos_taurus_baby"),
 		look("aberdeenshire_hummlies_baby"),
 		look("angus_doddie_baby"),
 		look("black_angus_baby"));
+	private final List<Look> dairyAdults = List.of(look("black_pie"), look("holstein"), look("prim_holstein"));
+	private final List<Look> dairyCalves = List.of(look("black_pie_baby"), look("holstein_baby"), look("prim_holstein_baby"));
 
 	/** The {@code bovine/bovine_adult} id makes GeckoLib's default animation file {@code bovine/bovine_adult.animation.json}. */
 	public BovineModel() {
@@ -55,7 +57,12 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 		}
 		List<Look> looks = calf ? tamedCalves : tamedAdults;
 		// Clamp the server-synced stage to the available models.
-		return looks.get(Math.clamp(animatable.getStage(), 0, looks.size() - 1));
+		int stage = Math.clamp(animatable.getStage(), 0, looks.size() - 1);
+		if (stage > BovineDomestication.BOS_TAURUS_STAGE && animatable.isDairy()) {
+			List<Look> dairyLooks = calf ? dairyCalves : dairyAdults;
+			return dairyLooks.get(stage - BovineDomestication.BOS_TAURUS_STAGE - 1);
+		}
+		return looks.get(stage);
 	}
 
 	@Override

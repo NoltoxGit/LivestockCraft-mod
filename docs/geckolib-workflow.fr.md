@@ -52,7 +52,7 @@ ramène les anciens noms.
 ## Stades de domestication
 
 Chaque stade de domestication d'un bovin apprivoisé peut avoir sa propre apparence d'adulte et de veau.
-`BovineModel` les choisit d'après le stade synchronisé. `BovineDomestication` définit les seuils à 0 %,
+`BovineModel` les choisit d'après le stade et la lignée synchronisés. `BovineDomestication` définit les seuils à 0 %,
 5 %, 25 %, 50 %, 75 % et 100 %.
 
 | Apparence | Modèle et texture |
@@ -68,14 +68,17 @@ Chaque stade de domestication d'un bovin apprivoisé peut avoir sa propre appare
 | Veau Angus Doddie, stade 4 | `angus_doddie_baby` |
 | Adulte Black Angus, stade 5 | `black_angus` |
 | Veau Black Angus, stade 5 | `black_angus_baby` |
+| Adulte et veau Pie noir, stade 3 | `black_pie`, `black_pie_baby` |
+| Adulte et veau Holstein, stade 4 | `holstein`, `holstein_baby` |
+| Adulte et veau Prim'Holstein, stade 5 | `prim_holstein`, `prim_holstein_baby` |
 
-Avec l'héritage par défaut, deux parents apprivoisés à 20 % ont un veau Bos taurus à 25 %, deux parents
-Bos taurus à 45 % ont un veau Aberdeenshire Hummlies à 50 %, deux parents Aberdeenshire Hummlies à 70 %
-ont un veau Angus Doddie à 75 %, et deux parents Angus Doddie à 95 % ont un veau Black Angus à 100 %.
+Avec l'héritage par défaut, deux parents apprivoisés à 20 % ont un veau Bos taurus à 25 %. Sa lignée
+est fixée à cette naissance. Les lignées affichent des modèles distincts à partir du stade 3.
+Les règles d'alimentation sont décrites dans les [lignées bovines tempérées](../README.fr.md#lignées-bovines-tempérées).
 Chaque apparence utilise sa propre texture `_eyes_full_closed.png` quand les yeux sont fermés.
 
-Pour ajouter une race, exportez les geometries et textures de l'adulte et du veau sous l'ID de la race,
-puis ajoutez une ligne par apparence aux listes de stades dans `BovineModel`. Les animations ne
+Pour ajouter une race, exportez les géométries et textures de l'adulte et du veau sous l'ID de la race,
+puis ajoutez les apparences aux listes de stades de la lignée dans `BovineModel`. Les animations ne
 changent pas.
 
 `bovine_adult.animation.json` contient `misc.idle`, `misc.eat`, `move.walk`, `move.run`,
