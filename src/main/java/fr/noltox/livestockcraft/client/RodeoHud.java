@@ -49,7 +49,7 @@ public final class RodeoHud {
 	}
 
 	private static void updateActionBar(Minecraft minecraft, int elapsedMs, RodeoPrompt prompt, float promptRatio) {
-		Component keyName = RodeoClientState.keyMappingFor(minecraft.options, prompt).getTranslatedKeyMessage();
+		Component keyName = RodeoKeyMappings.forPrompt(prompt).getTranslatedKeyMessage();
 		int feedback = RodeoClientState.feedbackKind();
 
 		ChatFormatting timerColor = feedback == RodeoClientState.FEEDBACK_HIT

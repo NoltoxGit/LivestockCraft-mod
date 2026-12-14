@@ -3,7 +3,7 @@ package fr.noltox.livestockcraft.rodeo;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Movement input requested by a rodeo QTE prompt, mapped on the client to the player's own keybindings.
+ * Action requested by a rodeo QTE prompt, mapped on the client to the player's rodeo key bindings.
  */
 public enum RodeoPrompt {
 	LEFT(0, "←"),
