@@ -7,6 +7,7 @@ import fr.noltox.livestockcraft.domestication.BreedPath;
 import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
+import fr.noltox.livestockcraft.item.BovineHornItem;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.item.BullRopeItem;
 import fr.noltox.livestockcraft.item.ModFoods;
@@ -68,9 +69,9 @@ public final class ModItems {
 		BuiltInRegistries.ITEM, "excellence_pouch", () -> new Item(new Item.Properties())
 	);
 
-	/** Dropped by adult bovines. No use yet. */
+	/** Dropped by adult bovines and used to play a bovine call. */
 	public static final Supplier<Item> BOVINE_HORN = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "bovine_horn", () -> new Item(new Item.Properties())
+		BuiltInRegistries.ITEM, "bovine_horn", () -> new BovineHornItem(new Item.Properties())
 	);
 
 	/** Right-click a domesticated adult bovine to mount it for a rodeo mini-game. */

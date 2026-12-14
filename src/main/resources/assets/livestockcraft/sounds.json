@@ -7,6 +7,14 @@
       "minecraft:mob/horse/breathe3"
     ]
   },
+  "item.bovine_horn.call_1": {
+    "subtitle": "subtitles.livestockcraft.item.bovine_horn.play",
+    "sounds": ["livestockcraft:item/bovine_horn/call_1"]
+  },
+  "item.bovine_horn.call_2": {
+    "subtitle": "subtitles.livestockcraft.item.bovine_horn.play",
+    "sounds": ["livestockcraft:item/bovine_horn/call_2"]
+  },
   "block.meat_grinder.grind": {
     "subtitle": "subtitles.livestockcraft.block.meat_grinder.grind",
     "sounds": [
