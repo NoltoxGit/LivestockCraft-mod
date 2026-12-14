@@ -7,6 +7,7 @@ import fr.noltox.livestockcraft.client.LivestockCraftClient;
 import fr.noltox.livestockcraft.client.LivestockCraftConfigScreen;
 import fr.noltox.livestockcraft.client.RodeoClientState;
 import fr.noltox.livestockcraft.client.RodeoHud;
+import fr.noltox.livestockcraft.client.RodeoKeyMappings;
 import fr.noltox.livestockcraft.network.ModNetworking;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -17,6 +18,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -41,6 +43,11 @@ public class NeoforgeClientEventSubscriber {
 	@SubscribeEvent
 	public static void onRegisterGuiLayers(final RegisterGuiLayersEvent event) {
 		event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, LivestockCraft.id("rodeo_bar"), RodeoHud::render);
+	}
+
+	@SubscribeEvent
+	public static void onRegisterKeyMappings(final RegisterKeyMappingsEvent event) {
+		RodeoKeyMappings.register(event::register);
 	}
 
 	@SubscribeEvent

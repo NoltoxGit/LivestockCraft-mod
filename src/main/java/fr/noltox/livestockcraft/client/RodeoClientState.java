@@ -1,7 +1,6 @@
 package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.entity.BovineEntity;
-import fr.noltox.livestockcraft.network.ModNetworking;
 import fr.noltox.livestockcraft.network.RodeoSyncPayload;
 import fr.noltox.livestockcraft.rodeo.RodeoMath;
 import fr.noltox.livestockcraft.rodeo.RodeoPrompt;
@@ -16,8 +15,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
 /**
- * Client-side rodeo state: interpolates HUD values between server packets, forwards movement key presses,
- * and plays audio cues for hits, misses, and urgency.
+ * Client-side rodeo state: interpolates HUD values between server packets and plays audio cues for hits,
+ * misses, and urgency.
  */
 public final class RodeoClientState {
 
@@ -45,7 +44,6 @@ public final class RodeoClientState {
 	private static long feedbackUntilNanos;
 	private static boolean urgentSoundPlayedForPrompt;
 	private static int criticalTickCounter;
-	private static final boolean[] PREV_KEY_DOWN = new boolean[RodeoPrompt.count()];
 
 	private RodeoClientState() {
 	}
@@ -56,6 +54,11 @@ public final class RodeoClientState {
 
 	public static RodeoPrompt currentPrompt() {
 		return currentPrompt;
+	}
+
+	/** Returns the player's configured rodeo binding for a prompt. */
+	public static KeyMapping keyMappingFor(Options options, RodeoPrompt prompt) {
+		return RodeoKeyMappings.forPrompt(prompt);
 	}
 
 	public static int feedbackKind() {
@@ -81,17 +84,6 @@ public final class RodeoClientState {
 			return 0.0F;
 		}
 		return (float) Mth.clamp(smoothPromptRemainingMs / promptWindowMs, 0.0, 1.0);
-	}
-
-	/** Maps a {@link RodeoPrompt} to the player's currently configured movement {@link KeyMapping}. */
-	public static KeyMapping keyMappingFor(Options options, RodeoPrompt prompt) {
-		return switch (prompt) {
-			case LEFT -> options.keyLeft;
-			case RIGHT -> options.keyRight;
-			case FORWARD -> options.keyUp;
-			case BACK -> options.keyDown;
-			case JUMP -> options.keyJump;
-		};
 	}
 
 	/** Handles an authoritative state update or end event from the server. */
@@ -123,7 +115,6 @@ public final class RodeoClientState {
 		}
 
 		if (!active || bovineId != payload.bovineId()) {
-			snapshotKeys(minecraft.options);
 			mountGraceTicks = MOUNT_GRACE_TICKS;
 			smoothElapsedMs = payload.elapsedMs();
 			feedbackKind = FEEDBACK_NONE;
@@ -160,7 +151,7 @@ public final class RodeoClientState {
 		}
 	}
 
-	/** Polls movement key edges and plays audio cues each client tick while a rodeo is active. */
+	/** Plays urgency cues each client tick while a rodeo is active. */
 	public static void onClientTick(Minecraft minecraft) {
 		if (!active) {
 			return;
@@ -179,15 +170,6 @@ public final class RodeoClientState {
 			|| !bovine.isInRodeo()) {
 			clear();
 			return;
-		}
-
-		for (int i = 0; i < RodeoPrompt.count(); i++) {
-			RodeoPrompt prompt = RodeoPrompt.atIndex(i);
-			boolean down = keyMappingFor(minecraft.options, prompt).isDown();
-			if (minecraft.screen == null && down && !PREV_KEY_DOWN[i]) {
-				ModNetworking.sendRodeoInput(prompt);
-			}
-			PREV_KEY_DOWN[i] = down;
 		}
 
 		float promptRatio = displayPromptRatio(false);
@@ -212,12 +194,6 @@ public final class RodeoClientState {
 			smoothElapsedMs += dtSec * 1_000.0;
 			smoothGrip = Math.max(0.0, smoothGrip - gripDrainPerSec * dtSec);
 			smoothPromptRemainingMs = Math.max(0.0, smoothPromptRemainingMs - dtSec * 1_000.0);
-		}
-	}
-
-	private static void snapshotKeys(Options options) {
-		for (int i = 0; i < RodeoPrompt.count(); i++) {
-			PREV_KEY_DOWN[i] = keyMappingFor(options, RodeoPrompt.atIndex(i)).isDown();
 		}
 	}
 

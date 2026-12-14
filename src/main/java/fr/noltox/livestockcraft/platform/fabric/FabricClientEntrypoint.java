@@ -6,11 +6,13 @@ import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.client.LivestockCraftClient;
 import fr.noltox.livestockcraft.client.RodeoClientState;
 import fr.noltox.livestockcraft.client.RodeoHud;
+import fr.noltox.livestockcraft.client.RodeoKeyMappings;
 import fr.noltox.livestockcraft.network.ModNetworking;
 import fr.noltox.livestockcraft.network.RodeoSyncPayload;
 import dev.kikugie.fletching_table.annotation.fabric.Entrypoint;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -30,6 +32,7 @@ public class FabricClientEntrypoint implements ClientModInitializer {
 			(payload, context) -> context.client().execute(() -> RodeoClientState.onSync(payload)));
 		ClientTickEvents.END_CLIENT_TICK.register(RodeoClientState::onClientTick);
 		HudRenderCallback.EVENT.register(RodeoHud::render);
+		RodeoKeyMappings.register(KeyBindingHelper::registerKeyBinding);
 		LivestockCraftClient.registerRenderers(EntityRendererRegistry::register);
 		LivestockCraftClient.registerBlockEntityRenderers(BlockEntityRenderers::register);
 		LivestockCraftClient.registerParticles(

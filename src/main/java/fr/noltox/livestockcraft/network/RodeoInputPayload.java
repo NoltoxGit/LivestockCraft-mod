@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Client-to-server notification that the rider pressed one of the rodeo movement keys.
+ * Client-to-server notification that the rider pressed one of the rodeo keys.
  */
 public record RodeoInputPayload(byte promptOrdinal) implements CustomPacketPayload {
 
