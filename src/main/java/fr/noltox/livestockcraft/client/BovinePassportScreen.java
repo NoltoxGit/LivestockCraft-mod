@@ -32,6 +32,7 @@ public class BovinePassportScreen extends Screen {
 	/** Left margin, top margin and maximum line width of detail rows inside the right-page boxes ({@code x = 130..246}). */
 	private static final int DETAIL_X = 134;
 	private static final int DETAIL_START_Y = 48;
+	private static final int DETAIL_BOTTOM = 155;
 	/** Maximum line width on the right page before wrapping to the next ruled line. */
 	private static final int RIGHT_PAGE_WIDTH = 108;
 	/** Pixels per block of the 3D bovine. */
@@ -112,12 +113,20 @@ public class BovinePassportScreen extends Screen {
 	}
 
 	private int drawWrappedLine(GuiGraphics graphics, Component text, int x, int y) {
-		int nextY = y;
-		for (FormattedCharSequence line : font.split(text, RIGHT_PAGE_WIDTH)) {
-			graphics.drawString(font, line, x, nextY, TEXT_COLOR, false);
-			nextY += LINE_HEIGHT;
+		List<FormattedCharSequence> lines = font.split(text, RIGHT_PAGE_WIDTH);
+		int continuations = lines.size() - 1;
+		boolean compact = continuations >= 2;
+		int lineHeight = compact ? font.lineHeight : LINE_HEIGHT;
+		int bottom = (height - HEIGHT) / 2 + DETAIL_BOTTOM;
+		if (compact && y + continuations * lineHeight + font.lineHeight > bottom) {
+			lineHeight--;
 		}
-		return nextY;
+		int textY = Math.min(y, bottom - continuations * lineHeight - font.lineHeight);
+		for (FormattedCharSequence line : lines) {
+			graphics.drawString(font, line, x, textY, TEXT_COLOR, false);
+			textY += lineHeight;
+		}
+		return y + lines.size() * lineHeight;
 	}
 
 	@Override
