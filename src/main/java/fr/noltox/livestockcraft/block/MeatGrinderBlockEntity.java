@@ -191,17 +191,9 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 		return quickCheck.getRecipeFor(new SingleRecipeInput(stack), currentLevel).isPresent();
 	}
 
-	/** Returns {@code true} only when both input and output slots are empty (no stacking or queueing). */
-	private boolean canAcceptNewInput() {
-		return MeatGrinderProgress.canAcceptInput(
-			items.get(MeatGrinderProgress.SLOT_INPUT).isEmpty(),
-			items.get(MeatGrinderProgress.SLOT_OUTPUT).isEmpty()
-		);
-	}
-
 	/** Returns {@code true} if a player can insert one unit of {@code stack} into the input slot. */
 	public boolean canAcceptPlayerInput(ItemStack stack) {
-		return canAcceptNewInput() && canGrind(stack);
+		return canPlaceItem(MeatGrinderProgress.SLOT_INPUT, stack);
 	}
 
 	/** Inserts one item from {@code stack} into the input slot, shrinking {@code stack} unless in creative mode. */
@@ -215,16 +207,16 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 
 	/** Extracts and clears the output slot. */
 	public ItemStack takeOutput() {
-		ItemStack taken = removeItemNoUpdate(MeatGrinderProgress.SLOT_OUTPUT);
-		if (!taken.isEmpty()) {
-			markDirtyAndSync();
-		}
-		return taken;
+		return takeSlot(MeatGrinderProgress.SLOT_OUTPUT);
 	}
 
 	/** Extracts and clears the input slot, resetting any partial progress. */
 	public ItemStack takeInput() {
-		ItemStack taken = removeItemNoUpdate(MeatGrinderProgress.SLOT_INPUT);
+		return takeSlot(MeatGrinderProgress.SLOT_INPUT);
+	}
+
+	private ItemStack takeSlot(int slot) {
+		ItemStack taken = removeItemNoUpdate(slot);
 		if (!taken.isEmpty()) {
 			markDirtyAndSync();
 		}
@@ -296,7 +288,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 
 	@Override
 	public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-		return slot == MeatGrinderProgress.SLOT_INPUT && side != Direction.DOWN && canAcceptNewInput() && canGrind(stack);
+		return side != Direction.DOWN && canPlaceItem(slot, stack);
 	}
 
 	@Override
@@ -311,12 +303,8 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 
 	@Override
 	public boolean isEmpty() {
-		for (ItemStack stack : items) {
-			if (!stack.isEmpty()) {
-				return false;
-			}
-		}
-		return true;
+		return items.get(MeatGrinderProgress.SLOT_INPUT).isEmpty()
+			&& items.get(MeatGrinderProgress.SLOT_OUTPUT).isEmpty();
 	}
 
 	@Override
@@ -359,7 +347,10 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return slot == MeatGrinderProgress.SLOT_INPUT && canAcceptNewInput() && canGrind(stack);
+		return slot == MeatGrinderProgress.SLOT_INPUT
+			&& MeatGrinderProgress.canAcceptInput(items.get(MeatGrinderProgress.SLOT_INPUT).isEmpty(),
+				items.get(MeatGrinderProgress.SLOT_OUTPUT).isEmpty())
+			&& canGrind(stack);
 	}
 
 	@Override
