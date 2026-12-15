@@ -2,8 +2,8 @@ package fr.noltox.livestockcraft.platform.fabric;
 
 //? if fabric {
 
-import fr.noltox.livestockcraft.LivestockCraft;
 import dev.kikugie.fletching_table.annotation.fabric.Entrypoint;
+import fr.noltox.livestockcraft.LivestockCraft;
 import net.fabricmc.api.ModInitializer;
 
 @Entrypoint("main")
