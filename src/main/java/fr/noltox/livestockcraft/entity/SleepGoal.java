@@ -63,8 +63,7 @@ public final class SleepGoal extends Goal {
 	}
 
 	private boolean isExposedToRain(Level level) {
-		return level.isRaining()
-			&& level.isRainingAt(head.set(bovine.getX(), Math.nextDown(bovine.getBoundingBox().maxY), bovine.getZ()));
+		return level.isRaining() && level.isRainingAt(bovine.headBlockPosition(head));
 	}
 
 	/** Whether the leash is taut enough to drag the bovine: it would slide lying down, so it gets up instead. */
@@ -84,10 +83,7 @@ public final class SleepGoal extends Goal {
 	@Override
 	public void tick() {
 		if (lying) {
-			// A lying bovine does not move, even if a path was left over from before it lay down.
-			if (!bovine.getNavigation().isDone()) {
-				bovine.getNavigation().stop();
-			}
+			bovine.stopActiveNavigation();
 			// Spread player scans and rain exposure checks across the herd while asleep.
 			boolean checkSurroundings = (bovine.tickCount + bovine.getId()) % SURROUNDINGS_CHECK_TICKS == 0;
 			if (checkSurroundings && HerdGoal.findMount(bovine).isPresent()) {

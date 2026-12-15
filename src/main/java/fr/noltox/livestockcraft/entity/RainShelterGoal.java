@@ -44,7 +44,7 @@ public final class RainShelterGoal extends Goal {
 	public boolean canUse() {
 		Level level = bovine.level();
 		long now = level.getGameTime();
-		if (!canShelter() || !bovine.onGround() || now < nextSearch
+		if (now < nextSearch || !level.isRaining() || !bovine.onGround() || !canWait()
 			|| bovine.getRandom().nextInt(reducedTickDelay(START_CHANCE)) != 0) {
 			return false;
 		}
@@ -99,9 +99,8 @@ public final class RainShelterGoal extends Goal {
 	@Override
 	public void tick() {
 		Level level = bovine.level();
-		// A delayed navigation recompute can restore an old path after stop().
-		if ((resting || standingUp > 0) && !bovine.getNavigation().isDone()) {
-			bovine.getNavigation().stop();
+		if (resting || standingUp > 0) {
+			bovine.stopActiveNavigation();
 		}
 		if (resting) {
 			if (!level.isRaining()) {
@@ -139,16 +138,12 @@ public final class RainShelterGoal extends Goal {
 		bovine.getNavigation().stop();
 	}
 
-	private boolean canShelter() {
-		return bovine.level().isRaining() && canWait();
-	}
-
 	private boolean canWait() {
 		return !bovine.isInRodeo() && !bovine.isInWater() && !bovine.isPassenger() && !bovine.isLeashed() && !bovine.isInLove();
 	}
 
 	private boolean canRainHere(Level level) {
-		BlockPos head = candidate.set(bovine.getX(), Math.nextDown(bovine.getBoundingBox().maxY), bovine.getZ());
+		BlockPos head = bovine.headBlockPosition(candidate);
 		return level.getBiome(head).value().getPrecipitationAt(head) == Biome.Precipitation.RAIN;
 	}
 
@@ -198,8 +193,10 @@ public final class RainShelterGoal extends Goal {
 		if (y <= floor.getY()) {
 			return false;
 		}
-		AABB space = bovine.getBoundingBox().move(pos.getX() + 0.5 - bovine.getX(), y - bovine.getY(),
-			pos.getZ() + 0.5 - bovine.getZ());
-		return space.maxY <= roofHeight && level.noCollision(bovine, space);
+		AABB bounds = bovine.getBoundingBox();
+		double dy = y - bovine.getY();
+		// Reject low roofs before allocating a translated box for the collision check.
+		return bounds.maxY + dy <= roofHeight
+			&& level.noCollision(bovine, bounds.move(pos.getX() + 0.5 - bovine.getX(), dy, pos.getZ() + 0.5 - bovine.getZ()));
 	}
 }
