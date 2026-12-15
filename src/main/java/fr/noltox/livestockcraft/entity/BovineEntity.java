@@ -20,6 +20,7 @@ import fr.noltox.livestockcraft.rodeo.RodeoPrompt;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -73,6 +74,11 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.DynamicGameEventListener;
+import net.minecraft.world.level.gameevent.EntityPositionSource;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEventListener;
+import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -85,6 +91,7 @@ import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.function.BiConsumer;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -153,6 +160,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final EntityDataAccessor<Boolean> DATA_RESTING_IN_RAIN =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_RODEO =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+	/** True while the AI is frozen for a jukebox dance, so clients play the dance animation. */
+	private static final EntityDataAccessor<Boolean> DATA_DANCING =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_BEST_RODEO_MS =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.INT);
@@ -269,9 +279,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * restarts at 0 when the entity is loaded again, cannot make a reloaded bovine flee for minutes.
 	 */
 	private long panicUntil;
-	/** Client only: the last jukebox heard, and whether it still plays nearby. */
+	/** Server only: hears jukeboxes start and stop, as the allay. */
+	private final DynamicGameEventListener<JukeboxListener> jukeboxListener =
+		new DynamicGameEventListener<>(new JukeboxListener());
+	/** Server only: the jukebox this bovine dances to. */
 	private BlockPos jukebox = BlockPos.ZERO;
-	private boolean hearsMusic;
 	/** Client only: ticks left of the stand-up animation. */
 	private int standUpTicks;
 	/** Client only: posture before the last synced update, for animation transitions. */
@@ -402,6 +414,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_ASLEEP, false);
 		builder.define(DATA_RESTING_IN_RAIN, false);
 		builder.define(DATA_RODEO, false);
+		builder.define(DATA_DANCING, false);
 		builder.define(DATA_BEST_RODEO_MS, 0);
 		builder.define(DATA_BEST_RODEO_PLAYER, "");
 		builder.define(DATA_HEAD_ACCESSORY, ItemStack.EMPTY);
@@ -417,6 +430,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 	protected void customServerAiStep() {
 		super.customServerAiStep();
 		rodeo.tick();
+		// As the allay, once a second: stop when pushed out of reach, the jukebox is broken, or it can no longer dance.
+		if (isDancing() && tickCount % SharedConstants.TICKS_PER_SECOND == 0
+			&& (!jukebox.closerToCenterThan(position(), JUKEBOX_REACH) || !level().getBlockState(jukebox).is(Blocks.JUKEBOX)
+				|| !canDance())) {
+			entityData.set(DATA_DANCING, false);
+		}
 		// Goals only run on the server: tell clients when to use the run animation. Sent only when it changes.
 		entityData.set(DATA_RUNNING, !isInRodeo() && (isPanicking() || getTarget() != null || playing || herded));
 	}
@@ -443,11 +462,6 @@ public class BovineEntity extends Animal implements GeoEntity {
 	public void tick() {
 		super.tick();
 		if (level().isClientSide) {
-			// As the parrot: stop dancing once the jukebox is out of reach or broken.
-			if (hearsMusic && (!jukebox.closerToCenterThan(position(), JUKEBOX_REACH)
-				|| !level().getBlockState(jukebox).is(Blocks.JUKEBOX))) {
-				hearsMusic = false;
-			}
 			if (standUpTicks > 0) {
 				if (standUpTicks == STAND_UP_TICKS) {
 					raiseBodyDust();
@@ -474,25 +488,56 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 	}
 
+	@Override
+	public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> consumer) {
+		if (level() instanceof ServerLevel server) {
+			consumer.accept(jukeboxListener, server);
+		}
+	}
+
+	/** Server side, as the allay: starts dancing on a jukebox in reach, stops when that jukebox stops. */
+	private void setJukeboxPlaying(BlockPos pos, boolean playing) {
+		if (playing) {
+			if (!isDancing() && canDance() && pos.closerToCenterThan(position(), JUKEBOX_REACH)) {
+				jukebox = pos;
+				entityData.set(DATA_DANCING, true);
+				getNavigation().stop();
+			}
+		} else if (pos.equals(jukebox)) {
+			entityData.set(DATA_DANCING, false);
+		}
+	}
+
+	/** Only an adult Prim'Holstein dances, never while lying down or in a rodeo. */
+	private boolean canDance() {
+		return !isBaby() && isTamed() && isDairy() && getStage() == BovineDomestication.BLACK_ANGUS_STAGE
+			&& !isLyingDown() && !isInRodeo();
+	}
+
+	public boolean isDancing() {
+		return entityData.get(DATA_DANCING);
+	}
+
+	/** As a ridden mob: a dancing bovine stands still, so no goal may move it, turn its head or make it jump. */
+	@Override
+	protected void updateControlFlags() {
+		super.updateControlFlags();
+		if (isDancing()) {
+			goalSelector.setControlFlag(Goal.Flag.MOVE, false);
+			goalSelector.setControlFlag(Goal.Flag.LOOK, false);
+			goalSelector.setControlFlag(Goal.Flag.JUMP, false);
+		}
+	}
+
 	/**
 	 * Wakes this bovine up when hurt, so it does not lie down again as soon as the danger is gone, and keeps it fleeing
-	 * for {@link #PANIC_TICKS} after any hit that makes a vanilla animal panic.
+	 * for {@link #PANIC_TICKS} after any hit that makes a vanilla animal panic. A hit also stops a dance, so it can flee.
 	 */
-	@Override
-	public void setRecordPlayingNearby(BlockPos pos, boolean playing) {
-		jukebox = pos;
-		hearsMusic = playing;
-	}
-
-	/** Client only: whether this adult Prim'Holstein dances to a jukebox. */
-	private boolean isDancing() {
-		return hearsMusic && !isBaby() && isTamed() && isDairy() && getStage() == BovineDomestication.BLACK_ANGUS_STAGE;
-	}
-
 	@Override
 	public boolean hurt(DamageSource source, float amount) {
 		boolean hurt = super.hurt(source, amount);
 		if (hurt && !level().isClientSide) {
+			entityData.set(DATA_DANCING, false);
 			wakeUp();
 			if (source.is(DamageTypeTags.PANIC_CAUSES)) {
 				panicUntil = level().getGameTime() + PANIC_TICKS;
@@ -528,12 +573,12 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 	}
 
-	/** Client side: fades the head look out while grazing, asleep, getting up or bucking, and back in afterwards. */
+	/** Client side: fades the head look out while grazing, asleep, getting up, bucking or dancing, and back in afterwards. */
 	private void updateGrazeBlend() {
 		grazeBlendO = grazeBlend;
 		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
-		grazeBlend = Mth.clamp(
-			grazeBlend + (isGrazing() || isLyingDown() || isStandingUp() || isInRodeo() ? step : -step), 0.0F, 1.0F);
+		boolean animatedHead = isGrazing() || isLyingDown() || isStandingUp() || isInRodeo() || isDancing();
+		grazeBlend = Mth.clamp(grazeBlend + (animatedHead ? step : -step), 0.0F, 1.0F);
 	}
 
 	/** Client only: whether the bovine is getting up after a sleep. */
@@ -1371,5 +1416,29 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return geoCache;
+	}
+
+	/** Same as the allay's: a playing jukebox repeats its event every second, so a bovine walking up joins in. */
+	private final class JukeboxListener implements GameEventListener {
+		private final PositionSource source = new EntityPositionSource(BovineEntity.this, 0.0F);
+
+		@Override
+		public PositionSource getListenerSource() {
+			return source;
+		}
+
+		@Override
+		public int getListenerRadius() {
+			return Mth.ceil(JUKEBOX_REACH);
+		}
+
+		@Override
+		public boolean handleGameEvent(ServerLevel level, Holder<GameEvent> event, GameEvent.Context context, Vec3 pos) {
+			if (event.is(GameEvent.JUKEBOX_PLAY) || event.is(GameEvent.JUKEBOX_STOP_PLAY)) {
+				setJukeboxPlaying(BlockPos.containing(pos), event.is(GameEvent.JUKEBOX_PLAY));
+				return true;
+			}
+			return false;
+		}
 	}
 }
