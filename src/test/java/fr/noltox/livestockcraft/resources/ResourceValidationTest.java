@@ -101,7 +101,8 @@ class ResourceValidationTest {
 	 * Each {@code geo/entity/<species>/<name>.geo.json} has {@code textures/entity/<species>/<name>.png} and a
 	 * closed-eye {@code <name>_eyes_full_closed.png}. Calf models ({@code _baby} suffix) share
 	 * {@code animations/entity/<species>/<species>_baby.animation.json}, adults {@code <species>_adult.animation.json};
-	 * every animated bone must exist in each model, or that part of the animation is lost on it.
+	 * a model may add its own extra animations in {@code <name>.animation.json}. Every animated bone must exist in each
+	 * model, or that part of the animation is lost on it.
 	 */
 	@Test
 	void entityModelsHaveTheirTextureAndAnimationsAndNothingIsOrphaned() throws IOException {
@@ -196,6 +197,10 @@ class ResourceValidationTest {
 				errors.addAll(geometryErrors(model, basename, animation));
 			} else {
 				errors.add("geo/entity/" + model + ".geo.json has no animations/entity/" + animation + ".animation.json");
+			}
+			if (animations.contains(model)) {
+				expectedAnimations.add(model);
+				errors.addAll(geometryErrors(model, basename, model));
 			}
 		}
 		for (String texture : textures) {

@@ -71,6 +71,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -179,6 +180,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final RawAnimation SLEEP = RawAnimation.begin().thenPlay("misc.sleep_start").thenLoop("misc.sleep_loop");
 	private static final RawAnimation STAND_UP = RawAnimation.begin().thenPlay("misc.sleep_stop");
 	private static final RawAnimation RODEO = RawAnimation.begin().thenLoop("misc.rodeo");
+	/** Prim'Holstein only, from {@code prim_holstein.animation.json}: dances by a playing jukebox, like a parrot. */
+	private static final RawAnimation DANCE = RawAnimation.begin().thenLoop("misc.dance");
+	/** Same reach as the vanilla parrot party. */
+	private static final double JUKEBOX_REACH = 3.46;
 	/** Length of misc.eat (4.5 s). */
 	private static final int GRAZE_TICKS = 90;
 	/** Tick of misc.eat at which the grass is eaten: 2 s in, while the head is down (0.7 s to 4.2 s). */
@@ -264,6 +269,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * restarts at 0 when the entity is loaded again, cannot make a reloaded bovine flee for minutes.
 	 */
 	private long panicUntil;
+	/** Client only: the last jukebox heard, and whether it still plays nearby. */
+	private BlockPos jukebox = BlockPos.ZERO;
+	private boolean hearsMusic;
 	/** Client only: ticks left of the stand-up animation. */
 	private int standUpTicks;
 	/** Client only: posture before the last synced update, for animation transitions. */
@@ -435,6 +443,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 	public void tick() {
 		super.tick();
 		if (level().isClientSide) {
+			// As the parrot: stop dancing once the jukebox is out of reach or broken.
+			if (hearsMusic && (!jukebox.closerToCenterThan(position(), JUKEBOX_REACH)
+				|| !level().getBlockState(jukebox).is(Blocks.JUKEBOX))) {
+				hearsMusic = false;
+			}
 			if (standUpTicks > 0) {
 				if (standUpTicks == STAND_UP_TICKS) {
 					raiseBodyDust();
@@ -465,6 +478,17 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * Wakes this bovine up when hurt, so it does not lie down again as soon as the danger is gone, and keeps it fleeing
 	 * for {@link #PANIC_TICKS} after any hit that makes a vanilla animal panic.
 	 */
+	@Override
+	public void setRecordPlayingNearby(BlockPos pos, boolean playing) {
+		jukebox = pos;
+		hearsMusic = playing;
+	}
+
+	/** Client only: whether this adult Prim'Holstein dances to a jukebox. */
+	private boolean isDancing() {
+		return hearsMusic && !isBaby() && isTamed() && isDairy() && getStage() == BovineDomestication.BLACK_ANGUS_STAGE;
+	}
+
 	@Override
 	public boolean hurt(DamageSource source, float amount) {
 		boolean hurt = super.hurt(source, amount);
@@ -1333,6 +1357,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 			}
 			if (standingUp) {
 				return state.setAndContinue(STAND_UP);
+			}
+			if (isDancing()) {
+				return state.setAndContinue(DANCE);
 			}
 			return state.setAndContinue(isGrazing() ? EAT : DefaultAnimations.IDLE);
 		}));
