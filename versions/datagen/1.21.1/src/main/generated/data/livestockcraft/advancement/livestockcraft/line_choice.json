@@ -1,0 +1,38 @@
+{
+  "parent": "livestockcraft:livestockcraft/tamed_calf",
+  "criteria": {
+    "bred_line_choice_calf": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{DomesticationRate:20}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.line_choice.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:excellence_pouch"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.line_choice.title"
+    }
+  },
+  "requirements": [
+    [
+      "bred_line_choice_calf"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
