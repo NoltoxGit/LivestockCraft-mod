@@ -384,6 +384,16 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(tamed))))
 				.save(output, id("tamed_calf"));
 
+			// The next birth reaches Bos taurus and picks the line: hint at the pouch before it.
+			CompoundTag lineChoice = new CompoundTag();
+			lineChoice.putInt("DomesticationRate", 20);
+			Advancement.Builder.advancement().parent(tamedCalf)
+				.display(ModItems.EXCELLENCE_POUCH.get(), title("line_choice"), description("line_choice"), null,
+					AdvancementType.TASK, true, true, false)
+				.addCriterion("bred_line_choice_calf",
+					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(lineChoice))))
+				.save(output, id("line_choice"));
+
 			CompoundTag fullyDomesticated = new CompoundTag();
 			fullyDomesticated.putInt("DomesticationRate", 100);
 			Advancement.Builder.advancement().parent(tamedCalf)
