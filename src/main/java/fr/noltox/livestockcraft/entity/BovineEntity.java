@@ -190,7 +190,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private static final RawAnimation SLEEP = RawAnimation.begin().thenPlay("misc.sleep_start").thenLoop("misc.sleep_loop");
 	private static final RawAnimation STAND_UP = RawAnimation.begin().thenPlay("misc.sleep_stop");
 	private static final RawAnimation RODEO = RawAnimation.begin().thenLoop("misc.rodeo");
-	/** Prim'Holstein only, from {@code prim_holstein.animation.json}: dances by a playing jukebox, like a parrot. */
+	/** Prim'Holstein only, from {@code custom/prim_holstein_dance.animation.json}: dances by a playing jukebox, like a parrot. */
 	private static final RawAnimation DANCE = RawAnimation.begin().thenLoop("misc.dance");
 	/** Same reach as the vanilla parrot party. */
 	private static final double JUKEBOX_REACH = 3.46;

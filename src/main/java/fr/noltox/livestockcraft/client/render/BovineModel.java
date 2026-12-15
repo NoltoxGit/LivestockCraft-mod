@@ -22,7 +22,7 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
 	private final ResourceLocation calfAnimation = buildFormattedAnimationPath(LivestockCraft.id("bovine/bovine_baby"));
 	/** Extra adult animations missing from {@code bovine_adult}: the Prim'Holstein dance. */
-	private final ResourceLocation[] adultFallbacks = {buildFormattedAnimationPath(LivestockCraft.id("bovine/prim_holstein"))};
+	private final ResourceLocation[] adultFallbacks = {buildFormattedAnimationPath(LivestockCraft.id("bovine/custom/prim_holstein_dance"))};
 	private final Look wild = look("aurochs");
 	private final Look baby = look("aurochs_baby");
 	private final Look tamed = look("aurochs_tame");
