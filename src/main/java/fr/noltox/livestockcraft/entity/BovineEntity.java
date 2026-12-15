@@ -40,6 +40,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -50,6 +51,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -322,7 +324,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 				return canFightBack() && super.canUse();
 			}
 		});
-		// A wild adult also flees when it has no one to charge: attacker in creative, Peaceful, fire.
+		// A wild adult also flees when it has no one to charge: attacker in creative, player on Peaceful or Easy, fire.
 		goalSelector.addGoal(1, new PanicGoal(this, 2.0) {
 			@Override
 			public boolean canUse() {
@@ -424,6 +426,16 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** Only wild adults fight back: taming makes the bovine passive, and calves always flee. */
 	private boolean canFightBack() {
 		return !isInRodeo() && isWild() && !isBaby();
+	}
+
+	/**
+	 * Vanilla only spares players on Peaceful: a bovine also spares them on Easy. The target goal checks this every
+	 * tick, so a charge against a player stops as soon as the difficulty drops below Normal.
+	 */
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		return !(target instanceof Player && level().getDifficulty().getId() < Difficulty.NORMAL.getId())
+			&& super.canAttack(target);
 	}
 
 	@Override

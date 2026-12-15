@@ -48,7 +48,8 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 **The aurochs**, the wild ancestor of cattle:
 
 - 🌍 **Spawns next to vanilla cows**, at a configurable rate.
-- ⚔️ **Wild and proud**: a wild adult charges whoever hurts it. Calves and tamed bovines flee instead.
+- ⚔️ **Wild and proud**: on Normal or Hard, a wild adult charges whoever hurts it. On Easy or Peaceful,
+  and for calves and tamed bovines, it flees instead.
 - 🌾 **Tamed with wheat**: one wheat makes it passive and starts its domestication at 5%.
 - 🍼 **Breeding across generations**: by default, two tamed bovines at the same rate have a calf
   five percentage points above them, up to 100%.
