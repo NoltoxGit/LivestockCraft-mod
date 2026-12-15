@@ -7,6 +7,44 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.51.1-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.0-alpha...v26.51.1-alpha) - 2026-12-15
+
+### ✨ Features
+
+- Make the Prim'Holstein dance next to a playing jukebox ([fd0b998](https://github.com/NoltoxGit/LivestockCraft-mod/commit/fd0b998e1a5bff49d32b9c2f01a82aac6da19202))
+- Freeze the Prim'Holstein AI while it dances to a jukebox ([a131882](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a1318829319ded9aab54d42bd224db3b5a4b5e4d))
+- Make wild bovine retaliation follow the world difficulty ([a0ee0bb](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a0ee0bb7e8e5e553c6540baff05ad25ac58ee2ad))
+- Add a 20% domestication advancement hinting at the beef line ([617034f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/617034ff8dbb0fea5fb0dc78a3be01ae16320426))
+- Show cattle lineages in every passport ([949f732](https://github.com/NoltoxGit/LivestockCraft-mod/commit/949f732972bfe85e4529e92ec85d32ce3932d1c2))
+
+### 🐛 Bug fixes
+
+- Update BovineHornItem to limit stack size ([4f581fb](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4f581fbe86bbbd6b83a7d60116cdee7b24a53800))
+- Fix bovine horn rendering while playing ([d1b8e73](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d1b8e73c485926d987c0ec3344c64ba19cfa2daa))
+- Fix the meat grinder SpotBugs warning on Fabric ([66e1ed6](https://github.com/NoltoxGit/LivestockCraft-mod/commit/66e1ed6473d85e6969dee9d0deb53f8f58c6f138))
+- Keep wrapped cattle passport text inside the form ([b108c98](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b108c98190f3c61d5f2f9134128108ae3ab88dfd))
+
+### ⚡ Performance
+
+- Reduce redundant checks in bovine AI goals ([22feee2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/22feee2d76ac82430bb106e75c43eaa64b99051f))
+
+### 🎨 Models, textures and assets
+
+- Change Prim'Holstein baby texture ([9c746bd](https://github.com/NoltoxGit/LivestockCraft-mod/commit/9c746bd97f20a71affb30f788fac29d930d77c96))
+
+### ♻️ Refactoring
+
+- Move the Prim'Holstein dance to a custom animations folder ([1091783](https://github.com/NoltoxGit/LivestockCraft-mod/commit/109178346daae59493fe837673e52e3c5edc368f))
+- Normalize Java imports in bovine goals and Fabric startup ([777c842](https://github.com/NoltoxGit/LivestockCraft-mod/commit/777c842dbecc174276cf4ab75824729671bd69fc))
+- Centralize item registration across loaders ([f252696](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f25269630e5914074bcea6941e111119aed17ad4))
+- Reuse accessory slot validation when selecting equipment ([029ebc1](https://github.com/NoltoxGit/LivestockCraft-mod/commit/029ebc196165cdeaaefbabb7ed5dc3c3c40a02e9))
+- Unify meat grinder insertion and extraction rules ([12eead7](https://github.com/NoltoxGit/LivestockCraft-mod/commit/12eead7f73bf5242e3951d49b1307bcc63fb0575))
+- Consolidate bovine breed definitions and stage resolution ([546b396](https://github.com/NoltoxGit/LivestockCraft-mod/commit/546b396b7bfd454199f66072304a90a8448b5d5c))
+- Simplify rodeo eligibility and session updates ([07bfa50](https://github.com/NoltoxGit/LivestockCraft-mod/commit/07bfa506b93518cafda18e73fccd7507c2b483cd))
+
+### 🪛 Build and dependencies
+
+- Update Fabric Loom to 1.20 ([45e3d0a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/45e3d0a75f8a7a3f9b1cf8c50453ef4a13d1d0a9))
 ## [26.51.0-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.50.6-alpha...v26.51.0-alpha) - 2026-12-14
 
 ### ✨ Features
