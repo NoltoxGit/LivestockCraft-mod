@@ -50,8 +50,8 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 **L'aurochs**, l'ancêtre sauvage des bovins :
 
 - 🌍 **Apparaît à côté des vaches vanilla**, à une fréquence configurable.
-- ⚔️ **Sauvage et fier** : un adulte sauvage charge celui qui le frappe. Les veaux et les bovins
-  apprivoisés s'enfuient.
+- ⚔️ **Sauvage et fier** : en Normal ou Difficile, un adulte sauvage charge celui qui le frappe. En Facile
+  ou Paisible, comme les veaux et les bovins apprivoisés, il s'enfuit.
 - 🌾 **Apprivoisé avec du blé** : un blé le rend passif et lance sa domestication à 5 %.
 - 🍼 **Élevage sur plusieurs générations** : par défaut, deux bovins apprivoisés au même taux
   donnent un veau qui gagne cinq points de pourcentage, jusqu'à 100 %. Les aurochs sauvages se
