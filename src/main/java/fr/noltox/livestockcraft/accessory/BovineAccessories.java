@@ -29,11 +29,8 @@ public final class BovineAccessories {
 
 	/** Returns the first slot that accepts {@code stack}, or empty if none matches. */
 	public static Optional<AccessorySlot> slotFor(ItemStack stack) {
-		if (stack.isEmpty()) {
-			return Optional.empty();
-		}
 		for (AccessorySlot slot : AccessorySlot.VALUES) {
-			if (stack.is(tagOf(slot))) {
+			if (accepts(slot, stack)) {
 				return Optional.of(slot);
 			}
 		}
