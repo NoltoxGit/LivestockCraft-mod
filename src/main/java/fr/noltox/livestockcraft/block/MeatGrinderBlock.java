@@ -119,10 +119,7 @@ public class MeatGrinderBlock extends BaseEntityBlock {
 	protected ItemInteractionResult useItemOn(
 		ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit
 	) {
-		if (!(level.getBlockEntity(pos) instanceof MeatGrinderBlockEntity grinder)) {
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-		}
-		if (!grinder.canAcceptPlayerInput(stack)) {
+		if (!(level.getBlockEntity(pos) instanceof MeatGrinderBlockEntity grinder) || !grinder.canAcceptPlayerInput(stack)) {
 			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		}
 		if (!level.isClientSide) {
@@ -139,21 +136,15 @@ public class MeatGrinderBlock extends BaseEntityBlock {
 		if (!(level.getBlockEntity(pos) instanceof MeatGrinderBlockEntity grinder)) {
 			return InteractionResult.PASS;
 		}
-		if (!grinder.getDisplayedOutput().isEmpty()) {
-			if (!level.isClientSide) {
-				giveOrDrop(player, grinder.takeOutput());
-				level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.0F);
-			}
-			return InteractionResult.sidedSuccess(level.isClientSide);
+		boolean hasOutput = !grinder.getDisplayedOutput().isEmpty();
+		if (!hasOutput && (!player.isShiftKeyDown() || grinder.getItem(MeatGrinderProgress.SLOT_INPUT).isEmpty())) {
+			return InteractionResult.PASS;
 		}
-		if (player.isShiftKeyDown() && !grinder.getItem(MeatGrinderProgress.SLOT_INPUT).isEmpty()) {
-			if (!level.isClientSide) {
-				giveOrDrop(player, grinder.takeInput());
-				level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 0.9F);
-			}
-			return InteractionResult.sidedSuccess(level.isClientSide);
+		if (!level.isClientSide) {
+			giveOrDrop(player, hasOutput ? grinder.takeOutput() : grinder.takeInput());
+			level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, hasOutput ? 1.0F : 0.9F);
 		}
-		return InteractionResult.PASS;
+		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 
 	private static void giveOrDrop(Player player, ItemStack stack) {
