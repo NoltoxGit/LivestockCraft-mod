@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public final class ModItems {
-	private static final int FIRST_DAIRY_EGG_MODEL = 6;
 
+	private static final int FIRST_DAIRY_EGG_MODEL = 6;
 
 	/**
 	 * One model override on {@link #AUROCHS_SPAWN_EGG}: {@code variant} is the model/translation stem and
@@ -53,30 +53,28 @@ public final class ModItems {
 	);
 
 	/** Spawns a wild Aurochs. White colors: the egg has its own texture, so the vanilla tint must be neutral. */
-	public static final Supplier<Item> AUROCHS_SPAWN_EGG = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "aurochs_spawn_egg",
+	public static final Supplier<Item> AUROCHS_SPAWN_EGG = register("aurochs_spawn_egg",
 		() -> LivestockCraft.xplat().createSpawnEgg(ModEntities.BOVINE, 0xFFFFFF, 0xFFFFFF, new Item.Properties())
 	);
 
 	/** Right-click a bovine to read its passport. */
-	public static final Supplier<Item> BOVINE_PASSPORT = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "bovine_passport",
+	public static final Supplier<Item> BOVINE_PASSPORT = register("bovine_passport",
 		() -> new BovinePassportItem(new Item.Properties().stacksTo(1))
 	);
 
 	/** Selected grain that can steer a bovine calf towards the beef line. */
-	public static final Supplier<Item> EXCELLENCE_POUCH = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "excellence_pouch", () -> new Item(new Item.Properties())
+	public static final Supplier<Item> EXCELLENCE_POUCH = register("excellence_pouch",
+		() -> new Item(new Item.Properties())
 	);
 
 	/** Dropped by adult bovines and used to play a bovine call. */
-	public static final Supplier<Item> BOVINE_HORN = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "bovine_horn", () -> new BovineHornItem(new Item.Properties().stacksTo(1))
+	public static final Supplier<Item> BOVINE_HORN = register("bovine_horn",
+		() -> new BovineHornItem(new Item.Properties().stacksTo(1))
 	);
 
 	/** Right-click a domesticated adult bovine to mount it for a rodeo mini-game. */
-	public static final Supplier<Item> BULL_ROPE = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "bull_rope", () -> new BullRopeItem(new Item.Properties().stacksTo(1))
+	public static final Supplier<Item> BULL_ROPE = register("bull_rope",
+		() -> new BullRopeItem(new Item.Properties().stacksTo(1))
 	);
 
 	/** Head accessories for tamed adult bovines. */
@@ -101,8 +99,7 @@ public final class ModItems {
 	public static final Supplier<Item> COOKED_PRIME_BEEF = food("cooked_prime_beef", ModFoods.COOKED_PRIME_BEEF);
 
 	/** Block item for the 3D Meat Grinder. */
-	public static final Supplier<Item> MEAT_GRINDER = LivestockCraft.xplat().register(
-		BuiltInRegistries.ITEM, "meat_grinder",
+	public static final Supplier<Item> MEAT_GRINDER = register("meat_grinder",
 		() -> new BlockItem(ModBlocks.MEAT_GRINDER.get(), new Item.Properties())
 	);
 
@@ -179,18 +176,16 @@ public final class ModItems {
 		);
 	}
 
+	private static Supplier<Item> register(String name, Supplier<Item> factory) {
+		return LivestockCraft.xplat().register(BuiltInRegistries.ITEM, name, factory);
+	}
+
 	private static Supplier<Item> accessory(String name, AccessorySlot slot) {
-		return LivestockCraft.xplat().register(
-			BuiltInRegistries.ITEM, name,
-			() -> new BovineAccessoryItem(slot, name, new Item.Properties().stacksTo(1))
-		);
+		return register(name, () -> new BovineAccessoryItem(slot, name, new Item.Properties().stacksTo(1)));
 	}
 
 	private static Supplier<Item> food(String name, FoodProperties foodProperties) {
-		return LivestockCraft.xplat().register(
-			BuiltInRegistries.ITEM, name,
-			() -> new Item(new Item.Properties().food(foodProperties))
-		);
+		return register(name, () -> new Item(new Item.Properties().food(foodProperties)));
 	}
 
 	private static ItemStack bovineSpawnEgg(String variant, int rate, int customModelData, @Nullable BreedPath path) {
