@@ -6,6 +6,7 @@ import fr.noltox.livestockcraft.client.render.MeatGrinderRenderer;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.registry.ModBlockEntities;
 import fr.noltox.livestockcraft.registry.ModEntities;
+import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModMenus;
 import fr.noltox.livestockcraft.registry.ModParticles;
 import net.minecraft.client.Minecraft;
@@ -16,7 +17,9 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -53,8 +56,11 @@ public final class LivestockCraftClient {
 	}
 
 	/** Client setup shared by both loaders, called once from the client entrypoint. */
+	@SuppressWarnings("PMD.CompareObjectsWithEquals") // Match the exact stack being used, as the goat horn does.
 	public static void init() {
 		BovinePassportItem.setScreenOpener(bovine -> Minecraft.getInstance().setScreen(new BovinePassportScreen(bovine)));
+		ItemProperties.register(ModItems.BOVINE_HORN.get(), ResourceLocation.withDefaultNamespace("tooting"),
+			(stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
 	}
 
 	public static void registerRenderers(RendererRegistrar registrar) {

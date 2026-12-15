@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:item/tooting_goat_horn",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [0, -55, -5],
+      "translation": [-1, -2.5, -7.5],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 115, 5],
+      "translation": [0, -2.5, -7.5],
+      "scale": [0.5, 0.5, 0.5]
+    }
+  },
+  "textures": {
+    "layer0": "livestockcraft:item/bovine/bovine_horn"
+  }
+}
