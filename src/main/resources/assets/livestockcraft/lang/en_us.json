@@ -68,6 +68,7 @@
   "livestockcraft.breed.holstein": "Holstein",
   "livestockcraft.breed.prim_holstein": "Prim'Holstein",
   "livestockcraft.passport.breed": "Breed: %s",
+  "livestockcraft.passport.line.mixed": "Line: Mixed",
   "livestockcraft.passport.line.dairy": "Line: Dairy",
   "livestockcraft.passport.line.beef": "Line: Beef",
   "livestockcraft.passport.domestication": "Domestication: %s%%",
