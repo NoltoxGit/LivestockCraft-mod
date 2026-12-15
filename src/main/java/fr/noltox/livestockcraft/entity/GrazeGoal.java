@@ -41,7 +41,7 @@ public final class GrazeGoal extends Goal {
 		return !bovine.isInRodeo()
 			&& bovine.getRandom().nextInt(reducedTickDelay(chance)) == 0
 			&& bovine.onGround()
-			&& isOnGrass();
+			&& isGrass(grassPos());
 	}
 
 	@Override
@@ -78,14 +78,14 @@ public final class GrazeGoal extends Goal {
 		return bovine.blockPosition().below();
 	}
 
-	private boolean isOnGrass() {
-		return bovine.level().getBlockState(grassPos()).is(Blocks.GRASS_BLOCK);
+	private boolean isGrass(BlockPos pos) {
+		return bovine.level().getBlockState(pos).is(Blocks.GRASS_BLOCK);
 	}
 
 	private void eatGrass() {
 		Level level = bovine.level();
 		BlockPos pos = grassPos();
-		if (!isOnGrass() || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+		if (!isGrass(pos) || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
 			return;
 		}
 		// Same effect as a sheep eating grass: block break particles and sound, then dirt.

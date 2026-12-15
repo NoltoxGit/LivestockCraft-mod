@@ -63,9 +63,7 @@ public final class RodeoGoal extends Goal {
 	@Override
 	public void tick() {
 		ticks++;
-		if (!bovine.getNavigation().isDone()) {
-			bovine.getNavigation().stop();
-		}
+		bovine.stopActiveNavigation();
 		if (--buckCooldown <= 0) {
 			performBuck(false);
 			int cadence = Math.max(MIN_BUCK_CADENCE, INITIAL_BUCK_CADENCE - ticks / 80);

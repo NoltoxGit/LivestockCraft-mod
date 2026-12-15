@@ -714,6 +714,18 @@ public class BovineEntity extends Animal implements GeoEntity {
 		return isAsleep() || isRestingInRain();
 	}
 
+	/** A delayed path recomputation can restart navigation while a goal keeps this bovine still. */
+	void stopActiveNavigation() {
+		if (!getNavigation().isDone()) {
+			getNavigation().stop();
+		}
+	}
+
+	/** The top occupied block, even when the bounding box ends exactly on a block boundary. */
+	BlockPos headBlockPosition(BlockPos.MutableBlockPos scratch) {
+		return scratch.set(getX(), Math.nextDown(getBoundingBox().maxY), getZ());
+	}
+
 	boolean isRestingInRain() {
 		return entityData.get(DATA_RESTING_IN_RAIN);
 	}
