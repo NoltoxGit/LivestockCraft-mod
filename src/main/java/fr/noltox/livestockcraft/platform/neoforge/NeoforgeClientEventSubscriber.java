@@ -29,9 +29,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = LivestockCraft.MOD_ID, value = Dist.CLIENT)
 public class NeoforgeClientEventSubscriber {
 	@SubscribeEvent
+	@SuppressWarnings("FutureReturnValueIgnored") // FML runs enqueued work after parallel client setup.
 	public static void onClientSetup(final FMLClientSetupEvent event) {
 		LivestockCraft.onInitializeClient();
-		LivestockCraftClient.init();
+		event.enqueueWork(LivestockCraftClient::init);
 		ModNetworking.setClientHandlers(RodeoClientState::onSync, PacketDistributor::sendToServer);
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class,
 			tickEvent -> RodeoClientState.onClientTick(Minecraft.getInstance()));

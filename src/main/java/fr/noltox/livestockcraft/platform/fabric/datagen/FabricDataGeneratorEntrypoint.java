@@ -278,7 +278,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			bovineSpawnEggModels(generator);
 			flatItem(generator, ModItems.BOVINE_PASSPORT.get(), "bovine/bovine_passport");
 			flatItem(generator, ModItems.EXCELLENCE_POUCH.get(), "bovine/excellence_pouch");
-			flatItem(generator, ModItems.BOVINE_HORN.get(), "bovine/bovine_horn");
+			bovineHornModel(generator);
 			flatItem(generator, ModItems.BULL_ROPE.get(), "bovine/bull_rope");
 			flatItem(generator, ModItems.MEAT_GRINDER.get(), "block/meat_grinder");
 			flatItem(generator, ModItems.TOUGH_BEEF.get(), "food/beef/tough_beef");
@@ -303,6 +303,25 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				ModelLocationUtils.getModelLocation(item),
 				TextureMapping.layer0(LivestockCraft.id("item/" + textureSubpath)),
 				generator.output
+			);
+		}
+
+		private static void bovineHornModel(ItemModelGenerators generator) {
+			var texture = TextureMapping.layer0(LivestockCraft.id("item/bovine/bovine_horn"));
+			ModelTemplates.FLAT_ITEM.create(
+				ModelLocationUtils.getModelLocation(ModItems.BOVINE_HORN.get()), texture, generator.output,
+				(modelLocation, textures) -> {
+					var json = ModelTemplates.FLAT_ITEM.createBaseTemplate(modelLocation, textures);
+					var predicate = new JsonObject();
+					predicate.addProperty("tooting", 1);
+					var override = new JsonObject();
+					override.add("predicate", predicate);
+					override.addProperty("model", LivestockCraft.id("item/tooting_bovine_horn").toString());
+					var overrides = new JsonArray();
+					overrides.add(override);
+					json.add("overrides", overrides);
+					return json;
+				}
 			);
 		}
 

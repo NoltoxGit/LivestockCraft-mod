@@ -1,5 +1,13 @@
 {
   "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "livestockcraft:item/tooting_bovine_horn",
+      "predicate": {
+        "tooting": 1
+      }
+    }
+  ],
   "textures": {
     "layer0": "livestockcraft:item/bovine/bovine_horn"
   }
