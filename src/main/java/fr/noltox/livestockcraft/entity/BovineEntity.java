@@ -1007,7 +1007,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 			child.setLock(lock);
 			child.setRate(rate);
 			getPath().ifPresent(child::assignBreedPath);
-			if (child.getStage() >= BovineDomestication.BOS_TAURUS_STAGE && child.getPathId().isEmpty()) {
+			if (child.needsBreedPath()) {
 				boolean breeding = !equals(other);
 				child.assignBreedPath(BuiltinPathRegistry.temperateLine(
 					breeding && isInLove() && excellenceBreedingFeed,
@@ -1088,6 +1088,10 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	public void setPathId(@Nullable String pathId) {
 		entityData.set(DATA_PATH, pathId == null ? "" : pathId);
+	}
+
+	private boolean needsBreedPath() {
+		return isTamed() && getStage() >= BovineDomestication.BOS_TAURUS_STAGE && entityData.get(DATA_PATH).isEmpty();
 	}
 
 	private void assignBreedPath(BreedPath path) {
@@ -1205,7 +1209,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		setRate(tag.getInt(TAG_RATE));
 		setPathId(tag.contains(TAG_PATH, Tag.TAG_STRING) ? tag.getString(TAG_PATH) : null);
 		setFamily(Family.byId(tag.getString(TAG_FAMILY)).orElse(null));
-		if (isTamed() && getStage() >= BovineDomestication.BOS_TAURUS_STAGE && getPathId().isEmpty()) {
+		if (needsBreedPath()) {
 			// Old saves already used the beef breeds from stage 3 onward. Bos taurus is shared.
 			assignBreedPath(getStage() == BovineDomestication.BOS_TAURUS_STAGE
 				? BuiltinPathRegistry.PRIM_HOLSTEIN : BuiltinPathRegistry.BLACK_ANGUS);

@@ -89,6 +89,15 @@ class DefinitionsTest {
 	}
 
 	@Test
+	void temperatePathsKeepNeutralYieldsAtEveryStage() {
+		for (BreedPath path : List.of(BuiltinPathRegistry.BLACK_ANGUS, BuiltinPathRegistry.PRIM_HOLSTEIN)) {
+			for (int stage = 0; stage < DomesticationMath.STAGE_COUNT; stage++) {
+				assertEquals(1.0, path.yieldMultiplier(stage));
+			}
+		}
+	}
+
+	@Test
 	void temperateBeefRequiresAnExcellencePouchForEachParent() {
 		assertEquals(BuiltinPathRegistry.BLACK_ANGUS, BuiltinPathRegistry.temperateLine(true, true));
 		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.temperateLine(true, false));
@@ -139,6 +148,12 @@ class DefinitionsTest {
 			"livestockcraft.breed.angus_doddie",
 			"livestockcraft.breed.black_angus"),
 			BovineDomestication.BREED_TRANSLATION_KEYS);
+		assertEquals(List.of(
+			"livestockcraft.breed.bos_taurus",
+			"livestockcraft.breed.black_pie",
+			"livestockcraft.breed.holstein",
+			"livestockcraft.breed.prim_holstein"),
+			BovineDomestication.DAIRY_BREED_TRANSLATION_KEYS);
 	}
 
 	@Test
