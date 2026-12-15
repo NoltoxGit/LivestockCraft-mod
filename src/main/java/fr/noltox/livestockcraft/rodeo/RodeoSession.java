@@ -16,6 +16,7 @@ public final class RodeoSession {
 	private final double difficultyMultiplier;
 	private int elapsedTicks;
 	private double grip = 1.0;
+	private double gripDrainPerTick;
 	private int combo;
 	private RodeoPrompt currentPrompt;
 	private @Nullable RodeoPrompt previousPrompt;
@@ -37,8 +38,8 @@ public final class RodeoSession {
 		this.domesticationRate = domesticationRate;
 		this.difficultyMultiplier = difficultyMultiplier;
 		this.currentPrompt = RodeoPrompt.atIndex(randomInt.applyAsInt(RodeoPrompt.count()));
-		this.promptWindowTicks = RodeoMath.promptWindowTicks(0, domesticationRate, difficultyMultiplier);
-		this.promptRemainingTicks = this.promptWindowTicks;
+		this.gripDrainPerTick = RodeoMath.gripDrainPerTick(0, domesticationRate, difficultyMultiplier);
+		resetPromptWindow();
 	}
 
 	/** Advances the rodeo by one server tick (50 ms). */
@@ -50,7 +51,8 @@ public final class RodeoSession {
 		if (inputGraceTicks > 0) {
 			inputGraceTicks--;
 		}
-		grip -= RodeoMath.gripDrainPerTick(elapsedTicks, domesticationRate, difficultyMultiplier);
+		gripDrainPerTick = RodeoMath.gripDrainPerTick(elapsedTicks, domesticationRate, difficultyMultiplier);
+		grip -= gripDrainPerTick;
 		Outcome outcome = Outcome.NONE;
 		if (--promptRemainingTicks <= 0) {
 			grip -= RodeoMath.timeoutPenalty(domesticationRate, difficultyMultiplier);
@@ -94,6 +96,10 @@ public final class RodeoSession {
 
 	private void rollNextPrompt(IntUnaryOperator randomInt) {
 		currentPrompt = RodeoMath.nextPrompt(currentPrompt, randomInt);
+		resetPromptWindow();
+	}
+
+	private void resetPromptWindow() {
 		promptWindowTicks = RodeoMath.promptWindowTicks(elapsedTicks, domesticationRate, difficultyMultiplier);
 		promptRemainingTicks = promptWindowTicks;
 	}
@@ -111,8 +117,7 @@ public final class RodeoSession {
 	}
 
 	public double gripDrainPerSec() {
-		return RodeoMath.gripDrainPerTick(elapsedTicks, domesticationRate, difficultyMultiplier)
-			* RodeoMath.TICKS_PER_SECOND;
+		return gripDrainPerTick * RodeoMath.TICKS_PER_SECOND;
 	}
 
 	public RodeoPrompt currentPrompt() {

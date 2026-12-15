@@ -1232,7 +1232,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
 		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
 		milkReadyAt = tag.getLong(TAG_MILK_READY_AT);
-		setBestRodeoTimeMs(Math.max(0, tag.getInt(TAG_BEST_RODEO_MS)));
+		setBestRodeoTimeMs(tag.getInt(TAG_BEST_RODEO_MS));
 		setBestRodeoPlayer(tag.contains(TAG_BEST_RODEO_PLAYER, Tag.TAG_STRING) ? tag.getString(TAG_BEST_RODEO_PLAYER) : "");
 		loadAccessories(tag);
 	}
@@ -1259,9 +1259,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 		entityData.set(DATA_BEST_RODEO_PLAYER, playerName == null ? "" : playerName);
 	}
 
+	/** Whether the rope can be used, before checking taming and age for player feedback. */
+	public boolean isAvailableForRodeo() {
+		return isAlive() && !isNoAi() && !isInRodeo() && !isVehicle();
+	}
+
 	/** Starts a rodeo ride with {@code player} mounted on this domesticated adult bovine. Server side only. */
 	public void startRodeo(ServerPlayer player) {
-		if (!level().isClientSide && !isNoAi() && isTamed() && !isBaby() && !isInRodeo() && !isVehicle() && isAlive()) {
+		if (!level().isClientSide && isAvailableForRodeo() && isTamed() && !isBaby()) {
 			rodeo.start(player);
 		}
 	}

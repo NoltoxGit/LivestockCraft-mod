@@ -22,32 +22,19 @@ public class BullRopeItem extends Item {
 
 	@Override
 	public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-		if (!(target instanceof BovineEntity bovine)) {
+		if (!(target instanceof BovineEntity bovine) || !bovine.isAvailableForRodeo() || player.isPassenger()) {
 			return InteractionResult.PASS;
 		}
-		if (!bovine.isAlive() || bovine.isNoAi() || bovine.isInRodeo() || bovine.isVehicle() || player.isPassenger()) {
-			return InteractionResult.PASS;
-		}
-		if (!LivestockCraft.config().rodeo().enabled()) {
-			if (!player.level().isClientSide) {
+		if (!player.level().isClientSide) {
+			if (!LivestockCraft.config().rodeo().enabled()) {
 				player.displayClientMessage(Component.translatable("livestockcraft.rodeo.disabled"), true);
-			}
-			return InteractionResult.sidedSuccess(player.level().isClientSide);
-		}
-		if (!bovine.isTamed()) {
-			if (!player.level().isClientSide) {
+			} else if (!bovine.isTamed()) {
 				player.displayClientMessage(Component.translatable("livestockcraft.rodeo.needTamed"), true);
-			}
-			return InteractionResult.sidedSuccess(player.level().isClientSide);
-		}
-		if (bovine.isBaby()) {
-			if (!player.level().isClientSide) {
+			} else if (bovine.isBaby()) {
 				player.displayClientMessage(Component.translatable("livestockcraft.rodeo.tooYoung"), true);
+			} else if (player instanceof ServerPlayer serverPlayer) {
+				bovine.startRodeo(serverPlayer);
 			}
-			return InteractionResult.sidedSuccess(player.level().isClientSide);
-		}
-		if (player instanceof ServerPlayer serverPlayer) {
-			bovine.startRodeo(serverPlayer);
 		}
 		return InteractionResult.sidedSuccess(player.level().isClientSide);
 	}

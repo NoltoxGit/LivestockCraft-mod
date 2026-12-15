@@ -17,6 +17,15 @@ class RodeoSessionTest {
 	}
 
 	@Test
+	void reportedDrainMatchesTheCurrentTickFromTheStartOfTheRide() {
+		RodeoSession session = new RodeoSession(50, 1.5, RodeoSessionTest::first);
+		for (int tick = 0; tick < 40; tick++) {
+			assertEquals(RodeoMath.gripDrainPerTick(tick, 50, 1.5) * RodeoMath.TICKS_PER_SECOND, session.gripDrainPerSec());
+			session.tick(RodeoSessionTest::first);
+		}
+	}
+
+	@Test
 	void correctInputRecoversGripIncrementsComboAndAdvancesPrompt() {
 		RodeoSession session = new RodeoSession(50, 1.0, RodeoSessionTest::first);
 		RodeoPrompt firstPrompt = session.currentPrompt();

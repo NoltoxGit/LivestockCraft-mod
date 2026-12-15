@@ -83,7 +83,7 @@ final class BovineRodeoRide {
 		switch (current.session.handleInput(prompt, current.randomInt)) {
 			case HIT -> sync(current, RodeoSyncPayload.EVENT_HIT);
 			case MISS -> miss(current);
-			case BUCKED -> endBucked();
+			case BUCKED -> endBucked(current);
 			default -> { }
 		}
 	}
@@ -121,7 +121,7 @@ final class BovineRodeoRide {
 		}
 		RodeoSession.Outcome outcome = ride.session.tick(ride.randomInt);
 		if (outcome == RodeoSession.Outcome.BUCKED) {
-			endBucked();
+			endBucked(ride);
 		} else if (outcome == RodeoSession.Outcome.TIMEOUT) {
 			miss(ride);
 		} else if (--ride.syncCooldown <= 0) {
@@ -131,7 +131,7 @@ final class BovineRodeoRide {
 
 	/** Called after {@code passenger} left the bovine: a rider who gets off by themselves cancels the ride. */
 	void onPassengerRemoved(Entity passenger) {
-		if (!ending && bovine.isInRodeo() && active.filter(ride -> Objects.equals(passenger, ride.rider)).isPresent()) {
+		if (!ending && riddenBy(passenger).isPresent()) {
 			cancel(true);
 		}
 	}
@@ -152,8 +152,8 @@ final class BovineRodeoRide {
 		}
 	}
 
-	private Optional<Active> riddenBy(ServerPlayer player) {
-		return bovine.isInRodeo() ? active.filter(ride -> Objects.equals(player, ride.rider)) : Optional.empty();
+	private Optional<Active> riddenBy(Entity passenger) {
+		return bovine.isInRodeo() ? active.filter(ride -> Objects.equals(passenger, ride.rider)) : Optional.empty();
 	}
 
 	private void miss(Active ride) {
@@ -172,12 +172,12 @@ final class BovineRodeoRide {
 	}
 
 	/** The rider was thrown off: keeps the record and launches the rider away. */
-	private void endBucked() {
-		int elapsedMs = active.map(ride -> ride.session.elapsedMs()).orElse(0);
+	private void endBucked(Active ride) {
+		int elapsedMs = ride.session.elapsedMs();
 		boolean newRecord = elapsedMs > bovine.getBestRodeoTimeMs();
 		if (newRecord) {
 			bovine.setBestRodeoTimeMs(elapsedMs);
-			active.ifPresent(ride -> bovine.setBestRodeoPlayer(ride.rider.getScoreboardName()));
+			bovine.setBestRodeoPlayer(ride.rider.getScoreboardName());
 		}
 		Optional<ServerPlayer> rider = stop();
 		try {
