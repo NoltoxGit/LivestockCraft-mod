@@ -43,6 +43,7 @@ public class BovinePassportScreen extends Screen {
 	private static final Component STATUS_WILD = Component.translatable("livestockcraft.passport.status.wild");
 	private static final Component AGE_JUVENILE = Component.translatable("livestockcraft.passport.age.juvenile");
 	private static final Component AGE_ADULT = Component.translatable("livestockcraft.passport.age.adult");
+	private static final Component MIXED_LINE = Component.translatable("livestockcraft.passport.line.mixed");
 	private static final Component DAIRY_LINE = Component.translatable("livestockcraft.passport.line.dairy");
 	private static final Component BEEF_LINE = Component.translatable("livestockcraft.passport.line.beef");
 	private static final Component RODEO_RECORD_NONE = Component.translatable("livestockcraft.passport.rodeoRecord.none");
@@ -78,9 +79,11 @@ public class BovinePassportScreen extends Screen {
 		int y = top + DETAIL_START_Y;
 		int rate = bovine.getRate();
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", bovine.getBreedName()), x, y);
-		if (bovine.isTamed() && bovine.getStage() == BovineDomestication.BOS_TAURUS_STAGE && bovine.getPathId().isPresent()) {
-			y = drawWrappedLine(graphics, bovine.isDairy() ? DAIRY_LINE : BEEF_LINE, x, y);
+		Component lineage = MIXED_LINE;
+		if (bovine.isTamed() && bovine.getStage() >= BovineDomestication.BOS_TAURUS_STAGE) {
+			lineage = bovine.isDairy() ? DAIRY_LINE : BEEF_LINE;
 		}
+		y = drawWrappedLine(graphics, lineage, x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.domestication", rate), x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.status",
 			bovine.isTamed() ? STATUS_DOMESTICATED : STATUS_WILD), x, y);
