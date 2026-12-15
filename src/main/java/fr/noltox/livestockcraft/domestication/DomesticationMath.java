@@ -48,13 +48,12 @@ public final class DomesticationMath {
 	/** Index of the stage reached at {@code rate}: the last threshold that is lower than or equal to it. */
 	public static int stageOf(int rate, List<Integer> thresholds) {
 		int clamped = clampRate(rate);
-		int stage = 0;
-		for (int i = 0; i < thresholds.size(); i++) {
+		for (int i = thresholds.size() - 1; i > 0; i--) {
 			if (thresholds.get(i) <= clamped) {
-				stage = i;
+				return i;
 			}
 		}
-		return stage;
+		return 0;
 	}
 
 	/**

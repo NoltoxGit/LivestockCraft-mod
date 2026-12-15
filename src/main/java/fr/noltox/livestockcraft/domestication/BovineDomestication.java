@@ -11,18 +11,17 @@ public final class BovineDomestication {
 	public static final int ANGUS_DODDIE_STAGE = 4;
 	public static final int BLACK_ANGUS_STAGE = 5;
 	/** Breed translation keys for domesticated stages from {@link #BOS_TAURUS_STAGE} onward. */
-	public static final List<String> BREED_TRANSLATION_KEYS = List.of(
-		"livestockcraft.breed.bos_taurus",
-		"livestockcraft.breed.aberdeenshire_hummlies",
-		"livestockcraft.breed.angus_doddie",
-		"livestockcraft.breed.black_angus");
-	public static final List<String> DAIRY_BREED_TRANSLATION_KEYS = List.of(
-		"livestockcraft.breed.bos_taurus",
-		"livestockcraft.breed.black_pie",
-		"livestockcraft.breed.holstein",
-		"livestockcraft.breed.prim_holstein");
+	public static final List<String> BREED_TRANSLATION_KEYS = translationKeys(BuiltinPathRegistry.BLACK_ANGUS);
+	public static final List<String> DAIRY_BREED_TRANSLATION_KEYS = translationKeys(BuiltinPathRegistry.PRIM_HOLSTEIN);
 
 	private BovineDomestication() {
+	}
+
+	private static List<String> translationKeys(BreedPath path) {
+		return path.skinIds().stream()
+			.skip(BOS_TAURUS_STAGE)
+			.map(id -> "livestockcraft.breed." + id)
+			.toList();
 	}
 
 	/**

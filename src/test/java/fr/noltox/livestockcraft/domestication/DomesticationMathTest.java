@@ -89,6 +89,13 @@ class DomesticationMathTest {
 			assertEquals(0, DomesticationMath.stageOf(-5, TEXT_THRESHOLDS));
 			assertEquals(4, DomesticationMath.stageOf(150, DIAGRAM_THRESHOLDS));
 		}
+
+		@Test
+		void usesTheLastMatchingIndexOrZero() {
+			assertEquals(0, DomesticationMath.stageOf(10, List.of()));
+			assertEquals(0, DomesticationMath.stageOf(10, List.of(20, 40)));
+			assertEquals(3, DomesticationMath.stageOf(25, List.of(0, 25, 50, 25, 75)));
+		}
 	}
 
 	@Nested

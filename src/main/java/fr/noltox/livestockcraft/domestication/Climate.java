@@ -8,6 +8,8 @@ public enum Climate {
 	WARM,
 	COLD;
 
+	private static final Climate[] VALUES = values();
+
 	private final String id = name().toLowerCase(Locale.ROOT);
 
 	/** Lowercase id used in saved data and resource names. */
@@ -16,7 +18,7 @@ public enum Climate {
 	}
 
 	public static Optional<Climate> byId(String id) {
-		for (Climate climate : values()) {
+		for (Climate climate : VALUES) {
 			if (climate.id().equals(id)) {
 				return Optional.of(climate);
 			}
