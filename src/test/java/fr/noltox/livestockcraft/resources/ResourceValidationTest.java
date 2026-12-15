@@ -38,6 +38,8 @@ class ResourceValidationTest {
 
 	private static final String NAMESPACE = "livestockcraft";
 	private static final Gson GSON = new Gson();
+	/** Folder of the extra animations of one model, inside a species folder. */
+	private static final String CUSTOM_ANIMATIONS = "/custom/";
 
 	private static final Path RESOURCES = folder("livestockcraft.resources");
 	private static final Path GENERATED = folder("livestockcraft.generatedResources");
@@ -101,8 +103,8 @@ class ResourceValidationTest {
 	 * Each {@code geo/entity/<species>/<name>.geo.json} has {@code textures/entity/<species>/<name>.png} and a
 	 * closed-eye {@code <name>_eyes_full_closed.png}. Calf models ({@code _baby} suffix) share
 	 * {@code animations/entity/<species>/<species>_baby.animation.json}, adults {@code <species>_adult.animation.json};
-	 * a model may add its own extra animations in {@code <name>.animation.json}. Every animated bone must exist in each
-	 * model, or that part of the animation is lost on it.
+	 * a model may add its own extra animations in {@code <species>/custom/<name>_<animation>.animation.json}. Every
+	 * animated bone must exist in each model, or that part of the animation is lost on it.
 	 */
 	@Test
 	void entityModelsHaveTheirTextureAndAnimationsAndNothingIsOrphaned() throws IOException {
@@ -198,9 +200,23 @@ class ResourceValidationTest {
 			} else {
 				errors.add("geo/entity/" + model + ".geo.json has no animations/entity/" + animation + ".animation.json");
 			}
-			if (animations.contains(model)) {
-				expectedAnimations.add(model);
-				errors.addAll(geometryErrors(model, basename, model));
+		}
+		for (String animation : animations) {
+			int custom = animation.indexOf(CUSTOM_ANIMATIONS);
+			if (custom < 0) {
+				continue;
+			}
+			// The longest model name prefix wins, so prim_holstein_dance belongs to prim_holstein, not holstein.
+			String prefix = animation.substring(0, custom + 1) + animation.substring(custom + CUSTOM_ANIMATIONS.length());
+			String owner = null;
+			for (String model : models) {
+				if (prefix.startsWith(model + "_") && (owner == null || model.length() > owner.length())) {
+					owner = model;
+				}
+			}
+			if (owner != null) {
+				expectedAnimations.add(animation);
+				errors.addAll(geometryErrors(owner, owner.substring(owner.lastIndexOf('/') + 1), animation));
 			}
 		}
 		for (String texture : textures) {
