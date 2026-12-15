@@ -21,6 +21,8 @@ import software.bernie.geckolib.model.data.EntityModelData;
 public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 
 	private final ResourceLocation calfAnimation = buildFormattedAnimationPath(LivestockCraft.id("bovine/bovine_baby"));
+	/** Extra adult animations missing from {@code bovine_adult}: the Prim'Holstein dance. */
+	private final ResourceLocation[] adultFallbacks = {buildFormattedAnimationPath(LivestockCraft.id("bovine/prim_holstein"))};
 	private final Look wild = look("aurochs");
 	private final Look baby = look("aurochs_baby");
 	private final Look tamed = look("aurochs_tame");
@@ -79,6 +81,13 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	@Override
 	public ResourceLocation getAnimationResource(BovineEntity animatable) {
 		return animatable.isBaby() ? calfAnimation : super.getAnimationResource(animatable);
+	}
+
+	// Constant array: GeckoLib reads it on each animation lookup.
+	@Override
+	@SuppressWarnings("PMD.MethodReturnsInternalArray")
+	public ResourceLocation[] getAnimationResourceFallbacks(BovineEntity animatable) {
+		return adultFallbacks;
 	}
 
 	@Override
