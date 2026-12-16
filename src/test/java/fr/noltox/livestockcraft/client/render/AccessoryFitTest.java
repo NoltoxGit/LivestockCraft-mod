@@ -3,6 +3,7 @@ package fr.noltox.livestockcraft.client.render;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
+import org.jetbrains.annotations.Nullable;
 
 import org.junit.jupiter.api.Test;
 
@@ -76,6 +78,47 @@ class AccessoryFitTest {
 		assertEquals(-1, AccessoryFit.nearest(List.of(), REFERENCE_HORN));
 	}
 
+	/** Highland: an inflated coat wraps the skin cube; accessories go over the coat, not under it. */
+	@Test
+	void accessoryFitsTheCoatOverTheSkin() {
+		float[] skin = {-6, -12, -7, 6, 2, 4};
+		float[] coat = {-6.36F, -12.36F, -9.36F, 6.36F, 2.36F, 4.36F};
+		float[] udder = {-3, -11, -9, 3, -3, -6};
+		float[] sashBand = {-6.35F, -5, -7.35F, 6.35F, -3, 3.35F};
+		assertEquals(List.of(coat[0], coat[1], coat[2], coat[3], coat[4], coat[5]),
+			asList(AccessoryFit.target(List.of(skin, coat, udder), REFERENCE_BARREL, sashBand)));
+	}
+
+	/** Aberdeenshire: the tuft on top of the head lifts a crown but not a halter around the muzzle. */
+	@Test
+	void tuftOnlyMovesTheAccessoriesItTouches() {
+		float[] tuft = {-4.5F, 1, -6.5F, 4.5F, 5, 0.5F};
+		List<float[]> head = List.of(REFERENCE_HEAD, tuft);
+		float[] crown = {-4.4F, 3.6F, -6.4F, 4.4F, 4.6F, 0.4F};
+		float[] halter = {-4.4F, -3.4F, -6.4F, 4.4F, -2.6F, 0.4F};
+		assertEquals(5, asList(AccessoryFit.target(head, REFERENCE_HEAD, crown)).get(4), 1.0E-4F);
+		assertEquals(asList(REFERENCE_HEAD), asList(AccessoryFit.target(head, REFERENCE_HEAD, halter)));
+	}
+
+	/** Vosgienne: the root and the body pivots are both a pixel lower; the body must not move twice. */
+	@Test
+	void childBoneDoesNotRepeatItsParentShift() {
+		float rootShift = AccessoryFit.pivotShift(12.4F, 13.4F, 0);
+		assertEquals(-1, rootShift, 1.0E-4F);
+		assertEquals(0, AccessoryFit.pivotShift(18, 19, rootShift), 1.0E-4F);
+		// Black Angus: only the head pivot moved forward.
+		assertEquals(-1, AccessoryFit.pivotShift(-12, -11, 0), 1.0E-4F);
+	}
+
+	private static List<Float> asList(@Nullable float... box) {
+		assertNotNull(box);
+		List<Float> values = new ArrayList<>();
+		for (float value : box) {
+			values.add(value);
+		}
+		return values;
+	}
+
 	@Test
 	void negativeZeroRotationIsNotARotation() {
 		assertFalse(AccessoryFit.isRotated(-0.0, -0.0, 0.0));
@@ -91,7 +134,9 @@ class AccessoryFitTest {
 
 	/**
 	 * A new adult breed must keep, in each bone, a cube matching every reference cube an accessory wraps (its inflated
-	 * cubes): otherwise that accessory is not fitted on the breed and clips into its body or floats above it.
+	 * cubes): otherwise that accessory is not fitted on the breed and clips into its body or floats above it. Once
+	 * fitted, the accessory must also wrap every layer of that body part it touches (skin, coat, tuft), or that layer
+	 * shows through it.
 	 */
 	@Test
 	void everyAdultBreedFitsEveryAccessory() throws IOException {
@@ -113,15 +158,67 @@ class AccessoryFitTest {
 					List<float[]> referenceCubes = reference.getOrDefault(bone.getKey(), List.of());
 					for (float[] cube : bone.getValue()) {
 						int matched = AccessoryFit.nearest(referenceCubes, cube);
-						if (cube[6] > 0 && (matched < 0
-							|| AccessoryFit.counterpart(breed.getOrDefault(bone.getKey(), List.of()), referenceCubes.get(matched)) < 0)) {
-							errors.add(accessoryFile.getFileName() + " (" + bone.getKey() + ") does not fit " + breedFile.getFileName());
+						if (cube[6] <= 0) {
+							continue;
+						}
+						List<float[]> breedCubes = breed.getOrDefault(bone.getKey(), List.of());
+						float[] target = matched < 0 ? null : AccessoryFit.target(breedCubes, referenceCubes.get(matched), cube);
+						String where = accessoryFile.getFileName() + " (" + bone.getKey() + ") on " + breedFile.getFileName();
+						if (target == null) {
+							errors.add(where + ": no matching cube");
+						} else if (!wrapsEveryLayer(cube, referenceCubes.get(matched), target, breedCubes)) {
+							errors.add(where + ": a layer of the body shows through");
 						}
 					}
 				}
 			}
 		}
 		return errors;
+	}
+
+	/**
+	 * On each axis where the accessory cube wraps its reference cube, the fitted cube must wrap every breed cube that
+	 * lies mostly inside the same body part (a coat over the skin), checked independently of {@code target}.
+	 */
+	private static boolean wrapsEveryLayer(float[] cube, float[] reference, float[] target, List<float[]> breedCubes) {
+		float[] fitted = new float[6];
+		for (int i = 0; i < 6; i++) {
+			fitted[i] = AccessoryFit.map(reference, target, i % 3, cube[i]);
+		}
+		int part = AccessoryFit.counterpart(breedCubes, reference);
+		for (float[] layer : breedCubes) {
+			if (!isLayerOf(layer, breedCubes.get(part)) || !touches(fitted, layer)) {
+				continue;
+			}
+			for (int axis = 0; axis < 3; axis++) {
+				boolean wraps = cube[axis] <= reference[axis] && cube[axis + 3] >= reference[axis + 3];
+				if (wraps && (fitted[axis] > layer[axis] + 1.0E-3F || fitted[axis + 3] < layer[axis + 3] - 1.0E-3F)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	private static boolean touches(float[] a, float... b) {
+		for (int axis = 0; axis < 3; axis++) {
+			if (Math.min(a[axis + 3], b[axis + 3]) - Math.max(a[axis], b[axis]) <= 1.0E-3F) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** A solid cube with at least half of its volume inside {@code part}. */
+	private static boolean isLayerOf(float[] layer, float... part) {
+		float inside = 1;
+		float volume = 1;
+		for (int axis = 0; axis < 3; axis++) {
+			float size = layer[axis + 3] - layer[axis];
+			inside *= Math.max(0, Math.min(layer[axis + 3], part[axis + 3]) - Math.max(layer[axis], part[axis]));
+			volume *= size;
+		}
+		return volume > 0 && inside >= volume / 2;
 	}
 
 	private static List<Path> files(Path folder) throws IOException {

@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.client.render;
 
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Pure math that fits an accessory cube, drawn on the reference bovine, onto the matching cube of another breed. A box is
@@ -48,6 +49,47 @@ final class AccessoryFit {
 		return best;
 	}
 
+	/**
+	 * The breed box that {@code cube}, drawn on the {@code reference} box, is fitted to; null when the breed has no
+	 * counterpart. It is the counterpart grown over every layer of the same body part the fitted cube touches, such as a
+	 * coat over the skin, so the accessory sits on the outer surface whatever cubes a modeler stacks there.
+	 */
+	// Null means no counterpart, like counterpart() returning -1.
+	@SuppressWarnings("PMD.ReturnEmptyCollectionRatherThanNull")
+	@Nullable
+	static float[] target(List<float[]> boxes, float[] reference, float... cube) {
+		int part = counterpart(boxes, reference);
+		if (part < 0) {
+			return null;
+		}
+		float[] core = boxes.get(part);
+		float[] envelope = core.clone();
+		boolean grown = true;
+		// Each pass only grows the envelope, so this ends after at most one pass per box.
+		while (grown) {
+			grown = false;
+			for (float[] layer : boxes) {
+				if (!contains(envelope, layer) && isLayerOf(layer, core) && intersects(mapBox(reference, envelope, cube), layer)) {
+					for (int axis = 0; axis < 3; axis++) {
+						envelope[axis] = Math.min(envelope[axis], layer[axis]);
+						envelope[axis + 3] = Math.max(envelope[axis + 3], layer[axis + 3]);
+					}
+					grown = true;
+				}
+			}
+		}
+		return envelope;
+	}
+
+	/**
+	 * Position, on one axis, that puts an accessory bone pivoted at {@code target} on the breed bone pivoted at
+	 * {@code source}. The parent bone already moved by {@code parentShift} ({@code source - target} of the parent), so
+	 * only the difference is added here.
+	 */
+	static float pivotShift(float source, float target, float parentShift) {
+		return source - target - parentShift;
+	}
+
 	/** Moves {@code value} on {@code axis} (0 to 2) from box {@code from} to box {@code to}, stretching it with the box. */
 	static float map(float[] from, float[] to, int axis, float value) {
 		float size = from[axis + 3] - from[axis];
@@ -59,6 +101,43 @@ final class AccessoryFit {
 	/** GeckoLib bakes an unrotated cube as (-0.0, -0.0, 0.0), which {@code Vec3.equals} tells apart from zero. */
 	static boolean isRotated(double x, double y, double z) {
 		return x != 0 || y != 0 || z != 0;
+	}
+
+	/** A solid box with at least half of its volume inside {@code part}: a coat or tuft of that body part. */
+	private static boolean isLayerOf(float[] layer, float... part) {
+		float inside = 1;
+		float volume = 1;
+		for (int axis = 0; axis < 3; axis++) {
+			inside *= Math.max(0, Math.min(layer[axis + 3], part[axis + 3]) - Math.max(layer[axis], part[axis]));
+			volume *= layer[axis + 3] - layer[axis];
+		}
+		return volume > 0 && inside >= volume / 2;
+	}
+
+	private static boolean contains(float[] box, float... other) {
+		for (int axis = 0; axis < 3; axis++) {
+			if (other[axis] < box[axis] || other[axis + 3] > box[axis + 3]) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean intersects(float[] a, float... b) {
+		for (int axis = 0; axis < 3; axis++) {
+			if (Math.min(a[axis + 3], b[axis + 3]) - Math.max(a[axis], b[axis]) <= 1.0E-4F) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static float[] mapBox(float[] from, float[] to, float... box) {
+		float[] mapped = new float[6];
+		for (int i = 0; i < 6; i++) {
+			mapped[i] = map(from, to, i % 3, box[i]);
+		}
+		return mapped;
 	}
 
 	/** Intersection over union of two boxes; flat boxes use their face area. */
