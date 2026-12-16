@@ -52,6 +52,7 @@ import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -133,9 +134,10 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				ModItems.NECK_SASH.get(),
 				ModItems.CATTLE_BLANKET.get()
 			);
-			// The common milk tag of Fabric and NeoForge, so other mods accept our milk.
-			getOrCreateTagBuilder(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "buckets/milk")))
-				.add(ModItems.COLD_MILK_BUCKET.get(), ModItems.WARM_MILK_BUCKET.get());
+			// The common milk tag of Fabric and NeoForge, so other mods accept our milk. Vanilla milk is listed too, so the
+			// cake keeps working even if a pack empties the loader's own entries.
+			getOrCreateTagBuilder(ModTags.MILK_BUCKETS)
+				.add(Items.MILK_BUCKET, ModItems.COLD_MILK_BUCKET.get(), ModItems.WARM_MILK_BUCKET.get());
 			getOrCreateTagBuilder(net.minecraft.tags.ItemTags.MEAT).add(
 				ModItems.TOUGH_BEEF.get(),
 				ModItems.COOKED_TOUGH_BEEF.get(),
@@ -312,6 +314,19 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				ModItems.TOUGH_BEEF.get(), ModItems.BEEF_PATTY.get());
 			grindingRecipe(exporter, "cooked_tough_beef_to_cooked_beef_patty",
 				ModItems.COOKED_TOUGH_BEEF.get(), ModItems.COOKED_BEEF_PATTY.get());
+
+			// The cake is the only vanilla recipe asking for milk. This second cake takes any milk bucket, even mixed, and
+			// leaves minecraft:cake untouched so mods and datapacks changing it still work.
+			ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, Items.CAKE)
+				.define('A', ModTags.MILK_BUCKETS)
+				.define('B', Items.SUGAR)
+				.define('C', Items.WHEAT)
+				.define('E', Items.EGG)
+				.pattern("AAA")
+				.pattern("BEB")
+				.pattern("CCC")
+				.unlockedBy(getHasName(Items.EGG), has(Items.EGG))
+				.save(exporter, LivestockCraft.id("cake"));
 		}
 
 		private static void cookingRecipes(RecipeOutput exporter, ItemLike raw, ItemLike cooked) {

@@ -447,6 +447,21 @@ class ResourceValidationTest {
 		return parents;
 	}
 
+	/**
+	 * Cold and warm milk bake a cake through our own recipe on the common milk tag. The vanilla cake is never overridden,
+	 * so other mods and datapacks that change it keep working.
+	 */
+	@Test
+	void cakeAcceptsEveryMilkBucket() throws IOException {
+		assertFalse(Files.exists(GENERATED.resolve("data/minecraft/recipe")), "vanilla recipes must not be overridden");
+		JsonObject cake = jsonObject(GENERATED.resolve("data/livestockcraft/recipe/cake.json"));
+		assertEquals("c:buckets/milk", cake.getAsJsonObject("key").getAsJsonObject("A").get("tag").getAsString());
+		String milk = jsonObject(GENERATED.resolve("data/c/tags/item/buckets/milk.json")).get("values").toString();
+		for (String bucket : List.of("minecraft:milk_bucket", "livestockcraft:cold_milk_bucket", "livestockcraft:warm_milk_bucket")) {
+			assertTrue(milk.contains('"' + bucket + '"'), bucket + " missing from c:buckets/milk");
+		}
+	}
+
 	private static JsonObject jsonObject(Path file) throws IOException {
 		try (Reader reader = Files.newBufferedReader(file, UTF_8)) {
 			return GSON.fromJson(reader, JsonObject.class);
