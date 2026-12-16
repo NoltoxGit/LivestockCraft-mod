@@ -34,6 +34,7 @@
   "item.livestockcraft.cold_milk_bucket": "Cold Milk Bucket",
   "item.livestockcraft.warm_milk_bucket": "Warm Milk Bucket",
   "block.livestockcraft.milk_can": "Milk Can",
+  "config.jade.plugin_livestockcraft.milk_can": "Milk Can contents",
   "livestockcraft.milk_can.empty": "Empty",
   "livestockcraft.milk_can.contents": "%1$s: %2$s/%3$s buckets",
   "livestockcraft.milk.vanilla": "Milk",

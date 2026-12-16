@@ -17,6 +17,10 @@ platform {
 			// GeckoLib 4.x only: 5.x targets newer Minecraft versions with a different API.
 			forgeLikeVersionRange.set("[${prop("deps.geckolib")},5)")
 		}
+		optional("jade") {
+			slug("jade")
+			forgeLikeVersionRange.set("[15,)")
+		}
 	}
 }
 
@@ -63,7 +67,14 @@ repositories {
 	strictMaven("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/", "software.bernie.geckolib") { name = "GeckoLib" }
 }
 
+// Dev-only runtime mods, as in the NeoForge MDK: never part of the published dependencies.
+val localRuntime: Configuration by configurations.creating
+configurations.runtimeClasspath { extendsFrom(localRuntime) }
+
 dependencies {
+	// Jade shows the Milk Can contents when it is installed; it stays optional at runtime.
+	compileOnly("maven.modrinth:jade:${prop("deps.jade")}")
+	localRuntime("maven.modrinth:jade:${prop("deps.jade")}")
 	implementation("software.bernie.geckolib:geckolib-neoforge-${prop("deps.minecraft")}:${prop("deps.geckolib")}")
 	// implementation(libs.moulberry.mixinconstraints)
 	// jarJar(libs.moulberry.mixinconstraints)

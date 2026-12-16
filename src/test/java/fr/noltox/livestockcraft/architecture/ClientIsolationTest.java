@@ -38,6 +38,19 @@ class ClientIsolationTest {
 		assertEquals(List.of(), offenders, "Common code imports client-only classes");
 	}
 
+	/** Jade is optional: only the compat package may load its classes, so the mod still starts without it. */
+	@Test
+	void onlyTheJadeCompatPackageImportsJade() throws IOException {
+		List<String> offenders;
+		try (Stream<Path> walk = Files.walk(SOURCES)) {
+			offenders = walk.filter(path -> path.toString().endsWith(".java"))
+				.map(path -> SOURCES.relativize(path).toString().replace('\\', '/'))
+				.filter(relative -> !relative.contains("/compat/jade/"))
+				.filter(relative -> read(SOURCES.resolve(relative)).contains("import snownee.jade.")).sorted().toList();
+		}
+		assertEquals(List.of(), offenders, "Code outside compat/jade imports the optional Jade API");
+	}
+
 	private static boolean isClientSide(Path path) {
 		String relative = SOURCES.relativize(path).toString().replace('\\', '/');
 		return relative.contains("/client/")
