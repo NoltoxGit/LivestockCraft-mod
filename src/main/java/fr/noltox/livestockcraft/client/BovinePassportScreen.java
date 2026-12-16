@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.rodeo.RodeoMath;
 import java.util.List;
@@ -81,7 +82,11 @@ public class BovinePassportScreen extends Screen {
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.breed", bovine.getBreedName()), x, y);
 		Component lineage = MIXED_LINE;
 		if (bovine.isTamed() && bovine.getStage() >= BovineDomestication.BOS_TAURUS_STAGE) {
-			lineage = bovine.isDairy() ? DAIRY_LINE : BEEF_LINE;
+			if (bovine.getFamily().orElse(null) == Family.BEEF) {
+				lineage = BEEF_LINE;
+			} else if (bovine.isPrimHolsteinLine()) {
+				lineage = DAIRY_LINE;
+			}
 		}
 		y = drawWrappedLine(graphics, lineage, x, y);
 		y = drawWrappedLine(graphics, Component.translatable("livestockcraft.passport.domestication", rate), x, y);

@@ -48,6 +48,60 @@
       "predicate": {
         "custom_model_data": 8
       }
+    },
+    {
+      "model": "livestockcraft:item/wild_cold_aurochs_spawn_egg",
+      "predicate": {
+        "custom_model_data": 9
+      }
+    },
+    {
+      "model": "livestockcraft:item/tamed_cold_aurochs_spawn_egg",
+      "predicate": {
+        "custom_model_data": 10
+      }
+    },
+    {
+      "model": "livestockcraft:item/cold_bos_taurus_spawn_egg",
+      "predicate": {
+        "custom_model_data": 11
+      }
+    },
+    {
+      "model": "livestockcraft:item/highland_spawn_egg",
+      "predicate": {
+        "custom_model_data": 12
+      }
+    },
+    {
+      "model": "livestockcraft:item/galloway_spawn_egg",
+      "predicate": {
+        "custom_model_data": 13
+      }
+    },
+    {
+      "model": "livestockcraft:item/shorthorn_spawn_egg",
+      "predicate": {
+        "custom_model_data": 14
+      }
+    },
+    {
+      "model": "livestockcraft:item/vosgienne_spawn_egg",
+      "predicate": {
+        "custom_model_data": 15
+      }
+    },
+    {
+      "model": "livestockcraft:item/ferrandaise_spawn_egg",
+      "predicate": {
+        "custom_model_data": 16
+      }
+    },
+    {
+      "model": "livestockcraft:item/montbeliarde_spawn_egg",
+      "predicate": {
+        "custom_model_data": 17
+      }
     }
   ],
   "textures": {

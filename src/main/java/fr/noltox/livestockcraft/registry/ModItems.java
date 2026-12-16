@@ -5,6 +5,7 @@ import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.BreedPath;
 import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
+import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovineHornItem;
@@ -29,6 +30,10 @@ import java.util.function.Supplier;
 public final class ModItems {
 
 	private static final int FIRST_DAIRY_EGG_MODEL = 6;
+	/** Model of the wild cold Aurochs egg; the cold eggs follow it in {@link #BOVINE_SPAWN_EGG_VARIANTS}. */
+	private static final int FIRST_COLD_EGG_MODEL = 9;
+	/** Number of breeds of a line after Bos taurus. */
+	private static final int LINE_BREEDS = 3;
 
 	/**
 	 * One model override on {@link #AUROCHS_SPAWN_EGG}: {@code variant} is the model/translation stem and
@@ -49,7 +54,16 @@ public final class ModItems {
 		new SpawnEggVariant("black_angus", "black_angus"),
 		new SpawnEggVariant("black_pie", "black_pie"),
 		new SpawnEggVariant("holstein", "holstein"),
-		new SpawnEggVariant("prim_holstein", "prim_holstein")
+		new SpawnEggVariant("prim_holstein", "prim_holstein"),
+		new SpawnEggVariant("wild_cold_aurochs", "aurochs_wild_cold"),
+		new SpawnEggVariant("tamed_cold_aurochs", "aurochs_cold"),
+		new SpawnEggVariant("cold_bos_taurus", "bos_taurus_cold"),
+		new SpawnEggVariant("highland", "highland"),
+		new SpawnEggVariant("galloway", "galloway"),
+		new SpawnEggVariant("shorthorn", "shorthorn"),
+		new SpawnEggVariant("vosgienne", "vosgienne"),
+		new SpawnEggVariant("ferrandaise", "ferrandaise"),
+		new SpawnEggVariant("montbeliarde", "montbeliarde")
 	);
 
 	/** Spawns a wild Aurochs. White colors: the egg has its own texture, so the vanilla tint must be neutral. */
@@ -146,8 +160,16 @@ public final class ModItems {
 		return bovineSpawnEggFor(tamed, stage, null);
 	}
 
-	/** Returns the creative spawn egg matching a bovine's breed. */
+	/** Returns the creative spawn egg matching a temperate bovine's breed. */
 	public static ItemStack bovineSpawnEggFor(boolean tamed, int stage, @Nullable BreedPath path) {
+		return bovineSpawnEggFor(Climate.TEMPERATE, tamed, stage, path);
+	}
+
+	/** Returns the creative spawn egg matching a bovine's climate and breed. */
+	public static ItemStack bovineSpawnEggFor(Climate climate, boolean tamed, int stage, @Nullable BreedPath path) {
+		if (climate == Climate.COLD) {
+			return coldSpawnEggFor(tamed, stage, path);
+		}
 		int eggStage = BovineDomestication.spawnEggStage(tamed, stage);
 		if (eggStage == 0) {
 			return new ItemStack(AUROCHS_SPAWN_EGG.get());
@@ -159,7 +181,22 @@ public final class ModItems {
 		int rate = BovineDomestication.STAGE_THRESHOLDS.get(eggStage);
 		// Encode only non-default paths so matching creative and picked eggs keep the same components.
 		boolean beefBosTaurus = eggStage == BovineDomestication.BOS_TAURUS_STAGE && BuiltinPathRegistry.BLACK_ANGUS.equals(path);
-		return bovineSpawnEgg(variant, rate, modelData, dairyBreed || beefBosTaurus ? path : null);
+		return bovineSpawnEgg(variant, rate, modelData, dairyBreed || beefBosTaurus ? path : null, Climate.TEMPERATE);
+	}
+
+	/** Cold eggs always carry their climate and, from Bos taurus on, their path (mixed when none is given). */
+	private static ItemStack coldSpawnEggFor(boolean tamed, int stage, @Nullable BreedPath path) {
+		int eggStage = BovineDomestication.spawnEggStage(tamed, stage);
+		boolean beef = BuiltinPathRegistry.SHORTHORN.equals(path);
+		int modelData = FIRST_COLD_EGG_MODEL + eggStage
+			+ (eggStage > BovineDomestication.BOS_TAURUS_STAGE && !beef ? LINE_BREEDS : 0);
+		BreedPath eggPath = null;
+		if (eggStage >= BovineDomestication.BOS_TAURUS_STAGE) {
+			eggPath = beef ? BuiltinPathRegistry.SHORTHORN : BuiltinPathRegistry.MONTBELIARDE;
+		}
+		String variant = BOVINE_SPAWN_EGG_VARIANTS.get(modelData - 1).variant();
+		int rate = BovineDomestication.STAGE_THRESHOLDS.get(eggStage);
+		return bovineSpawnEgg(variant, rate, modelData, eggPath, Climate.COLD);
 	}
 
 	private static List<ItemStack> bovineSpawnEggs() {
@@ -172,7 +209,16 @@ public final class ModItems {
 			bovineSpawnEggFor(true, BovineDomestication.BLACK_ANGUS_STAGE),
 			bovineSpawnEggFor(true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, BuiltinPathRegistry.PRIM_HOLSTEIN),
 			bovineSpawnEggFor(true, BovineDomestication.ANGUS_DODDIE_STAGE, BuiltinPathRegistry.PRIM_HOLSTEIN),
-			bovineSpawnEggFor(true, BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.PRIM_HOLSTEIN)
+			bovineSpawnEggFor(true, BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.PRIM_HOLSTEIN),
+			bovineSpawnEggFor(Climate.COLD, false, 0, null),
+			bovineSpawnEggFor(Climate.COLD, true, 1, null),
+			bovineSpawnEggFor(Climate.COLD, true, BovineDomestication.BOS_TAURUS_STAGE, null),
+			bovineSpawnEggFor(Climate.COLD, true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, BuiltinPathRegistry.SHORTHORN),
+			bovineSpawnEggFor(Climate.COLD, true, BovineDomestication.ANGUS_DODDIE_STAGE, BuiltinPathRegistry.SHORTHORN),
+			bovineSpawnEggFor(Climate.COLD, true, BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.SHORTHORN),
+			bovineSpawnEggFor(Climate.COLD, true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, BuiltinPathRegistry.MONTBELIARDE),
+			bovineSpawnEggFor(Climate.COLD, true, BovineDomestication.ANGUS_DODDIE_STAGE, BuiltinPathRegistry.MONTBELIARDE),
+			bovineSpawnEggFor(Climate.COLD, true, BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.MONTBELIARDE)
 		);
 	}
 
@@ -188,10 +234,11 @@ public final class ModItems {
 		return register(name, () -> new Item(new Item.Properties().food(foodProperties)));
 	}
 
-	private static ItemStack bovineSpawnEgg(String variant, int rate, int customModelData, @Nullable BreedPath path) {
+	private static ItemStack bovineSpawnEgg(String variant, int rate, int customModelData, @Nullable BreedPath path,
+		Climate climate) {
 		ItemStack stack = new ItemStack(AUROCHS_SPAWN_EGG.get());
 		stack.set(DataComponents.ITEM_NAME, Component.translatable("item.livestockcraft." + variant + "_spawn_egg"));
-		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate, false, path)));
+		stack.set(DataComponents.ENTITY_DATA, CustomData.of(BovineEntity.createSpawnEggData(rate, false, path, climate)));
 		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(customModelData));
 		return stack;
 	}
