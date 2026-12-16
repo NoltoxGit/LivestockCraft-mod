@@ -22,6 +22,9 @@ platform {
 			fabricLikeVersionRange = ">=${prop("deps.geckolib")} <5"
 		}
 		optional("modmenu") {}
+		optional("jade") {
+			slug("jade")
+		}
 	}
 }
 
@@ -80,5 +83,8 @@ dependencies {
 	// Compile against the Mod Menu API for the config screen; it stays an optional dependency at runtime.
 	modCompileOnly("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
 	modLocalRuntime("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
+	// Jade shows the Milk Can contents when it is installed; it stays optional at runtime.
+	modCompileOnly("maven.modrinth:jade:${prop("deps.jade")}")
+	modLocalRuntime("maven.modrinth:jade:${prop("deps.jade")}")
 	modImplementation("software.bernie.geckolib:geckolib-fabric-${prop("deps.minecraft")}:${prop("deps.geckolib")}")
 }

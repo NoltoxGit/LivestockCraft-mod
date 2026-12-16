@@ -34,6 +34,7 @@
   "item.livestockcraft.cold_milk_bucket": "Seau de lait froid",
   "item.livestockcraft.warm_milk_bucket": "Seau de lait chaud",
   "block.livestockcraft.milk_can": "Cruche de lait",
+  "config.jade.plugin_livestockcraft.milk_can": "Contenu de la cruche de lait",
   "livestockcraft.milk_can.empty": "Vide",
   "livestockcraft.milk_can.contents": "%1$s : %2$s/%3$s seaux",
   "livestockcraft.milk.vanilla": "Lait",
