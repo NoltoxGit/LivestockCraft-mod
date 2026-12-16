@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -20,6 +21,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -71,6 +73,9 @@ public interface Platform {
 
 	/** Runs {@code task} on the main thread once every mod is registered, e.g. to edit vanilla dispenser behaviors. */
 	void onCommonSetup(Runnable task);
+
+	/** Whether {@code entity} may change blocks: the {@code mobGriefing} rule, which NeoForge lets other mods override. */
+	boolean canMobGrief(Level level, Entity entity);
 
 	/** Registers a server-to-client play payload. Client receiver is registered separately on client setup if needed. */
 	<T extends CustomPacketPayload> void registerS2CPayload(CustomPacketPayload.Type<T> type,

@@ -1,8 +1,8 @@
 package fr.noltox.livestockcraft.entity;
 
+import fr.noltox.livestockcraft.LivestockCraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -90,7 +90,7 @@ public final class GrazeGoal extends Goal {
 		}
 		// Same effect as a sheep eating grass: block break particles and sound, then dirt. Like the sheep, the
 		// bovine still eats (and regrows its coat) when mob griefing is off.
-		if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+		if (LivestockCraft.xplat().canMobGrief(level, bovine)) {
 			level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
 			level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
