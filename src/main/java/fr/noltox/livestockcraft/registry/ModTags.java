@@ -15,6 +15,9 @@ public final class ModTags {
 	public static final TagKey<Item> MILK_BUCKETS =
 		TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "buckets/milk"));
 
+	/** The common shears tag of Fabric and NeoForge, so shears from other mods shear bovines too. */
+	public static final TagKey<Item> SHEARS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/shear"));
+
 	/** Items that tame a wild bovine when fed to it. */
 	public static final TagKey<Item> BOVINE_TAMING_FOOD = TagKey.create(Registries.ITEM, LivestockCraft.id("bovine_taming_food"));
 

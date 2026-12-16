@@ -830,7 +830,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 			return InteractionResult.PASS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
-		if (stack.is(Items.SHEARS) && readyForShearing()) {
+		if (stack.is(ModTags.SHEARS) && readyForShearing()) {
 			// Same as the vanilla sheep.
 			if (!level().isClientSide) {
 				shear(SoundSource.PLAYERS);
