@@ -39,6 +39,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -78,6 +79,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -1029,6 +1031,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 			excellenceBreedingFeed = false;
 		}
 		super.resetLove();
+	}
+
+	/** Spawn rules of the vanilla cow, plus snow ground in the cold biomes. */
+	public static boolean checkBovineSpawnRules(EntityType<BovineEntity> type, LevelAccessor level, MobSpawnType spawnType,
+		BlockPos pos, RandomSource random) {
+		return Animal.checkAnimalSpawnRules(type, level, spawnType, pos, random)
+			|| (level.getBlockState(pos.below()).is(ModTags.COLD_BOVINES_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos)
+				&& level.getBiome(pos).is(ModTags.SPAWNS_COLD_BOVINES));
 	}
 
 	/** Natural spawns in a cold biome belong to the cold line. */

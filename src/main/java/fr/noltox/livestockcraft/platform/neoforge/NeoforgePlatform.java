@@ -13,6 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -60,7 +61,7 @@ public final class NeoforgePlatform implements Platform {
 	private final List<Consumer<EntityAttributeCreationEvent>> attributeListeners = new ArrayList<>();
 	private final List<Consumer<BuildCreativeModeTabContentsEvent>> creativeTabListeners = new ArrayList<>();
 	private final List<Consumer<RegisterSpawnPlacementsEvent>> spawnPlacementListeners = new ArrayList<>();
-	private final List<Consumer<List<SpawnerData>>> creatureSpawnEdits = new ArrayList<>();
+	private final List<BiConsumer<Holder<Biome>, List<SpawnerData>>> creatureSpawnEdits = new ArrayList<>();
 	private final List<Consumer<PayloadRegistrar>> payloadRegistrations = new ArrayList<>();
 	private boolean bound;
 
@@ -77,7 +78,7 @@ public final class NeoforgePlatform implements Platform {
 			// MODIFY runs after REMOVE, like Fabric's REPLACEMENTS phase.
 			if (phase == Phase.MODIFY) {
 				List<SpawnerData> creatures = builder.getMobSpawnSettings().getSpawner(MobCategory.CREATURE);
-				creatureSpawnEdits.forEach(edit -> edit.accept(creatures));
+				creatureSpawnEdits.forEach(edit -> edit.accept(biome, creatures));
 			}
 		}
 
@@ -152,10 +153,23 @@ public final class NeoforgePlatform implements Platform {
 	public void replaceCreatureSpawns(EntityType<?> anchor, Function<SpawnerData, List<SpawnerData>> replacement) {
 		checkNotBound();
 		// Same logic as on Fabric: swap each anchor entry for the entries the replacement returns.
-		creatureSpawnEdits.add(creatures -> {
+		creatureSpawnEdits.add((biome, creatures) -> {
 			List<SpawnerData> anchors = creatures.stream().filter(entry -> entry.type == anchor).toList();
 			creatures.removeAll(anchors);
 			anchors.forEach(entry -> creatures.addAll(replacement.apply(entry)));
+		});
+	}
+
+	// Entity types are registry singletons: identity is the intended comparison.
+	@Override
+	@SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
+	public void addCreatureSpawn(TagKey<Biome> biomes, EntityType<?> unlessPresent, Supplier<SpawnerData> entry) {
+		checkNotBound();
+		// Recorded after replaceCreatureSpawns, which keeps the anchor entries, so a biome is never edited twice.
+		creatureSpawnEdits.add((biome, creatures) -> {
+			if (biome.is(biomes) && creatures.stream().noneMatch(spawn -> spawn.type == unlessPresent)) {
+				creatures.add(entry.get());
+			}
 		});
 	}
 

@@ -60,6 +60,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -88,6 +91,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		FabricDataGenerator.Pack pack = generator.createPack();
 		pack.addProvider(ItemTags::new);
 		pack.addProvider(BlockTags::new);
+		pack.addProvider(BiomeTags::new);
 		pack.addProvider(EntityLoot::new);
 		pack.addProvider(BlockLoot::new);
 		pack.addProvider(Recipes::new);
@@ -139,6 +143,31 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		protected void addTags(HolderLookup.Provider registries) {
 			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 				.add(ModBlocks.MEAT_GRINDER.get());
+			getOrCreateTagBuilder(ModTags.COLD_BOVINES_SPAWNABLE_ON)
+				.add(Blocks.SNOW_BLOCK, Blocks.SNOW);
+		}
+	}
+
+	private static class BiomeTags extends FabricTagProvider<Biome> {
+
+		BiomeTags(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+			super(output, Registries.BIOME, registries);
+		}
+
+		/** Cold and mountain biomes with grass or snow ground, where bovines spawn as the cold line. */
+		@Override
+		protected void addTags(HolderLookup.Provider registries) {
+			getOrCreateTagBuilder(ModTags.SPAWNS_COLD_BOVINES).add(
+				Biomes.TAIGA,
+				Biomes.SNOWY_TAIGA,
+				Biomes.OLD_GROWTH_PINE_TAIGA,
+				Biomes.OLD_GROWTH_SPRUCE_TAIGA,
+				Biomes.SNOWY_PLAINS,
+				Biomes.GROVE,
+				Biomes.SNOWY_SLOPES,
+				Biomes.MEADOW,
+				Biomes.WINDSWEPT_HILLS
+			);
 		}
 	}
 
