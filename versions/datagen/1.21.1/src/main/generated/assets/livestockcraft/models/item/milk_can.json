@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "livestockcraft:item/milk_can_cold_filled",
+      "predicate": {
+        "custom_model_data": 1
+      }
+    },
+    {
+      "model": "livestockcraft:item/milk_can_warm_filled",
+      "predicate": {
+        "custom_model_data": 2
+      }
+    },
+    {
+      "model": "livestockcraft:item/milk_can_filled",
+      "predicate": {
+        "custom_model_data": 3
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "livestockcraft:item/block/milk_can_empty"
+  }
+}

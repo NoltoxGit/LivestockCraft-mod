@@ -11,6 +11,7 @@ import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovineHornItem;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.item.BullRopeItem;
+import fr.noltox.livestockcraft.item.MilkCanItem;
 import fr.noltox.livestockcraft.item.ModFoods;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -125,6 +126,11 @@ public final class ModItems {
 		() -> new BlockItem(ModBlocks.MEAT_GRINDER.get(), new Item.Properties())
 	);
 
+	/** Block item for the Milk Can; one per slot, like a shulker box. */
+	public static final Supplier<Item> MILK_CAN = register("milk_can",
+		() -> new MilkCanItem(ModBlocks.MILK_CAN.get(), new Item.Properties().stacksTo(1))
+	);
+
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
 		BuiltInRegistries.CREATIVE_MODE_TAB, "main",
 		() -> LivestockCraft.xplat().creativeTabBuilder()
@@ -139,6 +145,7 @@ public final class ModItems {
 				output.accept(BOVINE_HORN.get());
 				output.accept(BULL_ROPE.get());
 				output.accept(MEAT_GRINDER.get());
+				output.accept(MILK_CAN.get());
 				output.accept(TOUGH_BEEF.get());
 				output.accept(COOKED_TOUGH_BEEF.get());
 				output.accept(BEEF_PATTY.get());

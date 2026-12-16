@@ -3,6 +3,7 @@ package fr.noltox.livestockcraft.client;
 import fr.noltox.livestockcraft.client.particle.SleepZzzParticle;
 import fr.noltox.livestockcraft.client.render.BovineRenderer;
 import fr.noltox.livestockcraft.client.render.MeatGrinderRenderer;
+import fr.noltox.livestockcraft.client.render.MilkCanRenderer;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.registry.ModBlockEntities;
 import fr.noltox.livestockcraft.registry.ModEntities;
@@ -69,6 +70,7 @@ public final class LivestockCraftClient {
 
 	public static void registerBlockEntityRenderers(BlockEntityRendererRegistrar registrar) {
 		registrar.register(ModBlockEntities.MEAT_GRINDER.get(), MeatGrinderRenderer::new);
+		registrar.register(ModBlockEntities.MILK_CAN.get(), MilkCanRenderer::new);
 	}
 
 	public static void registerParticles(ParticleRegistrar registrar) {

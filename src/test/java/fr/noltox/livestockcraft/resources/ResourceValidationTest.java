@@ -423,7 +423,8 @@ class ResourceValidationTest {
 			}
 		}
 		for (String texture : textures) {
-			if (!models.contains(texture)) {
+			// A model may switch textures by block state: <model>_<variant>.png belongs to <model>.
+			if (!models.contains(texture) && models.stream().noneMatch(model -> texture.startsWith(model + "_"))) {
 				errors.add("textures/block/" + texture + ".png is not used by any geo/block model");
 			}
 		}

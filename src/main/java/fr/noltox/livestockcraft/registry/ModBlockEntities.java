@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.block.MeatGrinderBlockEntity;
+import fr.noltox.livestockcraft.block.MilkCanBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -24,6 +25,17 @@ public final class ModBlockEntities {
 			.build()
 			//?} elif neoforge {
 			/*.build(Util.fetchChoiceType(References.BLOCK_ENTITY, LivestockCraft.id("meat_grinder").toString()))
+			*///?}
+	);
+
+	public static final Supplier<BlockEntityType<MilkCanBlockEntity>> MILK_CAN = LivestockCraft.xplat().register(
+		BuiltInRegistries.BLOCK_ENTITY_TYPE,
+		"milk_can",
+		() -> BlockEntityType.Builder.of(MilkCanBlockEntity::new, ModBlocks.MILK_CAN.get())
+			//? if fabric {
+			.build()
+			//?} elif neoforge {
+			/*.build(Util.fetchChoiceType(References.BLOCK_ENTITY, LivestockCraft.id("milk_can").toString()))
 			*///?}
 	);
 

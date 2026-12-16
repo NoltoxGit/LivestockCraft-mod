@@ -1,0 +1,75 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "block": "livestockcraft:milk_can",
+              "function": "minecraft:copy_state",
+              "properties": [
+                "milk",
+                "level"
+              ]
+            },
+            {
+              "components": {
+                "minecraft:custom_model_data": 1
+              },
+              "conditions": [
+                {
+                  "block": "livestockcraft:milk_can",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "milk": "cold"
+                  }
+                }
+              ],
+              "function": "minecraft:set_components"
+            },
+            {
+              "components": {
+                "minecraft:custom_model_data": 2
+              },
+              "conditions": [
+                {
+                  "block": "livestockcraft:milk_can",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "milk": "warm"
+                  }
+                }
+              ],
+              "function": "minecraft:set_components"
+            },
+            {
+              "components": {
+                "minecraft:custom_model_data": 3
+              },
+              "conditions": [
+                {
+                  "block": "livestockcraft:milk_can",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "milk": "vanilla"
+                  }
+                }
+              ],
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "livestockcraft:milk_can"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

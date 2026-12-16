@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "livestockcraft:block/milk_can"
+      }
+    }
+  ]
+}
