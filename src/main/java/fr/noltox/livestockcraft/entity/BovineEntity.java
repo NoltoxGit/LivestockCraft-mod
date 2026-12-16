@@ -734,11 +734,17 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		return entityData.get(DATA_ASLEEP);
 	}
 
-	/** Cattle do not push each other while either one is asleep. */
+	/** A sleeping bovine cannot be pushed by anything (entities skip it when pushing). */
 	@Override
-	public void push(Entity other) {
-		if (!(other instanceof BovineEntity bovine) || (!isAsleep() && !bovine.isAsleep())) {
-			super.push(other);
+	public boolean isPushable() {
+		return !isAsleep() && super.isPushable();
+	}
+
+	/** A sleeping bovine does not push anything either. */
+	@Override
+	protected void pushEntities() {
+		if (!isAsleep()) {
+			super.pushEntities();
 		}
 	}
 
