@@ -86,7 +86,35 @@ class AccessoryFitTest {
 		float[] udder = {-3, -11, -9, 3, -3, -6};
 		float[] sashBand = {-6.35F, -5, -7.35F, 6.35F, -3, 3.35F};
 		assertEquals(List.of(coat[0], coat[1], coat[2], coat[3], coat[4], coat[5]),
-			asList(AccessoryFit.target(List.of(skin, coat, udder), REFERENCE_BARREL, sashBand)));
+			asList(AccessoryFit.target(List.of(skin, coat, udder), REFERENCE_BARREL, List.of(sashBand))));
+	}
+
+	/** A woolly breed: a coat two pixels thick is mostly outside the skin, but still a layer of it. */
+	@Test
+	void accessoryFitsAThickCoat() {
+		float[] skin = {-6, -12, -7, 6, 2, 4};
+		float[] coat = {-8, -14, -9, 8, 4, 6};
+		float[] sashBand = {-6.35F, -5, -7.35F, 6.35F, -3, 3.35F};
+		assertEquals(asList(coat), asList(AccessoryFit.target(List.of(skin, coat), REFERENCE_BARREL, List.of(sashBand))));
+	}
+
+	/** Every cube of one accessory on one body part shares its target, so a crown does not split around a tuft. */
+	@Test
+	void cubesOfOneAccessoryShareTheirTarget() {
+		float[] tuft = {-4.5F, 1, -6.5F, 4.5F, 5, 0.5F};
+		float[] crownTop = {-4.4F, 3.6F, -6.4F, 4.4F, 4.6F, 0.4F};
+		float[] lowFlower = {4, -1, -3, 4.6F, 0, -2};
+		float[] alone = AccessoryFit.target(List.of(REFERENCE_HEAD, tuft), REFERENCE_HEAD, List.of(lowFlower));
+		float[] together = AccessoryFit.target(List.of(REFERENCE_HEAD, tuft), REFERENCE_HEAD, List.of(lowFlower, crownTop));
+		assertEquals(asList(REFERENCE_HEAD), asList(alone));
+		assertEquals(5, asList(together).get(4), 1.0E-4F);
+	}
+
+	/** A bone the bovine does not have does not move: its children keep the shift of the bone above it. */
+	@Test
+	void unsyncedBonePassesItsParentShiftDown() {
+		assertEquals(-1, AccessoryFit.shiftForChildren(false, 0, -1), 1.0E-4F);
+		assertEquals(-2, AccessoryFit.shiftForChildren(true, -2, -1), 1.0E-4F);
 	}
 
 	/** Aberdeenshire: the tuft on top of the head lifts a crown but not a halter around the muzzle. */
@@ -96,8 +124,8 @@ class AccessoryFitTest {
 		List<float[]> head = List.of(REFERENCE_HEAD, tuft);
 		float[] crown = {-4.4F, 3.6F, -6.4F, 4.4F, 4.6F, 0.4F};
 		float[] halter = {-4.4F, -3.4F, -6.4F, 4.4F, -2.6F, 0.4F};
-		assertEquals(5, asList(AccessoryFit.target(head, REFERENCE_HEAD, crown)).get(4), 1.0E-4F);
-		assertEquals(asList(REFERENCE_HEAD), asList(AccessoryFit.target(head, REFERENCE_HEAD, halter)));
+		assertEquals(5, asList(AccessoryFit.target(head, REFERENCE_HEAD, List.of(crown))).get(4), 1.0E-4F);
+		assertEquals(asList(REFERENCE_HEAD), asList(AccessoryFit.target(head, REFERENCE_HEAD, List.of(halter))));
 	}
 
 	/** Vosgienne: the root and the body pivots are both a pixel lower; the body must not move twice. */
@@ -156,13 +184,19 @@ class AccessoryFitTest {
 			for (Path accessoryFile : files(geo.resolve("accessory/bovine"))) {
 				for (Map.Entry<String, List<float[]>> bone : boxes(accessoryFile).entrySet()) {
 					List<float[]> referenceCubes = reference.getOrDefault(bone.getKey(), List.of());
+					List<float[]> breedCubes = breed.getOrDefault(bone.getKey(), List.of());
 					for (float[] cube : bone.getValue()) {
 						int matched = AccessoryFit.nearest(referenceCubes, cube);
 						if (cube[6] <= 0) {
 							continue;
 						}
-						List<float[]> breedCubes = breed.getOrDefault(bone.getKey(), List.of());
-						float[] target = matched < 0 ? null : AccessoryFit.target(breedCubes, referenceCubes.get(matched), cube);
+						List<float[]> group = new ArrayList<>();
+						for (float[] other : bone.getValue()) {
+							if (AccessoryFit.nearest(referenceCubes, other) == matched) {
+								group.add(other);
+							}
+						}
+						float[] target = matched < 0 ? null : AccessoryFit.target(breedCubes, referenceCubes.get(matched), group);
 						String where = accessoryFile.getFileName() + " (" + bone.getKey() + ") on " + breedFile.getFileName();
 						if (target == null) {
 							errors.add(where + ": no matching cube");
@@ -209,16 +243,23 @@ class AccessoryFitTest {
 		return true;
 	}
 
-	/** A solid cube with at least half of its volume inside {@code part}. */
+	/**
+	 * A solid cube centered inside {@code part} (a tuft) or holding the center of {@code part} (a coat of any thickness).
+	 * Deliberately not the rule of {@link AccessoryFit}, so this check does not just repeat it.
+	 */
 	private static boolean isLayerOf(float[] layer, float... part) {
-		float inside = 1;
-		float volume = 1;
+		boolean layerCenterInside = true;
+		boolean holdsPartCenter = true;
 		for (int axis = 0; axis < 3; axis++) {
-			float size = layer[axis + 3] - layer[axis];
-			inside *= Math.max(0, Math.min(layer[axis + 3], part[axis + 3]) - Math.max(layer[axis], part[axis]));
-			volume *= size;
+			if (layer[axis + 3] - layer[axis] <= 0) {
+				return false;
+			}
+			float layerCenter = (layer[axis] + layer[axis + 3]) / 2;
+			float partCenter = (part[axis] + part[axis + 3]) / 2;
+			layerCenterInside &= layerCenter > part[axis] && layerCenter < part[axis + 3];
+			holdsPartCenter &= partCenter > layer[axis] && partCenter < layer[axis + 3];
 		}
-		return volume > 0 && inside >= volume / 2;
+		return layerCenterInside || holdsPartCenter;
 	}
 
 	private static List<Path> files(Path folder) throws IOException {
