@@ -68,7 +68,7 @@ repositories {
 }
 
 // Dev-only runtime mods, as in the NeoForge MDK: never part of the published dependencies.
-val localRuntime: Configuration by configurations.creating
+val localRuntime: Configuration = configurations.create("localRuntime")
 configurations.runtimeClasspath { extendsFrom(localRuntime) }
 
 dependencies {
