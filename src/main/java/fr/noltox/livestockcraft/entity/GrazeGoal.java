@@ -85,12 +85,15 @@ public final class GrazeGoal extends Goal {
 	private void eatGrass() {
 		Level level = bovine.level();
 		BlockPos pos = grassPos();
-		if (!isGrass(pos) || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+		if (!isGrass(pos)) {
 			return;
 		}
-		// Same effect as a sheep eating grass: block break particles and sound, then dirt.
-		level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
-		level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+		// Same effect as a sheep eating grass: block break particles and sound, then dirt. Like the sheep, the
+		// bovine still eats (and regrows its coat) when mob griefing is off.
+		if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+			level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
+			level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
 		bovine.ate();
 	}
 }

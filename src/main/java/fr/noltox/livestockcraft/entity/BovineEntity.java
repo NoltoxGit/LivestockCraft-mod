@@ -25,6 +25,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -32,10 +33,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -55,6 +58,7 @@ import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -71,6 +75,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -88,6 +93,10 @@ import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -110,7 +119,7 @@ import java.util.function.BiConsumer;
  * The LivestockCraft bovine. One entity type covers every breed: the wild Aurochs and all its domesticated
  * forms differ only by their synced domestication data.
  */
-public class BovineEntity extends Animal implements GeoEntity {
+public class BovineEntity extends Animal implements GeoEntity, Shearable {
 
 	private static final PathRegistry PATHS = BuiltinPathRegistry.INSTANCE;
 	/** Cached breed names by skin id. The temperate Aurochs skins are absent: they use the entity name. */
@@ -169,6 +178,13 @@ public class BovineEntity extends Animal implements GeoEntity {
 	/** True while the AI is frozen for a jukebox dance, so clients play the dance animation. */
 	private static final EntityDataAccessor<Boolean> DATA_DANCING =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+	/** The coat of a cold beef breed was shorn; it grows back when the bovine eats grass. */
+	private static final EntityDataAccessor<Boolean> DATA_SHEARED =
+		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final String TAG_SHEARED = "Sheared";
+	/** Data-driven wool drop of a shearing. */
+	private static final ResourceKey<LootTable> SHEARING_LOOT =
+		ResourceKey.create(Registries.LOOT_TABLE, LivestockCraft.id("shearing/bovine"));
 	private static final EntityDataAccessor<Integer> DATA_BEST_RODEO_MS =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<String> DATA_BEST_RODEO_PLAYER =
@@ -422,6 +438,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_RESTING_IN_RAIN, false);
 		builder.define(DATA_RODEO, false);
 		builder.define(DATA_DANCING, false);
+		builder.define(DATA_SHEARED, false);
 		builder.define(DATA_BEST_RODEO_MS, 0);
 		builder.define(DATA_BEST_RODEO_PLAYER, "");
 		builder.define(DATA_HEAD_ACCESSORY, ItemStack.EMPTY);
@@ -807,6 +824,15 @@ public class BovineEntity extends Animal implements GeoEntity {
 			return InteractionResult.PASS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
+		if (stack.is(Items.SHEARS) && readyForShearing()) {
+			// Same as the vanilla sheep.
+			if (!level().isClientSide) {
+				shear(SoundSource.PLAYERS);
+				gameEvent(GameEvent.SHEAR, player);
+				stack.hurtAndBreak(1, player, getSlotForHand(hand));
+			}
+			return InteractionResult.sidedSuccess(level().isClientSide);
+		}
 		boolean pouch = stack.is(ModItems.EXCELLENCE_POUCH.get());
 		// Feeding wakes a sleeping bovine up, so it can be tamed or bred at night like during the day.
 		if (!level().isClientSide && (isFood(stack) || stack.is(ModTags.BOVINE_TAMING_FOOD))) {
@@ -872,6 +898,52 @@ public class BovineEntity extends Animal implements GeoEntity {
 		}
 		player.setItemInHand(hand, ItemUtils.createFilledResult(bucket, player, milk.getDefaultInstance()));
 		return InteractionResult.SUCCESS;
+	}
+
+	// --- Shearing ---
+
+	public boolean isSheared() {
+		return entityData.get(DATA_SHEARED);
+	}
+
+	public void setSheared(boolean sheared) {
+		entityData.set(DATA_SHEARED, sheared);
+	}
+
+	/** Tamed adult cold beef breeds with their coat. Also read by dispensers holding shears. */
+	@Override
+	public boolean readyForShearing() {
+		return isAlive() && !isSheared() && !isBaby() && isTamed()
+			&& BovineDomestication.canBeSheared(getPath().orElse(null), getStage());
+	}
+
+	/** Server only: shears the coat and drops the {@code shearing/bovine} loot, like a sheep drops its wool. */
+	@Override
+	public void shear(SoundSource source) {
+		level().playSound(null, this, SoundEvents.SHEEP_SHEAR, source, 1.0F, 1.0F);
+		setSheared(true);
+		if (!(level() instanceof ServerLevel server)) {
+			return;
+		}
+		LootParams params = new LootParams.Builder(server)
+			.withParameter(LootContextParams.ORIGIN, position())
+			.withParameter(LootContextParams.THIS_ENTITY, this)
+			.create(LootContextParamSets.SHEARING);
+		for (ItemStack wool : server.getServer().reloadableRegistries().getLootTable(SHEARING_LOOT).getRandomItems(params)) {
+			ItemEntity item = spawnAtLocation(wool, 1);
+			if (item != null) {
+				// The same spread as the sheep's wool (the difference of two random floats).
+				item.setDeltaMovement(item.getDeltaMovement().add(random.triangle(0.0, 0.1), random.nextFloat() * 0.05F,
+					random.triangle(0.0, 0.1)));
+			}
+		}
+	}
+
+	/** Eating grass grows the coat back, as for a sheep. */
+	@Override
+	public void ate() {
+		super.ate();
+		setSheared(false);
 	}
 
 	/** Tamed adults of the dairy and mixed lines give milk from the stage after Bos taurus. */
@@ -1236,6 +1308,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 		if (milkReadyAt > level().getGameTime()) {
 			tag.putLong(TAG_MILK_READY_AT, milkReadyAt);
 		}
+		if (isSheared()) {
+			tag.putBoolean(TAG_SHEARED, true);
+		}
 		if (getBestRodeoTimeMs() > 0) {
 			tag.putInt(TAG_BEST_RODEO_MS, getBestRodeoTimeMs());
 			if (!getBestRodeoPlayer().isEmpty()) {
@@ -1322,6 +1397,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
 		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
 		milkReadyAt = tag.getLong(TAG_MILK_READY_AT);
+		setSheared(tag.getBoolean(TAG_SHEARED));
 		setBestRodeoTimeMs(tag.getInt(TAG_BEST_RODEO_MS));
 		setBestRodeoPlayer(tag.contains(TAG_BEST_RODEO_PLAYER, Tag.TAG_STRING) ? tag.getString(TAG_BEST_RODEO_PLAYER) : "");
 		loadAccessories(tag);
