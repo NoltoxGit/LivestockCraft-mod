@@ -50,6 +50,9 @@ jobs:
         with:
           gradle-version: wrapper
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+          # Only libraries bundled in the mod jar (Loom `include`, NeoForge `jarJar`). Minecraft's own
+          # libraries (netty, log4j...) and the Gradle plugins never ship with the mod and cannot be updated by it.
+          dependency-graph-include-configurations: 'include|jarJar'
 
   review:
     name: Dependency review
