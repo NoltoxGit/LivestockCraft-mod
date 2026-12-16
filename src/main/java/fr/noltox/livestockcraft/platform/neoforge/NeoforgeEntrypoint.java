@@ -3,8 +3,13 @@ package fr.noltox.livestockcraft.platform.neoforge;
 //? if neoforge {
 
 /*import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper;
 
 @Mod(LivestockCraft.MOD_ID)
 public class NeoforgeEntrypoint {
@@ -12,6 +17,16 @@ public class NeoforgeEntrypoint {
 	public NeoforgeEntrypoint(IEventBus modBus) {
 		LivestockCraft.onInitialize();
 		((NeoforgePlatform) LivestockCraft.xplat()).bind(modBus);
+		modBus.addListener(RegisterCapabilitiesEvent.class, NeoforgeEntrypoint::registerMilkFluid);
+	}
+
+	// When a mod enables NeoForge's milk fluid, NeoForge only lets the vanilla milk bucket hold it. Our buckets get the
+	// same handler, so tanks, basins and machines take cold and warm milk too.
+	private static void registerMilkFluid(RegisterCapabilitiesEvent event) {
+		if (NeoForgeMod.MILK.isBound()) {
+			event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new FluidBucketWrapper(stack),
+				ModItems.COLD_MILK_BUCKET.get(), ModItems.WARM_MILK_BUCKET.get());
+		}
 	}
 }
 *///?}
