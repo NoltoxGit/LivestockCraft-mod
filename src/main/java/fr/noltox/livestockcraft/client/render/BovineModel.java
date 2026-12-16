@@ -31,6 +31,8 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	/** Adult and calf looks by adult skin id, built once so rendering never builds resource paths. */
 	private final Map<String, Look> adults = looks(false);
 	private final Map<String, Look> calves = looks(true);
+	/** Shaved adult looks of the shearable skins: the shaved model with the normal textures. */
+	private final Map<String, Look> sheared = shavedLooks();
 	/** Look of a skin no path knows (e.g. a path from a removed datapack): the wild Aurochs. */
 	private final Look fallback = adults.getOrDefault("aurochs", look("aurochs"));
 
@@ -49,6 +51,17 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 		return Map.copyOf(looks);
 	}
 
+	private Map<String, Look> shavedLooks() {
+		Map<String, Look> looks = new HashMap<>();
+		for (String skin : BuiltinPathRegistry.SHORTHORN.skinIds().subList(BovineDomestication.BOS_TAURUS_STAGE + 1,
+			BovineDomestication.STAGE_THRESHOLDS.size())) {
+			Look normal = look(skin);
+			looks.put(skin, new Look(buildFormattedModelPath(LivestockCraft.id("bovine/" + skin + "_shave")),
+				normal.openEyesTexture(), normal.closedEyesTexture()));
+		}
+		return Map.copyOf(looks);
+	}
+
 	private Look look(String name) {
 		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id("bovine/" + name));
 		ResourceLocation closedEyes = buildFormattedTexturePath(LivestockCraft.id("bovine/" + name + "_eyes_full_closed"));
@@ -56,7 +69,11 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	}
 
 	private Look lookOf(BovineEntity animatable) {
-		return (animatable.isBaby() ? calves : adults).getOrDefault(animatable.getSkinId(), fallback);
+		if (animatable.isBaby()) {
+			return calves.getOrDefault(animatable.getSkinId(), fallback);
+		}
+		Look look = adults.getOrDefault(animatable.getSkinId(), fallback);
+		return animatable.isSheared() ? sheared.getOrDefault(animatable.getSkinId(), look) : look;
 	}
 
 	@Override

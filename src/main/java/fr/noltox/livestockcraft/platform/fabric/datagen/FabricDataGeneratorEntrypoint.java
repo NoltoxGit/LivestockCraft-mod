@@ -93,6 +93,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		pack.addProvider(BlockTags::new);
 		pack.addProvider(BiomeTags::new);
 		pack.addProvider(EntityLoot::new);
+		pack.addProvider(ShearingLoot::new);
 		pack.addProvider(BlockLoot::new);
 		pack.addProvider(Recipes::new);
 		pack.addProvider(Models::new);
@@ -229,6 +230,21 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 							ItemEnchantmentsPredicate.enchantments(List.of(new EnchantmentPredicate(
 								lookup.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.SMELTS_LOOT),
 								MinMaxBounds.Ints.ANY))))))));
+		}
+	}
+
+	/** Shearing a cold beef bovine: 1-3 brown wool, like the 1-3 wool of a sheep. */
+	private static class ShearingLoot extends SimpleFabricLootTableProvider {
+
+		ShearingLoot(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+			super(output, registries, LootContextParamSets.SHEARING);
+		}
+
+		@Override
+		public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+			output.accept(ResourceKey.create(Registries.LOOT_TABLE, LivestockCraft.id("shearing/bovine")), LootTable.lootTable()
+				.withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.BROWN_WOOL)
+					.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))));
 		}
 	}
 
