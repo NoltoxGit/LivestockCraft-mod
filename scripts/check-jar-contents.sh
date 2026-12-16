@@ -23,6 +23,7 @@ ALLOWED=(
 	'assets/livestockcraft/.+\.(json|png|ogg|mcmeta)'
 	'data/livestockcraft/.+\.json'
 	'data/minecraft/tags/.+\.json'
+	'data/c/tags/.+\.json'                                # common tags (c:buckets/milk)
 	'fr/noltox/livestockcraft/.+\.(class|java)'
 )
 pattern="^($(IFS='|'; echo "${ALLOWED[*]}"))$"

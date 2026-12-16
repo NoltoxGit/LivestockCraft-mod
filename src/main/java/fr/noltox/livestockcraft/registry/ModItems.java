@@ -20,6 +20,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MilkBucketItem;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
 import org.jetbrains.annotations.Nullable;
@@ -81,6 +83,12 @@ public final class ModItems {
 		() -> new Item(new Item.Properties())
 	);
 
+	/** Milk of the cold mixed cows: works like vanilla milk and is in the {@code c:buckets/milk} tag. */
+	public static final Supplier<Item> COLD_MILK_BUCKET = milkBucket("cold_milk_bucket");
+
+	/** Milk of the future warm line: nothing gives it yet. */
+	public static final Supplier<Item> WARM_MILK_BUCKET = milkBucket("warm_milk_bucket");
+
 	/** Dropped by adult bovines and used to play a bovine call. */
 	public static final Supplier<Item> BOVINE_HORN = register("bovine_horn",
 		() -> new BovineHornItem(new Item.Properties().stacksTo(1))
@@ -126,6 +134,8 @@ public final class ModItems {
 				output.acceptAll(bovineSpawnEggs());
 				output.accept(BOVINE_PASSPORT.get());
 				output.accept(EXCELLENCE_POUCH.get());
+				output.accept(COLD_MILK_BUCKET.get());
+				output.accept(WARM_MILK_BUCKET.get());
 				output.accept(BOVINE_HORN.get());
 				output.accept(BULL_ROPE.get());
 				output.accept(MEAT_GRINDER.get());
@@ -228,6 +238,11 @@ public final class ModItems {
 
 	private static Supplier<Item> accessory(String name, AccessorySlot slot) {
 		return register(name, () -> new BovineAccessoryItem(slot, name, new Item.Properties().stacksTo(1)));
+	}
+
+	/** The craft remainder gives the bucket back when another mod's recipe uses the milk through its tag. */
+	private static Supplier<Item> milkBucket(String name) {
+		return register(name, () -> new MilkBucketItem(new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 	}
 
 	private static Supplier<Item> food(String name, FoodProperties foodProperties) {

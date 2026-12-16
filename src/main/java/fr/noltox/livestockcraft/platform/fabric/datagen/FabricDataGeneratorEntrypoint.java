@@ -123,6 +123,9 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				ModItems.NECK_SASH.get(),
 				ModItems.CATTLE_BLANKET.get()
 			);
+			// The common milk tag of Fabric and NeoForge, so other mods accept our milk.
+			getOrCreateTagBuilder(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "buckets/milk")))
+				.add(ModItems.COLD_MILK_BUCKET.get(), ModItems.WARM_MILK_BUCKET.get());
 			getOrCreateTagBuilder(net.minecraft.tags.ItemTags.MEAT).add(
 				ModItems.TOUGH_BEEF.get(),
 				ModItems.COOKED_TOUGH_BEEF.get(),
@@ -323,6 +326,8 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			bovineSpawnEggModels(generator);
 			flatItem(generator, ModItems.BOVINE_PASSPORT.get(), "bovine/bovine_passport");
 			flatItem(generator, ModItems.EXCELLENCE_POUCH.get(), "bovine/excellence_pouch");
+			flatItem(generator, ModItems.COLD_MILK_BUCKET.get(), "milk/cold_milk_bucket");
+			flatItem(generator, ModItems.WARM_MILK_BUCKET.get(), "milk/warm_milk_bucket");
 			bovineHornModel(generator);
 			flatItem(generator, ModItems.BULL_ROPE.get(), "bovine/bull_rope");
 			flatItem(generator, ModItems.MEAT_GRINDER.get(), "block/meat_grinder");

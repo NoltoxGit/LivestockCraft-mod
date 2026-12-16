@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft;
 
 import fr.noltox.livestockcraft.config.ConfigFile;
 import fr.noltox.livestockcraft.config.LivestockCraftConfig;
+import fr.noltox.livestockcraft.entity.MilkingDispenseBehavior;
 import fr.noltox.livestockcraft.network.ModNetworking;
 import fr.noltox.livestockcraft.platform.Platform;
 import fr.noltox.livestockcraft.registry.ModBlockEntities;
@@ -14,6 +15,8 @@ import fr.noltox.livestockcraft.registry.ModRecipes;
 import fr.noltox.livestockcraft.registry.ModSounds;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DispenserBlock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,6 +57,8 @@ public class LivestockCraft {
 		ModSounds.init();
 		ModParticles.init();
 		ModNetworking.init();
+		LivestockCraft.xplat().onCommonSetup(() -> DispenserBlock.registerBehavior(Items.BUCKET,
+			new MilkingDispenseBehavior(DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET))));
 	}
 
 	/** Values from {@code livestockcraft.toml}, loaded once at startup. */

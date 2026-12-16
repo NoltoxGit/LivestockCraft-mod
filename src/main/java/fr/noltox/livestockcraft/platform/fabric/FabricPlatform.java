@@ -113,6 +113,12 @@ public class FabricPlatform implements Platform {
 		return FabricItemGroup.builder();
 	}
 
+	/** Fabric initializes mods one after the other on the main thread, so the task can run right away. */
+	@Override
+	public void onCommonSetup(Runnable task) {
+		task.run();
+	}
+
 	@Override
 	public void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items) {
 		ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> entries.acceptAll(items.get()));
