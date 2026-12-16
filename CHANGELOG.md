@@ -7,6 +7,30 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.51.2-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.1-alpha...v26.51.2-alpha) - 2026-12-16
+
+### ✨ Features
+
+- Add the cold bovine line ([f2ac953](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f2ac9531871232938fd1b67184a8e612b2192696))
+- Spawn cold bovines in cold and mountain biomes ([abbab58](https://github.com/NoltoxGit/LivestockCraft-mod/commit/abbab581da68195fbcbfde4e8bdbe84225aedd1e))
+- Let cold beef cattle be sheared for brown wool ([ad486d0](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ad486d0c3fe47ae7c2782c6bad149ac7a540bcb5))
+- Add cold and warm milk buckets and dispenser milking ([65d333a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/65d333ab5118587d5a5da148e74e502d0c1eae78))
+- Add the Milk Can that keeps its milk when broken ([4aca00c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4aca00cd78e0bb22b5c7dab6f40b322c97fc59a0))
+- Show Milk Can contents in Jade ([76dbf90](https://github.com/NoltoxGit/LivestockCraft-mod/commit/76dbf90a0667a542be0b55d51549244276b48659))
+- Bake the cake with any milk bucket ([72d6000](https://github.com/NoltoxGit/LivestockCraft-mod/commit/72d6000b64bcf5ecf0831ebb4d0208cff3a84bb1))
+
+### 🐛 Bug fixes
+
+- Fit bovine accessories over coats and shifted bones ([6155e0a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6155e0a74e1c8f33d96b176ccf8ba5939a1f530c))
+
+### 🎨 Models, textures and assets
+
+- Add cold bovine line models and textures ([b437e55](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b437e5545e3e13c7546eb481c44ab2fcd8e37625))
+- Update the Excellence Pouch texture ([49b9561](https://github.com/NoltoxGit/LivestockCraft-mod/commit/49b9561acae4fb23ffbbf547fc27a9c7c16bb4f3))
+
+### 📝 Documentation
+
+- Document how accessories fit over bovine coats ([1e589e7](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1e589e71f2ab5a4ac1b93240a8d20b90c2afc382))
 ## [26.51.1-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.0-alpha...v26.51.1-alpha) - 2026-12-15
 
 ### ✨ Features
