@@ -28,9 +28,9 @@
 </div>
 
 > [!WARNING]
-> **Alpha précoce.** Les lignées tempérées à viande et laitière sont jouables jusqu'à 100 %. Les
-> lignées des climats froids et chauds sont prévues. Attendez-vous à des changements entre les
-> versions et sauvegardez vos mondes.
+> **Alpha précoce.** Les lignées tempérées et froides sont jouables jusqu'à 100 %. La lignée des
+> climats chauds est prévue. Attendez-vous à des changements entre les versions et sauvegardez
+> vos mondes.
 
 ## 🐂 Présentation
 
@@ -50,6 +50,10 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 **L'aurochs**, l'ancêtre sauvage des bovins :
 
 - 🌍 **Apparaît à côté des vaches vanilla**, à une fréquence configurable.
+- ❄️ **Lignée froide** : dans les biomes enneigés et montagneux, les bovins apparaissent en aurochs
+  froids, marchent sur la neige poudreuse comme les chèvres et transmettent leur climat à leurs veaux.
+  Les races froides à viande ont un pelage : tondez-le avec n'importe quelles cisailles pour obtenir
+  1 à 3 laines marron. Il repousse quand elles broutent.
 - ⚔️ **Sauvage et fier** : en Normal ou Difficile, un adulte sauvage charge celui qui le frappe. En Facile
   ou Paisible, comme les veaux et les bovins apprivoisés, il s'enfuit.
 - 🌾 **Apprivoisé avec du blé** : un blé le rend passif et lance sa domestication à 5 %.
@@ -57,7 +61,8 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
   donnent un veau qui gagne cinq points de pourcentage, jusqu'à 100 %. Les aurochs sauvages se
   reproduisent avec des graines de blé, les apprivoisés avec du blé. Les veaux jouent ensemble.
 - 🥛 **Traite** : utilisez un seau vide sur une Pie noir, une Holstein ou une Prim'Holstein adulte
-  pour récolter du lait. Chaque vache a son propre délai de traite.
+  pour récolter du lait. Les vaches mixtes froides (Vosgienne, Ferrandaise, Montbéliarde) donnent du
+  lait froid. Chaque vache a son propre délai de traite.
 - 🌙 **Vit au rythme du jour et de la nuit** : broute (l'herbe devient de la terre), soulève des
   particules en courant et dort la nuit, les yeux fermés, avec des « Z » et sa respiration.
   Les bovins cessent de se pousser dès que l'un d'eux dort. Nourrir un bovin endormi le réveille.
@@ -78,10 +83,12 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 | 🎁 Sachet d'excellence | Réduit le temps de croissance restant de tout veau d'environ 25 %, contre environ 10 % pour le blé. Sert aussi à sélectionner la lignée à viande tempérée. Menu créatif uniquement |
 | 📯 Corne de bovin | Butin rare des bovins adultes. À l'usage, la corne joue un son au hasard parmi deux, avec 7 secondes de recharge comme la corne de chèvre vanilla |
 | 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
-| ⚙️ Hachoir | Bloc 3D qui transforme chaque morceau de bœuf coriace en steak haché. Compatible avec les entonnoirs et les comparateurs. Menu créatif seulement pour l'instant |
+| ⚙️ Hachoir | Bloc 3D qui transforme chaque morceau de bœuf coriace en steak haché. Compatible avec les entonnoirs, les tuyaux des autres mods et les comparateurs. Menu créatif seulement pour l'instant |
 | 🥩 Viande de bœuf coriace crue | Viande lente à manger et peu nourrissante. Le hachoir transforme la viande coriace crue ou cuite en steak haché. Menu créatif seulement pour l'instant |
 | 🍔 Steak haché | Viande à vitesse normale (cru ou cuit) obtenue en hachant la viande coriace |
 | ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite). Cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération. Menu créatif seulement pour l'instant |
+| 🥛 Seau de lait froid | Lait des vaches mixtes froides. Se boit comme le lait vanilla et compte comme du lait pour les autres mods (tag `c:buckets/milk`) |
+| 🪣 Cruche de lait | Bloc qui stocke jusqu'à 8 seaux d'un même lait. Versez avec un seau de lait, puisez avec un seau vide. Les comparateurs lisent son remplissage. Menu créatif seulement pour l'instant |
 | 🐮 Licol en cuir, Licol à nez plat, Anneau nasal | Accessoires cosmétiques de tête pour les bovins adultes apprivoisés |
 
 ## 🧬 Fonctionnement de la domestication
@@ -131,7 +138,7 @@ déterminent les races prévues pour les paliers suivants.
 
 Le schéma de progression d'origine appelle le palier à viande tempéré de 50 % « Buchan Humlie ».
 Dans le jeu, ce palier s'appelle « Aberdeenshire Hummlies ». Dans la lignée laitière actuellement
-jouable, Holstein est à 75 % et Prim'Holstein à 100 %. Les lignées froides et chaudes sont prévues.
+jouable, Holstein est à 75 % et Prim'Holstein à 100 %. La lignée chaude est prévue.
 
 ## 🗺️ Feuille de route
 
@@ -141,7 +148,8 @@ jouable, Holstein est à 75 % et Prim'Holstein à 100 %. Les lignées froides et
 - [x] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [x] Lignées tempérées à viande et laitière choisies d'après les aliments qui déclenchent la reproduction
 - [x] Traite des trois races laitières tempérées
-- [ ] Lignées bovines des climats chauds et froids selon le biome
+- [x] Lignées bovines froides dans les biomes enneigés et montagneux
+- [ ] Lignées bovines des climats chauds
 - [ ] Lait de qualité, à traite infinie avec un temps de recharge
 - [ ] D'autres animaux
 
