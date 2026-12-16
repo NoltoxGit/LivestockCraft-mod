@@ -64,6 +64,10 @@ The easiest way to get the skeleton right is to start from the cow itself.
   and stretches like that cube does on the breed wearing it (e.g. the deeper chest of the Black Angus).
   So keep your cubes against the cow's body: a cube far from every cow cube does not adapt. A rotated
   cube moves but does not stretch.
+- **Coats are handled.** On a breed with fur (Highland, cold aurochs...), an accessory goes over every
+  cube of the same body part that it touches: an inflated coat around the skin, or a tuft on the head.
+  A new breed needs no code for this: model its coat as cubes around the skin. The
+  `AccessoryFitTest` unit test checks every adult breed against every accessory.
 
 ## Add it to the mod
 
