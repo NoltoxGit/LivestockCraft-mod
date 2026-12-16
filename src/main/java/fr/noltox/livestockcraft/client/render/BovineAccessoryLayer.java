@@ -36,7 +36,6 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 
 	/** The model accessories are drawn on, see docs/bovine-accessories.md. */
 	private static final ResourceLocation REFERENCE_MODEL = LivestockCraft.id("geo/entity/bovine/aurochs_tame.geo.json");
-	private static final ResourceLocation BLACK_PIE_MODEL = LivestockCraft.id("geo/entity/bovine/black_pie.geo.json");
 
 	/**
 	 * Original and fitted vertex positions of each accessory model, by model location. Static: a resource reload can
@@ -56,7 +55,6 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 		if (buffer == null || !animatable.canWearAccessories()) {
 			return;
 		}
-		float heightOffset = BLACK_PIE_MODEL.equals(getRenderer().getGeoModel().getModelResource(animatable)) ? 1.0F : 0.0F;
 		for (AccessorySlot slot : AccessorySlot.VALUES) {
 			ItemStack stack = animatable.getAccessory(slot);
 			if (stack.isEmpty() || !(stack.getItem() instanceof BovineAccessoryItem item)) {
@@ -66,7 +64,7 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 			if (accessoryModel == null) {
 				continue;
 			}
-			syncModelBones(bakedModel, accessoryModel, heightOffset);
+			syncModelBones(bakedModel, accessoryModel);
 			fitVertices(item.modelLocation(), accessoryModel, bakedModel);
 			RenderType accessoryType = RenderType.entityCutoutNoCull(item.textureLocation());
 			getRenderer().reRender(accessoryModel, poseStack, bufferSource, animatable, accessoryType,
@@ -75,38 +73,44 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 	}
 
 	/** Copies the animated pose of each bone onto the accessory bone of the same name. */
-	private static void syncModelBones(BakedGeoModel sourceModel, BakedGeoModel targetModel, float heightOffset) {
+	private static void syncModelBones(BakedGeoModel sourceModel, BakedGeoModel targetModel) {
 		List<GeoBone> sourceRoots = sourceModel.topLevelBones();
 		for (GeoBone targetRoot : targetModel.topLevelBones()) {
-			GeoBone sourceRoot = findBone(sourceRoots, targetRoot.getName());
-			syncBoneRecursive(sourceRoots, targetRoot, sourceRoot);
-			if (sourceRoot != null) {
-				// GeckoLib bone positions are in model pixels. Move the entire fitted accessory once at its root.
-				targetRoot.setPosY(targetRoot.getPosY() + heightOffset);
-			}
+			syncBoneRecursive(sourceRoots, targetRoot, findBone(sourceRoots, targetRoot.getName()), 0, 0, 0);
 		}
 	}
 
-	private static void syncBoneRecursive(List<GeoBone> sourceRoots, GeoBone targetBone, @Nullable GeoBone sourceBone) {
+	/**
+	 * Breeds move whole bones by a pixel (Black Angus head, Vosgienne body): each accessory bone goes on the breed's
+	 * pivot, minus the shift ({@code parentX/Y/Z}) its parent bone already applies. GeckoLib stores pivot X negated but
+	 * applies position X negated too, hence the swapped X arguments.
+	 */
+	private static void syncBoneRecursive(List<GeoBone> sourceRoots, GeoBone targetBone, @Nullable GeoBone sourceBone,
+		float parentX, float parentY, float parentZ) {
+		float shiftX = 0;
+		float shiftY = 0;
+		float shiftZ = 0;
 		if (sourceBone != null) {
 			targetBone.updateRotation(sourceBone.getRotX(), sourceBone.getRotY(), sourceBone.getRotZ());
-			// Breeds move some bones by a pixel (e.g. Black Angus head): shift the accessory bone onto the breed's pivot.
-			// GeckoLib stores pivot X negated but applies position X negated too, hence the swapped X terms.
-			// shortcut: assumes the parent bone has the same pivot in both models, true for the bovine root.
+			shiftX = targetBone.getPivotX() - sourceBone.getPivotX();
+			shiftY = sourceBone.getPivotY() - targetBone.getPivotY();
+			shiftZ = sourceBone.getPivotZ() - targetBone.getPivotZ();
 			targetBone.updatePosition(
-				sourceBone.getPosX() + targetBone.getPivotX() - sourceBone.getPivotX(),
-				sourceBone.getPosY() + sourceBone.getPivotY() - targetBone.getPivotY(),
-				sourceBone.getPosZ() + sourceBone.getPivotZ() - targetBone.getPivotZ());
+				sourceBone.getPosX() + AccessoryFit.pivotShift(targetBone.getPivotX(), sourceBone.getPivotX(), parentX),
+				sourceBone.getPosY() + AccessoryFit.pivotShift(sourceBone.getPivotY(), targetBone.getPivotY(), parentY),
+				sourceBone.getPosZ() + AccessoryFit.pivotShift(sourceBone.getPivotZ(), targetBone.getPivotZ(), parentZ));
 			targetBone.updateScale(sourceBone.getScaleX(), sourceBone.getScaleY(), sourceBone.getScaleZ());
 		}
 		for (GeoBone child : targetBone.getChildBones()) {
-			syncBoneRecursive(sourceRoots, child, findBone(sourceRoots, child.getName()));
+			// An unsynced bone does not move, so its children start from no shift.
+			syncBoneRecursive(sourceRoots, child, findBone(sourceRoots, child.getName()), shiftX, shiftY, shiftZ);
 		}
 	}
 
 	/**
 	 * Reshapes the accessory onto the breed's body: each accessory cube follows the reference cube it was drawn on, moved
-	 * and stretched like that cube's counterpart in the breed (e.g. the deeper chest of the Black Angus). GeckoLib bakes
+	 * and stretched like that cube's counterpart in the breed (e.g. the deeper chest of the Black Angus), grown over the
+	 * coat or tuft it touches (see {@link AccessoryFit#target}). GeckoLib bakes
 	 * the vertices once and shares them, so the fitted positions only need rewriting when the breed changes.
 	 */
 	// A reload bakes new model instances: identity is the point.
@@ -167,13 +171,11 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 		if (matched < 0) {
 			return;
 		}
-		List<float[]> breedBoxes = boxes(breedBone);
-		int counterpart = AccessoryFit.counterpart(breedBoxes, referenceBoxes.get(matched));
-		if (counterpart < 0) {
+		float[] from = referenceBoxes.get(matched);
+		float[] to = AccessoryFit.target(boxes(breedBone), from, box);
+		if (to == null) {
 			return;
 		}
-		float[] from = referenceBoxes.get(matched);
-		float[] to = breedBoxes.get(counterpart);
 		Vec3 rotation = cube.rotation();
 		boolean rotated = AccessoryFit.isRotated(rotation.x, rotation.y, rotation.z);
 		for (int i = start; i < end; i++) {
