@@ -23,6 +23,8 @@ public final class RainShelterGoal extends Goal {
 	private static final int SEARCH_HEIGHT = 2;
 	private static final int START_CHANCE = 20;
 	private static final int RETRY_TICKS = 30;
+	/** A lying bovine does not move: its next shelter search would scan the same blocks, so it waits longer. */
+	private static final int RESTING_RETRY_TICKS = 200;
 	private static final double SPEED = 1.15;
 
 	private final BovineEntity bovine;
@@ -106,7 +108,7 @@ public final class RainShelterGoal extends Goal {
 			if (!level.isRaining()) {
 				beginStandingUp();
 			} else if (level.getGameTime() >= nextSearch) {
-				nextSearch = level.getGameTime() + RETRY_TICKS;
+				nextSearch = level.getGameTime() + RESTING_RETRY_TICKS;
 				if (!canRainHere(level) || isUnderCover()) {
 					beginStandingUp();
 				} else {
