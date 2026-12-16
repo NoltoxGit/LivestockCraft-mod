@@ -1,40 +1,33 @@
 package fr.noltox.livestockcraft.domestication;
 
-import java.util.Collections;
 import java.util.List;
 
 /** Breed paths defined in code. */
 public final class BuiltinPathRegistry implements PathRegistry {
 
-	private static final List<Double> NEUTRAL_YIELDS = Collections.nCopies(DomesticationMath.STAGE_COUNT, 1.0);
-
 	public static final BreedPath BLACK_ANGUS = new BreedPath(
 		"black_angus",
 		Family.BEEF,
-		List.of("aurochs", "aurochs_tame", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus"),
-		NEUTRAL_YIELDS
+		List.of("aurochs", "aurochs_tame", "bos_taurus", "aberdeenshire_hummlies", "angus_doddie", "black_angus")
 	);
 
 	public static final BreedPath PRIM_HOLSTEIN = new BreedPath(
 		"prim_holstein",
 		Family.YIELD,
-		List.of("aurochs", "aurochs_tame", "bos_taurus", "black_pie", "holstein", "prim_holstein"),
-		NEUTRAL_YIELDS
+		List.of("aurochs", "aurochs_tame", "bos_taurus", "black_pie", "holstein", "prim_holstein")
 	);
 
 	public static final BreedPath SHORTHORN = new BreedPath(
 		"shorthorn",
 		Family.BEEF,
-		List.of("aurochs_cold", "aurochs_tame_cold", "bos_taurus_cold", "highland", "galloway", "shorthorn"),
-		NEUTRAL_YIELDS
+		List.of("aurochs_cold", "aurochs_tame_cold", "bos_taurus_cold", "highland", "galloway", "shorthorn")
 	);
 
 	/** Mixed cold line: milked like the dairy line. */
 	public static final BreedPath MONTBELIARDE = new BreedPath(
 		"montbeliarde",
 		Family.YIELD,
-		List.of("aurochs_cold", "aurochs_tame_cold", "bos_taurus_cold", "vosgienne", "ferrandaise", "montbeliarde"),
-		NEUTRAL_YIELDS
+		List.of("aurochs_cold", "aurochs_tame_cold", "bos_taurus_cold", "vosgienne", "ferrandaise", "montbeliarde")
 	);
 
 	public static final BuiltinPathRegistry INSTANCE = new BuiltinPathRegistry();

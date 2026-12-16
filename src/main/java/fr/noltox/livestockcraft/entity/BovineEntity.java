@@ -1349,21 +1349,6 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 	}
 
-	/** Initial entity data for a creative spawn egg, using the same fields as a saved bovine. */
-	public static CompoundTag createSpawnEggData(int rate) {
-		return createSpawnEggData(rate, false);
-	}
-
-	/** Keeps the calf option available to integrations using the original spawn egg API. */
-	public static CompoundTag createSpawnEggData(int rate, boolean calf) {
-		return createSpawnEggData(rate, calf, null);
-	}
-
-	/** Initial data for a creative spawn egg with an assigned breed path. */
-	public static CompoundTag createSpawnEggData(int rate, boolean calf, @Nullable BreedPath path) {
-		return createSpawnEggData(rate, calf, path, Climate.TEMPERATE);
-	}
-
 	/** Initial data for a creative spawn egg. Only a cold egg stores its climate, so temperate eggs keep their data. */
 	public static CompoundTag createSpawnEggData(int rate, boolean calf, @Nullable BreedPath path, Climate climate) {
 		CompoundTag tag = new CompoundTag();

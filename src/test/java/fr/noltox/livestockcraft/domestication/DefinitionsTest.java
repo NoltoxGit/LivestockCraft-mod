@@ -90,15 +90,6 @@ class DefinitionsTest {
 	}
 
 	@Test
-	void temperatePathsKeepNeutralYieldsAtEveryStage() {
-		for (BreedPath path : List.of(BuiltinPathRegistry.BLACK_ANGUS, BuiltinPathRegistry.PRIM_HOLSTEIN)) {
-			for (int stage = 0; stage < DomesticationMath.STAGE_COUNT; stage++) {
-				assertEquals(1.0, path.yieldMultiplier(stage));
-			}
-		}
-	}
-
-	@Test
 	void beefRequiresAnExcellencePouchForEachParent() {
 		assertEquals(BuiltinPathRegistry.BLACK_ANGUS, BuiltinPathRegistry.line(Climate.TEMPERATE, true, true));
 		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.line(Climate.TEMPERATE, true, false));
@@ -136,13 +127,10 @@ class DefinitionsTest {
 
 	@Test
 	void pathRejectsWrongSizesAndIds() {
-		List<Double> yields = List.of(1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 		List<String> skins = List.of("a", "b", "c", "d", "e", "f");
-		assertThrows(IllegalArgumentException.class, () -> new BreedPath("Bad Id", Family.BEEF, skins, yields));
-		assertThrows(IllegalArgumentException.class, () -> new BreedPath("p", Family.BEEF, List.of("a"), yields));
-		assertThrows(IllegalArgumentException.class, () -> new BreedPath("p", Family.BEEF, skins, List.of(1.0)));
-		assertThrows(IllegalArgumentException.class,
-			() -> new BreedPath("p", Family.BEEF, skins, List.of(1.0, 1.0, -1.0, 1.0, 1.0, 1.0)));
+		assertThrows(IllegalArgumentException.class, () -> new BreedPath("Bad Id", Family.BEEF, skins));
+		assertThrows(IllegalArgumentException.class, () -> new BreedPath("p", Family.BEEF, List.of("a")));
+		assertThrows(IllegalArgumentException.class, () -> new BreedPath("p", Family.BEEF, List.of("a", "b", "c", "d", "e", "Bad")));
 	}
 
 	@Test
