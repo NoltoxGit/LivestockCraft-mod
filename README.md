@@ -28,8 +28,8 @@
 </div>
 
 > [!WARNING]
-> **Early alpha.** The temperate beef and dairy lines are playable up to 100%. The cold and warm
-> lines are planned. Expect changes between versions and keep backups of your worlds.
+> **Early alpha.** The temperate and cold lines are playable up to 100%. The warm line is planned.
+> Expect changes between versions and keep backups of your worlds.
 
 ## 🐂 About
 
@@ -48,14 +48,17 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 **The aurochs**, the wild ancestor of cattle:
 
 - 🌍 **Spawns next to vanilla cows**, at a configurable rate.
+- ❄️ **Cold line**: in snowy and mountain biomes, bovines spawn as cold aurochs, walk on powder snow
+  like goats and pass their climate on to their calves. Cold beef breeds grow a coat: shear it with
+  any shears for 1 to 3 brown wool. It grows back when they graze.
 - ⚔️ **Wild and proud**: on Normal or Hard, a wild adult charges whoever hurts it. On Easy or Peaceful,
   and for calves and tamed bovines, it flees instead.
 - 🌾 **Tamed with wheat**: one wheat makes it passive and starts its domestication at 5%.
 - 🍼 **Breeding across generations**: by default, two tamed bovines at the same rate have a calf
   five percentage points above them, up to 100%.
   Wild aurochs breed with wheat seeds, tamed ones with wheat. Calves play together.
-- 🥛 **Milking** works on adult Pie Noir, Holstein and Prim'Holstein cows. Use an empty bucket to
-  collect milk, then wait for the cow's milking cooldown to expire before milking her again.
+- 🥛 **Milking** works on adult Pie Noir, Holstein and Prim'Holstein cows, and on the mixed cold cows
+  (Vosgienne, Ferrandaise, Montbéliarde), which give Cold Milk. Use an empty bucket to collect milk, then wait for the cow's milking cooldown to expire before milking her again.
 - 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
   and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Bovines stop pushing each
   other when either is asleep. Feeding wakes a sleeping bovine.
@@ -76,10 +79,12 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 | 🎁 Excellence Pouch | Cuts any calf's remaining growth time by about 25%, compared with about 10% for wheat. Also used to select the temperate beef line. Creative menu only |
 | 📯 Bovine Horn | Rare drop from adult bovines. Use it to play one of two calls at random, with a 7-second cooldown like the vanilla goat horn |
 | 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
-| ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties. Compatible with hoppers and comparators. Creative menu only for now |
+| ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties. Compatible with hoppers, item pipes from other mods and comparators. Creative menu only for now |
 | 🥩 Raw Tough Beef | Slow-eating, low-hunger beef. Raw or cooked tough beef can be ground into patties. Creative menu only for now |
 | 🍔 Beef Patty | Standard-speed beef (raw or cooked) made by grinding tough beef |
 | ✨ Prime Beef | High-grade beef (raw or cooked). Cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Creative menu only for now |
+| 🥛 Cold Milk Bucket | Milk of the mixed cold cows. Drinks like vanilla milk and counts as milk for other mods (`c:buckets/milk` tag) |
+| 🪣 Milk Can | Block that stores up to 8 buckets of one kind of milk. Pour with a milk bucket, draw with an empty bucket. Comparators read how full it is. Creative menu only for now |
 | 🐮 Leather Cattle Halter, Flat Nose Cattle Halter, Bull Ring | Cosmetic head accessories for tamed adult bovines |
 
 ## 🧬 How domestication works
@@ -125,7 +130,7 @@ depend on climate and the type of production.
 
 The original progression diagram labels the 50% temperate beef stage Buchan Humlie. The game
 calls this stage Aberdeenshire Hummlies. In the current playable dairy line, Holstein is at 75%
-and Prim'Holstein is at 100%. The cold and warm lines are planned.
+and Prim'Holstein is at 100%. The warm line is planned.
 
 ## 🗺️ Roadmap
 
@@ -135,7 +140,8 @@ and Prim'Holstein is at 100%. The cold and warm lines are planned.
 - [x] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [x] Temperate beef and dairy lines selected by the parents' breeding feed
 - [x] Milking for the three temperate dairy breeds
-- [ ] Warm and cold cattle lines depending on the biome
+- [x] Cold cattle lines in snowy and mountain biomes
+- [ ] Warm cattle lines
 - [ ] Quality Milk, an infinite milk with a cooldown
 - [ ] More animals
 
