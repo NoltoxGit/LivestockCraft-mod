@@ -98,6 +98,8 @@ public final class NeoforgePlatform implements Platform {
 	}
 
 	// Hooks everything registered during mod initialization to the mod event bus. Called once, after init.
+	// The enqueueWork future is not kept: FML itself reports a failed deferred task as a mod loading error.
+	@SuppressWarnings("FutureReturnValueIgnored")
 	public void bind(IEventBus modBus) {
 		if (bound) {
 			throw new IllegalStateException("NeoforgePlatform is already bound");

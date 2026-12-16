@@ -14,6 +14,7 @@ import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModRecipes;
 import fr.noltox.livestockcraft.registry.ModSounds;
 
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -22,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Objects;
 
 //? if fabric {
 import fr.noltox.livestockcraft.platform.fabric.FabricPlatform;
@@ -58,7 +60,8 @@ public class LivestockCraft {
 		ModParticles.init();
 		ModNetworking.init();
 		LivestockCraft.xplat().onCommonSetup(() -> DispenserBlock.registerBehavior(Items.BUCKET,
-			new MilkingDispenseBehavior(DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET))));
+			new MilkingDispenseBehavior(Objects.requireNonNullElseGet(DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET),
+				DefaultDispenseItemBehavior::new))));
 	}
 
 	/** Values from {@code livestockcraft.toml}, loaded once at startup. */
