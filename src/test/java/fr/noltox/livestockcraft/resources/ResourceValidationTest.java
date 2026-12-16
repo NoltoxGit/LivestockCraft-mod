@@ -40,6 +40,8 @@ class ResourceValidationTest {
 	private static final Gson GSON = new Gson();
 	/** Folder of the extra animations of one model, inside a species folder. */
 	private static final String CUSTOM_ANIMATIONS = "/custom/";
+	/** Suffix of a shaved model, which has no textures of its own. */
+	private static final String SHAVED = "_shave";
 
 	private static final Path RESOURCES = folder("livestockcraft.resources");
 	private static final Path GENERATED = folder("livestockcraft.generatedResources");
@@ -186,7 +188,9 @@ class ResourceValidationTest {
 			}
 			String species = model.substring(0, slash);
 			String basename = model.substring(slash + 1);
-			List<String> modelTextures = List.of(model, model + "_eyes_full_closed");
+			// A shaved model reuses the textures of its unshaved model.
+			String textured = model.endsWith(SHAVED) ? model.substring(0, model.length() - SHAVED.length()) : model;
+			List<String> modelTextures = List.of(textured, textured + "_eyes_full_closed");
 			for (String texture : modelTextures) {
 				if (!textures.contains(texture)) {
 					errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + texture + ".png");
