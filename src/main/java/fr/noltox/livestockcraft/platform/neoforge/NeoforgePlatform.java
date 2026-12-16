@@ -31,6 +31,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -63,6 +64,7 @@ public final class NeoforgePlatform implements Platform {
 	private final List<Consumer<RegisterSpawnPlacementsEvent>> spawnPlacementListeners = new ArrayList<>();
 	private final List<BiConsumer<Holder<Biome>, List<SpawnerData>>> creatureSpawnEdits = new ArrayList<>();
 	private final List<Consumer<PayloadRegistrar>> payloadRegistrations = new ArrayList<>();
+	private final List<Runnable> commonSetupTasks = new ArrayList<>();
 	private boolean bound;
 
 	// How biome spawns are edited on NeoForge:
@@ -105,6 +107,8 @@ public final class NeoforgePlatform implements Platform {
 		modBus.addListener(EntityAttributeCreationEvent.class, event -> attributeListeners.forEach(listener -> listener.accept(event)));
 		modBus.addListener(BuildCreativeModeTabContentsEvent.class, event -> creativeTabListeners.forEach(listener -> listener.accept(event)));
 		modBus.addListener(RegisterSpawnPlacementsEvent.class, event -> spawnPlacementListeners.forEach(listener -> listener.accept(event)));
+		// Mods are set up in parallel: enqueueWork runs the tasks on the main thread.
+		modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> commonSetupTasks.forEach(Runnable::run)));
 		modBus.addListener(RegisterPayloadHandlersEvent.class, event -> {
 			PayloadRegistrar registrar = event.registrar("1");
 			payloadRegistrations.forEach(registration -> registration.accept(registrar));
@@ -181,6 +185,12 @@ public final class NeoforgePlatform implements Platform {
 	@Override
 	public CreativeModeTab.Builder creativeTabBuilder() {
 		return CreativeModeTab.builder();
+	}
+
+	@Override
+	public void onCommonSetup(Runnable task) {
+		checkNotBound();
+		commonSetupTasks.add(task);
 	}
 
 	// Entity types and resource keys are registry singletons: identity is the intended comparison.

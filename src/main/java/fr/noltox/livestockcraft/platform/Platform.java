@@ -69,6 +69,9 @@ public interface Platform {
 	/** Appends item stacks to a vanilla creative tab each time it is built. */
 	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items);
 
+	/** Runs {@code task} on the main thread once every mod is registered, e.g. to edit vanilla dispenser behaviors. */
+	void onCommonSetup(Runnable task);
+
 	/** Registers a server-to-client play payload. Client receiver is registered separately on client setup if needed. */
 	<T extends CustomPacketPayload> void registerS2CPayload(CustomPacketPayload.Type<T> type,
 		StreamCodec<? super RegistryFriendlyByteBuf, T> codec, Consumer<T> clientHandler);
