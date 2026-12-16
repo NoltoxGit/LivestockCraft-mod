@@ -24,6 +24,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,6 +41,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
@@ -92,6 +94,13 @@ public class FabricPlatform implements Platform {
 				anchors.forEach(entry -> replacement.apply(entry)
 					.forEach(spawn -> context.getSpawnSettings().addSpawn(MobCategory.CREATURE, spawn)));
 			});
+	}
+
+	@Override
+	public void addCreatureSpawn(TagKey<Biome> biomes, EntityType<?> unlessPresent, Supplier<SpawnerData> entry) {
+		BiomeModifications.create(LivestockCraft.id(biomes.location().getPath() + "_spawns"))
+			.add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(biomes).and(BiomeSelectors.spawnsOneOf(unlessPresent).negate()),
+				context -> context.getSpawnSettings().addSpawn(MobCategory.CREATURE, entry.get()));
 	}
 
 	@Override

@@ -7,7 +7,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -27,6 +26,10 @@ public final class ModEntities {
 			.build(LivestockCraft.id("bovine").toString())
 	);
 
+	/** Weight and group size of the vanilla cow in its biomes. */
+	private static final int VANILLA_COW_WEIGHT = 8;
+	private static final int VANILLA_COW_GROUP_SIZE = 4;
+
 	private ModEntities() {
 	}
 
@@ -37,11 +40,17 @@ public final class ModEntities {
 		// 1. Spawn placement: WHERE a bovine may appear once the game picked it. Same rules as the vanilla
 		//    cow: standing on the ground, on a grass block, with enough light (Animal.checkAnimalSpawnRules).
 		LivestockCraft.xplat().registerSpawnPlacement(BOVINE, SpawnPlacementTypes.ON_GROUND,
-			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules);
+			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BovineEntity::checkBovineSpawnRules);
 		// 2. Biome spawn list: HOW OFTEN the game picks a bovine. Each biome holds a weighted list of
 		//    creatures; we add the bovine next to the cow in every biome that spawns cows, so modded
 		//    biomes are covered too. Used both when chunks are generated and by the periodic spawner.
 		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.COW, ModEntities::cowAndBovineSpawns);
+		// 3. Cold biomes without cows (snowy plains, grove, snowy slopes...) get bovines too, as the cow would have.
+		int coldWeight = LivestockCraft.config().bovineSpawnWeight(VANILLA_COW_WEIGHT);
+		if (coldWeight > 0) {
+			LivestockCraft.xplat().addCreatureSpawn(ModTags.SPAWNS_COLD_BOVINES, EntityType.COW,
+				() -> new SpawnerData(BOVINE.get(), coldWeight, VANILLA_COW_GROUP_SIZE, VANILLA_COW_GROUP_SIZE));
+		}
 	}
 
 	/**
