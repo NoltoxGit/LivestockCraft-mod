@@ -41,6 +41,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -52,6 +53,8 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -68,12 +71,14 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
@@ -93,7 +98,8 @@ import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.BiConsumer;
@@ -105,13 +111,8 @@ import java.util.function.BiConsumer;
 public class BovineEntity extends Animal implements GeoEntity {
 
 	private static final PathRegistry PATHS = BuiltinPathRegistry.INSTANCE;
-	/** Cached breed name components, aligned with {@link BovineDomestication#BREED_TRANSLATION_KEYS}. */
-	private static final List<Component> BREED_NAMES = BovineDomestication.BREED_TRANSLATION_KEYS.stream()
-		.<Component>map(Component::translatable)
-		.toList();
-	private static final List<Component> DAIRY_BREED_NAMES = BovineDomestication.DAIRY_BREED_TRANSLATION_KEYS.stream()
-		.<Component>map(Component::translatable)
-		.toList();
+	/** Cached breed names by skin id. The temperate Aurochs skins are absent: they use the entity name. */
+	private static final Map<String, Component> BREED_NAMES = breedNames();
 
 	private static final EntityDataAccessor<Boolean> DATA_TAMED =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
@@ -276,6 +277,8 @@ public class BovineEntity extends Animal implements GeoEntity {
 	private long awakeUntil;
 	/** Server only: game time when this bovine can be milked again. */
 	private long milkReadyAt;
+	/** Skin id cache for rendering and names, cleared when a field it depends on changes. */
+	private String skinId = "";
 	/**
 	 * Server only: game time until which a hurt bovine keeps fleeing. Game time, unlike {@code tickCount} that
 	 * restarts at 0 when the entity is loaded again, cannot make a reloaded bovine flee for minutes.
@@ -409,7 +412,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 		builder.define(DATA_STAGE, 0);
 		builder.define(DATA_PATH, "");
 		builder.define(DATA_FAMILY, "");
-		builder.define(DATA_CLIMATE, Climate.WARM.id());
+		builder.define(DATA_CLIMATE, Climate.TEMPERATE.id());
 		builder.define(DATA_LOCK, OptionalInt.empty());
 		builder.define(DATA_RUNNING, false);
 		builder.define(DATA_GRAZING, false);
@@ -522,7 +525,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	/** Only an adult Prim'Holstein dances, never while lying down or in a rodeo. */
 	private boolean canDance() {
-		return !isBaby() && isTamed() && isDairy() && getStage() == BovineDomestication.BLACK_ANGUS_STAGE
+		return !isBaby() && isTamed() && isPrimHolsteinLine() && getStage() == BovineDomestication.BLACK_ANGUS_STAGE
 			&& !isLyingDown() && !isInRodeo();
 	}
 
@@ -561,6 +564,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
 		super.onSyncedDataUpdated(key);
+		if (DATA_TAMED.equals(key) || DATA_STAGE.equals(key) || DATA_PATH.equals(key) || DATA_CLIMATE.equals(key)) {
+			skinId = "";
+		}
 		if (level().isClientSide && (DATA_ASLEEP.equals(key) || DATA_RESTING_IN_RAIN.equals(key))) {
 			int posture = isAsleep() ? SLEEPING : isRestingInRain() ? RESTING_IN_RAIN : STANDING;
 			if (posture == clientLyingState) {
@@ -824,7 +830,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 			return InteractionResult.sidedSuccess(level().isClientSide);
 		}
 		if (canWearAccessories()) {
-			if (isDairy() && getStage() > BovineDomestication.BOS_TAURUS_STAGE) {
+			if (isMilkable()) {
 				if (stack.is(Items.BUCKET)) {
 					return milk(player, hand, stack);
 				}
@@ -858,14 +864,33 @@ public class BovineEntity extends Animal implements GeoEntity {
 			// The server plays the sound and swings the hand when it accepts the interaction.
 			return InteractionResult.CONSUME;
 		}
-		long gameTime = level().getGameTime();
-		if (gameTime < milkReadyAt) {
+		Item milk = tryMilk();
+		if (milk == null) {
 			return InteractionResult.FAIL;
 		}
-		milkReadyAt = gameTime + (long) LivestockCraft.config().milkCooldownSeconds() * SharedConstants.TICKS_PER_SECOND;
-		player.setItemInHand(hand, ItemUtils.createFilledResult(bucket, player, Items.MILK_BUCKET.getDefaultInstance()));
-		playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
+		player.setItemInHand(hand, ItemUtils.createFilledResult(bucket, player, milk.getDefaultInstance()));
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Tamed adults of the dairy and mixed lines give milk from the stage after Bos taurus. */
+	public boolean isMilkable() {
+		return canWearAccessories() && getFamily().orElse(null) == Family.YIELD
+			&& getStage() > BovineDomestication.BOS_TAURUS_STAGE;
+	}
+
+	/**
+	 * Server only: milks this bovine if it can be milked and its cooldown is over, and returns the milk bucket to give,
+	 * or {@code null}.
+	 */
+	@Nullable
+	public Item tryMilk() {
+		long gameTime = level().getGameTime();
+		if (!isMilkable() || gameTime < milkReadyAt) {
+			return null;
+		}
+		milkReadyAt = gameTime + (long) LivestockCraft.config().milkCooldownSeconds() * SharedConstants.TICKS_PER_SECOND;
+		playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
+		return Items.MILK_BUCKET;
 	}
 
 	// --- Accessories ---
@@ -1006,11 +1031,22 @@ public class BovineEntity extends Animal implements GeoEntity {
 		super.resetLove();
 	}
 
-	/** Two bovines breed only at the same rate and within the same line once it is assigned. */
+	/** Natural spawns in a cold biome belong to the cold line. */
+	@Override
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
+		@Nullable SpawnGroupData spawnGroupData) {
+		if ((spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION)
+			&& level.getBiome(blockPosition()).is(ModTags.SPAWNS_COLD_BOVINES)) {
+			setClimate(Climate.COLD);
+		}
+		return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+	}
+
+	/** Two bovines breed only at the same rate, climate and line once it is assigned. */
 	@Override
 	public boolean canMate(Animal otherAnimal) {
 		return otherAnimal instanceof BovineEntity other && !isInRodeo() && !other.isInRodeo()
-			&& other.isTamed() == isTamed() && other.getRate() == getRate()
+			&& other.isTamed() == isTamed() && other.getRate() == getRate() && other.getClimate() == getClimate()
 			&& entityData.get(DATA_PATH).equals(other.entityData.get(DATA_PATH)) && super.canMate(otherAnimal);
 	}
 
@@ -1023,6 +1059,9 @@ public class BovineEntity extends Animal implements GeoEntity {
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
 		BovineEntity child = ModEntities.BOVINE.get().create(level);
+		if (child != null) {
+			child.setClimate(getClimate());
+		}
 		if (child != null && otherParent instanceof BovineEntity other && isTamed() && other.isTamed()) {
 			OptionalInt lock = DomesticationMath.inheritLock(getLock(), other.getLock());
 			int rate = DomesticationMath.childRate(getRate(), other.getRate(), lock,
@@ -1033,7 +1072,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 			getPath().ifPresent(child::assignBreedPath);
 			if (child.needsBreedPath()) {
 				boolean breeding = !equals(other);
-				child.assignBreedPath(BuiltinPathRegistry.temperateLine(
+				child.assignBreedPath(BuiltinPathRegistry.line(getClimate(),
 					breeding && isInLove() && excellenceBreedingFeed,
 					breeding && other.isInLove() && other.excellenceBreedingFeed));
 			}
@@ -1075,11 +1114,30 @@ public class BovineEntity extends Animal implements GeoEntity {
 	 * Used both as the entity's default type name (HUD mods like Jade/WTHIT, screens, death messages) and in the passport.
 	 */
 	public Component getBreedName() {
-		int breed = BovineDomestication.breedIndex(isTamed(), getStage());
-		if (breed < 0) {
-			return getType().getDescription();
+		Component name = BREED_NAMES.get(getSkinId());
+		return name != null ? name : getType().getDescription();
+	}
+
+	private static Map<String, Component> breedNames() {
+		Map<String, Component> names = new HashMap<>();
+		for (BreedPath path : PATHS.all()) {
+			for (String skin : path.skinIds()) {
+				names.put(skin, Component.translatable("livestockcraft.breed." + skin));
+			}
 		}
-		return (isDairy() ? DAIRY_BREED_NAMES : BREED_NAMES).get(breed);
+		names.put("aurochs_tame_cold", Component.translatable("livestockcraft.breed.aurochs_tame_cold"));
+		// The temperate Aurochs keeps the entity name.
+		names.remove("aurochs");
+		names.remove("aurochs_tame");
+		return Map.copyOf(names);
+	}
+
+	/** Model and texture stem of this bovine as an adult. */
+	public String getSkinId() {
+		if (skinId.isEmpty()) {
+			skinId = BovineDomestication.skinId(getClimate(), getPath().orElse(null), isTamed(), getStage());
+		}
+		return skinId;
 	}
 
 	/**
@@ -1093,10 +1151,11 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	@Override
 	public ItemStack getPickResult() {
-		return ModItems.bovineSpawnEggFor(isTamed(), getStage(), getPath().orElse(null));
+		return ModItems.bovineSpawnEggFor(getClimate(), isTamed(), getStage(), getPath().orElse(null));
 	}
 
-	public boolean isDairy() {
+	/** On the Prim'Holstein path, the temperate dairy line. */
+	public boolean isPrimHolsteinLine() {
 		return entityData.get(DATA_PATH).equals(BuiltinPathRegistry.PRIM_HOLSTEIN.id());
 	}
 
@@ -1132,7 +1191,7 @@ public class BovineEntity extends Animal implements GeoEntity {
 	}
 
 	public Climate getClimate() {
-		return Climate.byId(entityData.get(DATA_CLIMATE)).orElse(Climate.WARM);
+		return Climate.fromSaved(entityData.get(DATA_CLIMATE));
 	}
 
 	public void setClimate(Climate climate) {
@@ -1211,7 +1270,15 @@ public class BovineEntity extends Animal implements GeoEntity {
 
 	/** Initial data for a creative spawn egg with an assigned breed path. */
 	public static CompoundTag createSpawnEggData(int rate, boolean calf, @Nullable BreedPath path) {
+		return createSpawnEggData(rate, calf, path, Climate.TEMPERATE);
+	}
+
+	/** Initial data for a creative spawn egg. Only a cold egg stores its climate, so temperate eggs keep their data. */
+	public static CompoundTag createSpawnEggData(int rate, boolean calf, @Nullable BreedPath path, Climate climate) {
 		CompoundTag tag = new CompoundTag();
+		if (climate != Climate.TEMPERATE) {
+			tag.putString(TAG_CLIMATE, climate.id());
+		}
 		tag.putString("id", LivestockCraft.id("bovine").toString());
 		tag.putBoolean(TAG_TAMED, rate > 0);
 		tag.putInt(TAG_RATE, rate);
@@ -1233,13 +1300,14 @@ public class BovineEntity extends Animal implements GeoEntity {
 		setRate(tag.getInt(TAG_RATE));
 		setPathId(tag.contains(TAG_PATH, Tag.TAG_STRING) ? tag.getString(TAG_PATH) : null);
 		setFamily(Family.byId(tag.getString(TAG_FAMILY)).orElse(null));
+		// Read before the path migration below, which picks the line of the climate.
+		setClimate(Climate.fromSaved(tag.getString(TAG_CLIMATE)));
 		if (needsBreedPath()) {
 			// Old saves already used the beef breeds from stage 3 onward. Bos taurus is shared.
-			assignBreedPath(getStage() == BovineDomestication.BOS_TAURUS_STAGE
-				? BuiltinPathRegistry.PRIM_HOLSTEIN : BuiltinPathRegistry.BLACK_ANGUS);
+			boolean beef = getStage() != BovineDomestication.BOS_TAURUS_STAGE;
+			assignBreedPath(BuiltinPathRegistry.line(getClimate(), beef, beef));
 		}
 		excellenceBreedingFeed = isInLove() && tag.getBoolean(TAG_EXCELLENCE_FEED);
-		setClimate(Climate.byId(tag.getString(TAG_CLIMATE)).orElse(Climate.WARM));
 		int lock = tag.contains(TAG_LOCK, Tag.TAG_INT) ? tag.getInt(TAG_LOCK) : -1;
 		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
 		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);

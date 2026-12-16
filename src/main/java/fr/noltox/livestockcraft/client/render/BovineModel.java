@@ -2,8 +2,13 @@ package fr.noltox.livestockcraft.client.render;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.entity.BovineEntity;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
@@ -13,7 +18,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 /**
- * Models and textures for bovine adults and calves across both temperate lines.
+ * Models and textures for bovine adults and calves of every breed path.
  * Every adult shares {@code bovine_adult.animation.json} and every calf {@code bovine_baby.animation.json}. The head follows
  * the look direction, except while grazing (the graze animation then drives the head alone) and during a strike (the
  * look is added on top).
@@ -23,27 +28,25 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	private final ResourceLocation calfAnimation = buildFormattedAnimationPath(LivestockCraft.id("bovine/bovine_baby"));
 	/** Extra adult animations missing from {@code bovine_adult}: the Prim'Holstein dance. */
 	private final ResourceLocation[] adultFallbacks = {buildFormattedAnimationPath(LivestockCraft.id("bovine/custom/prim_holstein_dance"))};
-	private final Look wild = look("aurochs");
-	private final Look baby = look("aurochs_baby");
-	private final Look tamed = look("aurochs_tame");
-	/** Adult looks for the common stages and the beef line. */
-	private final List<Look> tamedAdults = List.of(tamed, tamed,
-		look("bos_taurus"),
-		look("aberdeenshire_hummlies"),
-		look("angus_doddie"),
-		look("black_angus"));
-	/** Calf looks for the common stages and the beef line. */
-	private final List<Look> tamedCalves = List.of(baby, baby,
-		look("bos_taurus_baby"),
-		look("aberdeenshire_hummlies_baby"),
-		look("angus_doddie_baby"),
-		look("black_angus_baby"));
-	private final List<Look> dairyAdults = List.of(look("black_pie"), look("holstein"), look("prim_holstein"));
-	private final List<Look> dairyCalves = List.of(look("black_pie_baby"), look("holstein_baby"), look("prim_holstein_baby"));
+	/** Adult and calf looks by adult skin id, built once so rendering never builds resource paths. */
+	private final Map<String, Look> adults = looks(false);
+	private final Map<String, Look> calves = looks(true);
+	/** Look of a skin no path knows (e.g. a path from a removed datapack): the wild Aurochs. */
+	private final Look fallback = adults.getOrDefault("aurochs", look("aurochs"));
 
 	/** The {@code bovine/bovine_adult} id makes GeckoLib's default animation file {@code bovine/bovine_adult.animation.json}. */
 	public BovineModel() {
 		super(LivestockCraft.id("bovine/bovine_adult"), "head");
+	}
+
+	private Map<String, Look> looks(boolean calf) {
+		Set<String> skins = new HashSet<>(List.of("aurochs", "aurochs_tame", "aurochs_cold", "aurochs_tame_cold"));
+		BuiltinPathRegistry.INSTANCE.all().forEach(path -> skins.addAll(path.skinIds()));
+		Map<String, Look> looks = new HashMap<>();
+		for (String skin : skins) {
+			looks.put(skin, look(calf ? BovineDomestication.calfSkinId(skin) : skin));
+		}
+		return Map.copyOf(looks);
 	}
 
 	private Look look(String name) {
@@ -53,18 +56,7 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	}
 
 	private Look lookOf(BovineEntity animatable) {
-		boolean calf = animatable.isBaby();
-		if (animatable.isWild()) {
-			return calf ? baby : wild;
-		}
-		List<Look> looks = calf ? tamedCalves : tamedAdults;
-		// Clamp the server-synced stage to the available models.
-		int stage = Math.clamp(animatable.getStage(), 0, looks.size() - 1);
-		if (stage > BovineDomestication.BOS_TAURUS_STAGE && animatable.isDairy()) {
-			List<Look> dairyLooks = calf ? dairyCalves : dairyAdults;
-			return dairyLooks.get(stage - BovineDomestication.BOS_TAURUS_STAGE - 1);
-		}
-		return looks.get(stage);
+		return (animatable.isBaby() ? calves : adults).getOrDefault(animatable.getSkinId(), fallback);
 	}
 
 	@Override

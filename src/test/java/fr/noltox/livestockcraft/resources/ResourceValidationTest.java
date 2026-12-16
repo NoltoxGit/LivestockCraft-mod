@@ -12,7 +12,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
-import fr.noltox.livestockcraft.domestication.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -95,8 +95,11 @@ class ResourceValidationTest {
 	@Test
 	void everyBovineBreedKeyIsTranslated() throws IOException {
 		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
-		for (String key : Stream.concat(BovineDomestication.BREED_TRANSLATION_KEYS.stream(),
-			BovineDomestication.DAIRY_BREED_TRANSLATION_KEYS.stream()).distinct().toList()) {
+		// Every skin has a breed name, except the temperate Aurochs, which uses the entity name.
+		Stream<String> skins = Stream.concat(BuiltinPathRegistry.INSTANCE.all().stream().flatMap(path -> path.skinIds().stream()),
+			Stream.of("aurochs_tame_cold"));
+		for (String skin : skins.filter(skin -> !"aurochs".equals(skin) && !"aurochs_tame".equals(skin)).distinct().toList()) {
+			String key = "livestockcraft.breed." + skin;
 			assertTrue(english.has(key), "en_us.json is missing breed translation key: " + key);
 		}
 	}

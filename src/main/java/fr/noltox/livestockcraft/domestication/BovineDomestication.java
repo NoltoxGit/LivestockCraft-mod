@@ -2,6 +2,8 @@ package fr.noltox.livestockcraft.domestication;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 /** Fixed domestication stages for bovines. */
 public final class BovineDomestication {
 
@@ -10,30 +12,33 @@ public final class BovineDomestication {
 	public static final int ABERDEENSHIRE_HUMMLIES_STAGE = 3;
 	public static final int ANGUS_DODDIE_STAGE = 4;
 	public static final int BLACK_ANGUS_STAGE = 5;
-	/** Breed translation keys for domesticated stages from {@link #BOS_TAURUS_STAGE} onward. */
-	public static final List<String> BREED_TRANSLATION_KEYS = translationKeys(BuiltinPathRegistry.BLACK_ANGUS);
-	public static final List<String> DAIRY_BREED_TRANSLATION_KEYS = translationKeys(BuiltinPathRegistry.PRIM_HOLSTEIN);
 
 	private BovineDomestication() {
 	}
 
-	private static List<String> translationKeys(BreedPath path) {
-		return path.skinIds().stream()
-			.skip(BOS_TAURUS_STAGE)
-			.map(id -> "livestockcraft.breed." + id)
-			.toList();
+	/**
+	 * Skin id (model and texture stem) of an adult bovine: the wild or tamed Aurochs of its climate, then the skin of
+	 * its breed path from {@link #BOS_TAURUS_STAGE} onward (clamped to the last stage).
+	 */
+	public static String skinId(Climate climate, @Nullable BreedPath path, boolean tamed, int stage) {
+		boolean cold = climate == Climate.COLD;
+		if (!tamed) {
+			return cold ? "aurochs_cold" : "aurochs";
+		}
+		if (path != null && stage >= BOS_TAURUS_STAGE) {
+			return path.skinId(Math.min(stage, STAGE_THRESHOLDS.size() - 1));
+		}
+		return cold ? "aurochs_tame_cold" : "aurochs_tame";
 	}
 
-	/**
-	 * Index into {@link #BREED_TRANSLATION_KEYS} for a bovine's tamed state and stage, or {@code -1} when it still
-	 * uses the base entity name (wild or tamed Aurochs).
-	 */
-	public static int breedIndex(boolean tamed, int stage) {
-		int breed = stage - BOS_TAURUS_STAGE;
-		if (!tamed || breed < 0) {
-			return -1;
-		}
-		return Math.min(breed, BREED_TRANSLATION_KEYS.size() - 1);
+	/** Skin id of the calf of an adult skin. A tamed Aurochs calf looks like a wild one. */
+	public static String calfSkinId(String skinId) {
+		return skinId.replace("_tame", "") + "_baby";
+	}
+
+	/** Only the cold beef breeds, from the stage after Bos taurus, grow a coat that can be sheared. */
+	public static boolean canBeSheared(@Nullable BreedPath path, int stage) {
+		return BuiltinPathRegistry.SHORTHORN.equals(path) && stage > BOS_TAURUS_STAGE;
 	}
 
 	/**

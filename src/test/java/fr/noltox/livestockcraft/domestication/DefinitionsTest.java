@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.domestication;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -98,11 +99,39 @@ class DefinitionsTest {
 	}
 
 	@Test
-	void temperateBeefRequiresAnExcellencePouchForEachParent() {
-		assertEquals(BuiltinPathRegistry.BLACK_ANGUS, BuiltinPathRegistry.temperateLine(true, true));
-		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.temperateLine(true, false));
-		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.temperateLine(false, true));
-		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.temperateLine(false, false));
+	void beefRequiresAnExcellencePouchForEachParent() {
+		assertEquals(BuiltinPathRegistry.BLACK_ANGUS, BuiltinPathRegistry.line(Climate.TEMPERATE, true, true));
+		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.line(Climate.TEMPERATE, true, false));
+		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.line(Climate.TEMPERATE, false, true));
+		assertEquals(BuiltinPathRegistry.PRIM_HOLSTEIN, BuiltinPathRegistry.line(Climate.TEMPERATE, false, false));
+	}
+
+	@Test
+	void coldLineFollowsThePouchRule() {
+		assertEquals(BuiltinPathRegistry.SHORTHORN, BuiltinPathRegistry.line(Climate.COLD, true, true));
+		assertEquals(BuiltinPathRegistry.MONTBELIARDE, BuiltinPathRegistry.line(Climate.COLD, true, false));
+		assertEquals(BuiltinPathRegistry.MONTBELIARDE, BuiltinPathRegistry.line(Climate.COLD, false, false));
+	}
+
+	@Test
+	void coldPathsListTheColdBreeds() {
+		assertEquals(Family.BEEF, BuiltinPathRegistry.SHORTHORN.family());
+		assertEquals(List.of("aurochs_cold", "aurochs_tame_cold", "bos_taurus_cold", "highland", "galloway", "shorthorn"),
+			BuiltinPathRegistry.SHORTHORN.skinIds());
+		assertEquals(Family.YIELD, BuiltinPathRegistry.MONTBELIARDE.family());
+		assertEquals(List.of("aurochs_cold", "aurochs_tame_cold", "bos_taurus_cold", "vosgienne", "ferrandaise", "montbeliarde"),
+			BuiltinPathRegistry.MONTBELIARDE.skinIds());
+		// The temperate paths stay the defaults of their family.
+		assertEquals(Optional.of(BuiltinPathRegistry.BLACK_ANGUS), BuiltinPathRegistry.INSTANCE.defaultFor(Family.BEEF));
+		assertEquals(Optional.of(BuiltinPathRegistry.PRIM_HOLSTEIN), BuiltinPathRegistry.INSTANCE.defaultFor(Family.YIELD));
+	}
+
+	@Test
+	void legacyWarmClimateLoadsAsTemperate() {
+		assertEquals(Climate.TEMPERATE, Climate.fromSaved("warm"));
+		assertEquals(Climate.TEMPERATE, Climate.fromSaved(""));
+		assertEquals(Climate.TEMPERATE, Climate.fromSaved("temperate"));
+		assertEquals(Climate.COLD, Climate.fromSaved("cold"));
 	}
 
 	@Test
@@ -130,30 +159,37 @@ class DefinitionsTest {
 	}
 
 	@Test
-	void breedIndexMatchesTamedAndStage() {
-		assertEquals(-1, BovineDomestication.breedIndex(false, 0));
-		assertEquals(-1, BovineDomestication.breedIndex(false, BovineDomestication.BLACK_ANGUS_STAGE));
-		assertEquals(-1, BovineDomestication.breedIndex(true, -1));
-		assertEquals(-1, BovineDomestication.breedIndex(true, 0));
-		assertEquals(-1, BovineDomestication.breedIndex(true, 1));
-		assertEquals(0, BovineDomestication.breedIndex(true, BovineDomestication.BOS_TAURUS_STAGE));
-		assertEquals(1, BovineDomestication.breedIndex(true, BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE));
-		assertEquals(2, BovineDomestication.breedIndex(true, BovineDomestication.ANGUS_DODDIE_STAGE));
-		assertEquals(3, BovineDomestication.breedIndex(true, BovineDomestication.BLACK_ANGUS_STAGE));
-		assertEquals(BovineDomestication.BREED_TRANSLATION_KEYS.size() - 1,
-			BovineDomestication.breedIndex(true, 99));
-		assertEquals(List.of(
-			"livestockcraft.breed.bos_taurus",
-			"livestockcraft.breed.aberdeenshire_hummlies",
-			"livestockcraft.breed.angus_doddie",
-			"livestockcraft.breed.black_angus"),
-			BovineDomestication.BREED_TRANSLATION_KEYS);
-		assertEquals(List.of(
-			"livestockcraft.breed.bos_taurus",
-			"livestockcraft.breed.black_pie",
-			"livestockcraft.breed.holstein",
-			"livestockcraft.breed.prim_holstein"),
-			BovineDomestication.DAIRY_BREED_TRANSLATION_KEYS);
+	void skinFollowsClimatePathAndStage() {
+		assertEquals("aurochs", BovineDomestication.skinId(Climate.TEMPERATE, null, false, 0));
+		assertEquals("aurochs_cold", BovineDomestication.skinId(Climate.COLD, null, false, 0));
+		assertEquals("aurochs_cold", BovineDomestication.skinId(Climate.COLD, BuiltinPathRegistry.SHORTHORN, false, 5));
+		assertEquals("aurochs_tame", BovineDomestication.skinId(Climate.TEMPERATE, null, true, 1));
+		assertEquals("aurochs_tame_cold", BovineDomestication.skinId(Climate.COLD, null, true, 1));
+		assertEquals("aurochs_tame", BovineDomestication.skinId(Climate.TEMPERATE, BuiltinPathRegistry.BLACK_ANGUS, true, 1));
+		assertEquals("bos_taurus", BovineDomestication.skinId(Climate.TEMPERATE, BuiltinPathRegistry.PRIM_HOLSTEIN, true, 2));
+		assertEquals("bos_taurus_cold", BovineDomestication.skinId(Climate.COLD, BuiltinPathRegistry.SHORTHORN, true, 2));
+		assertEquals("highland", BovineDomestication.skinId(Climate.COLD, BuiltinPathRegistry.SHORTHORN, true, 3));
+		assertEquals("holstein", BovineDomestication.skinId(Climate.TEMPERATE, BuiltinPathRegistry.PRIM_HOLSTEIN, true, 4));
+		assertEquals("montbeliarde", BovineDomestication.skinId(Climate.COLD, BuiltinPathRegistry.MONTBELIARDE, true, 5));
+		assertEquals("black_angus", BovineDomestication.skinId(Climate.TEMPERATE, BuiltinPathRegistry.BLACK_ANGUS, true, 99));
+	}
+
+	@Test
+	void calvesUseTheWildCalfOfTamedAurochs() {
+		assertEquals("aurochs_baby", BovineDomestication.calfSkinId("aurochs"));
+		assertEquals("aurochs_baby", BovineDomestication.calfSkinId("aurochs_tame"));
+		assertEquals("aurochs_cold_baby", BovineDomestication.calfSkinId("aurochs_tame_cold"));
+		assertEquals("highland_baby", BovineDomestication.calfSkinId("highland"));
+	}
+
+	@Test
+	void onlyAdultColdBeefBreedsAreShearable() {
+		assertFalse(BovineDomestication.canBeSheared(BuiltinPathRegistry.SHORTHORN, BovineDomestication.BOS_TAURUS_STAGE));
+		assertTrue(BovineDomestication.canBeSheared(BuiltinPathRegistry.SHORTHORN, 3));
+		assertTrue(BovineDomestication.canBeSheared(BuiltinPathRegistry.SHORTHORN, 5));
+		assertFalse(BovineDomestication.canBeSheared(BuiltinPathRegistry.MONTBELIARDE, 5));
+		assertFalse(BovineDomestication.canBeSheared(BuiltinPathRegistry.BLACK_ANGUS, 5));
+		assertFalse(BovineDomestication.canBeSheared(null, 5));
 	}
 
 	@Test
