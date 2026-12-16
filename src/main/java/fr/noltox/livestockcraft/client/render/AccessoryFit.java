@@ -50,14 +50,15 @@ final class AccessoryFit {
 	}
 
 	/**
-	 * The breed box that {@code cube}, drawn on the {@code reference} box, is fitted to; null when the breed has no
-	 * counterpart. It is the counterpart grown over every layer of the same body part the fitted cube touches, such as a
-	 * coat over the skin, so the accessory sits on the outer surface whatever cubes a modeler stacks there.
+	 * The breed box that {@code cubes}, the cubes of one accessory drawn on the {@code reference} box, are fitted to; null
+	 * when the breed has no counterpart. It is the counterpart grown over every layer of the same body part that one of
+	 * the fitted cubes touches, such as a coat over the skin or a tuft on the head, so the accessory sits on the outer
+	 * surface whatever cubes a modeler stacks there. All the cubes share it, so the accessory never splits.
 	 */
 	// Null means no counterpart, like counterpart() returning -1.
 	@SuppressWarnings("PMD.ReturnEmptyCollectionRatherThanNull")
 	@Nullable
-	static float[] target(List<float[]> boxes, float[] reference, float... cube) {
+	static float[] target(List<float[]> boxes, float[] reference, List<float[]> cubes) {
 		int part = counterpart(boxes, reference);
 		if (part < 0) {
 			return null;
@@ -69,7 +70,7 @@ final class AccessoryFit {
 		while (grown) {
 			grown = false;
 			for (float[] layer : boxes) {
-				if (!contains(envelope, layer) && isLayerOf(layer, core) && intersects(mapBox(reference, envelope, cube), layer)) {
+				if (!contains(envelope, layer) && isLayerOf(layer, core) && touchesAny(reference, envelope, cubes, layer)) {
 					for (int axis = 0; axis < 3; axis++) {
 						envelope[axis] = Math.min(envelope[axis], layer[axis]);
 						envelope[axis + 3] = Math.max(envelope[axis + 3], layer[axis + 3]);
@@ -79,6 +80,14 @@ final class AccessoryFit {
 			}
 		}
 		return envelope;
+	}
+
+	/**
+	 * Shift the children of a bone must take off. A bone the bovine does not have is not synced and does not move, so it
+	 * passes down the shift of the bone above it.
+	 */
+	static float shiftForChildren(boolean synced, float shift, float parentShift) {
+		return synced ? shift : parentShift;
 	}
 
 	/**
@@ -103,15 +112,29 @@ final class AccessoryFit {
 		return x != 0 || y != 0 || z != 0;
 	}
 
-	/** A solid box with at least half of its volume inside {@code part}: a coat or tuft of that body part. */
+	/**
+	 * A solid box sharing at least half of its own volume with {@code part} (a tuft), or at least half of the volume of
+	 * {@code part} (a coat around it, however thick).
+	 */
 	private static boolean isLayerOf(float[] layer, float... part) {
-		float inside = 1;
+		float shared = 1;
 		float volume = 1;
+		float partVolume = 1;
 		for (int axis = 0; axis < 3; axis++) {
-			inside *= Math.max(0, Math.min(layer[axis + 3], part[axis + 3]) - Math.max(layer[axis], part[axis]));
+			shared *= Math.max(0, Math.min(layer[axis + 3], part[axis + 3]) - Math.max(layer[axis], part[axis]));
 			volume *= layer[axis + 3] - layer[axis];
+			partVolume *= part[axis + 3] - part[axis];
 		}
-		return volume > 0 && inside >= volume / 2;
+		return volume > 0 && shared > 0 && (shared >= volume / 2 || shared >= partVolume / 2);
+	}
+
+	private static boolean touchesAny(float[] reference, float[] envelope, List<float[]> cubes, float... layer) {
+		for (float[] cube : cubes) {
+			if (intersects(mapBox(reference, envelope, cube), layer)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean contains(float[] box, float... other) {

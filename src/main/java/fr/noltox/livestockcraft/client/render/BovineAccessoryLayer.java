@@ -101,9 +101,12 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 				sourceBone.getPosZ() + AccessoryFit.pivotShift(sourceBone.getPivotZ(), targetBone.getPivotZ(), parentZ));
 			targetBone.updateScale(sourceBone.getScaleX(), sourceBone.getScaleY(), sourceBone.getScaleZ());
 		}
+		boolean synced = sourceBone != null;
+		float childX = AccessoryFit.shiftForChildren(synced, shiftX, parentX);
+		float childY = AccessoryFit.shiftForChildren(synced, shiftY, parentY);
+		float childZ = AccessoryFit.shiftForChildren(synced, shiftZ, parentZ);
 		for (GeoBone child : targetBone.getChildBones()) {
-			// An unsynced bone does not move, so its children start from no shift.
-			syncBoneRecursive(sourceRoots, child, findBone(sourceRoots, child.getName()), shiftX, shiftY, shiftZ);
+			syncBoneRecursive(sourceRoots, child, findBone(sourceRoots, child.getName()), childX, childY, childZ);
 		}
 	}
 
@@ -142,23 +145,62 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 		float[] fitted, int start) {
 		int index = start;
 		for (GeoBone bone : bones) {
+			List<GeoCube> cubes = bone.getCubes();
+			int[] starts = new int[cubes.size() + 1];
+			starts[0] = index;
+			for (int i = 0; i < cubes.size(); i++) {
+				starts[i + 1] = starts[i] + vertexCount(cubes.get(i)) * 3;
+			}
 			GeoBone referenceBone = findBone(reference.topLevelBones(), bone.getName());
 			GeoBone breedBone = findBone(breed.topLevelBones(), bone.getName());
-			for (GeoCube cube : bone.getCubes()) {
-				int end = index + vertexCount(cube) * 3;
-				if (referenceBone != null && breedBone != null) {
-					fitCube(cube, bone, referenceBone, breedBone, original, fitted, index, end);
-				}
-				index = end;
+			if (referenceBone != null && breedBone != null && !cubes.isEmpty()) {
+				fitBone(bone, starts, boxes(referenceBone), boxes(breedBone), original, fitted);
 			}
-			index = fitBones(bone.getChildBones(), reference, breed, original, fitted, index);
+			index = fitBones(bone.getChildBones(), reference, breed, original, fitted, starts[cubes.size()]);
 		}
 		return index;
 	}
 
-	/** Fits the vertices {@code start} (inclusive) to {@code end} (exclusive) of one accessory cube. */
-	private static void fitCube(GeoCube cube, GeoBone bone, GeoBone referenceBone, GeoBone breedBone, float[] original,
-		float[] fitted, int start, int end) {
+	/**
+	 * Fits the cubes of one accessory bone, cube {@code i} being the vertices {@code starts[i]} (inclusive) to
+	 * {@code starts[i + 1]} (exclusive). The cubes drawn on the same reference cube share one target, so the accessory
+	 * keeps its shape.
+	 */
+	private static void fitBone(GeoBone bone, int[] starts, List<float[]> referenceBoxes, List<float[]> breedBoxes,
+		float[] original, float... fitted) {
+		List<GeoCube> cubes = bone.getCubes();
+		List<float[]> cubeBoxes = new ArrayList<>(cubes.size());
+		int[] matched = new int[cubes.size()];
+		for (int i = 0; i < cubes.size(); i++) {
+			cubeBoxes.add(box(bone, original, starts[i], starts[i + 1]));
+			matched[i] = AccessoryFit.nearest(referenceBoxes, cubeBoxes.get(i));
+		}
+		Map<Integer, float[]> targets = new HashMap<>();
+		for (int i = 0; i < cubes.size(); i++) {
+			int part = matched[i];
+			if (part < 0) {
+				continue;
+			}
+			float[] to = targets.computeIfAbsent(part, key -> {
+				List<float[]> group = new ArrayList<>();
+				for (int j = 0; j < matched.length; j++) {
+					if (matched[j] == key) {
+						group.add(cubeBoxes.get(j));
+					}
+				}
+				float[] target = AccessoryFit.target(breedBoxes, referenceBoxes.get(key), group);
+				// A missing counterpart is kept as an empty box, as computeIfAbsent does not store null.
+				return target == null ? new float[0] : target;
+			});
+			if (to.length > 0) {
+				fitCube(cubes.get(i), bone, cubeBoxes.get(i), referenceBoxes.get(part), to, original, fitted, starts[i],
+					starts[i + 1]);
+			}
+		}
+	}
+
+	/** Box of the vertices {@code start} (inclusive) to {@code end} (exclusive), in pixels relative to the bone pivot. */
+	private static float[] box(GeoBone bone, float[] original, int start, int end) {
 		float[] box = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
 		for (int i = start; i < end; i++) {
 			int axis = (i - start) % 3;
@@ -166,16 +208,12 @@ public class BovineAccessoryLayer extends GeoRenderLayer<BovineEntity> {
 			box[axis] = Math.min(box[axis], value);
 			box[axis + 3] = Math.max(box[axis + 3], value);
 		}
-		List<float[]> referenceBoxes = boxes(referenceBone);
-		int matched = AccessoryFit.nearest(referenceBoxes, box);
-		if (matched < 0) {
-			return;
-		}
-		float[] from = referenceBoxes.get(matched);
-		float[] to = AccessoryFit.target(boxes(breedBone), from, box);
-		if (to == null) {
-			return;
-		}
+		return box;
+	}
+
+	/** Moves and stretches one accessory cube from the reference box {@code from} to the breed box {@code to}. */
+	private static void fitCube(GeoCube cube, GeoBone bone, float[] box, float[] from, float[] to, float[] original,
+		float[] fitted, int start, int end) {
 		Vec3 rotation = cube.rotation();
 		boolean rotated = AccessoryFit.isRotated(rotation.x, rotation.y, rotation.z);
 		for (int i = start; i < end; i++) {
