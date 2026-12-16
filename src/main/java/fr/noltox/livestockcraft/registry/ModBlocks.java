@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.block.MeatGrinderBlock;
+import fr.noltox.livestockcraft.block.MilkCanBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -19,6 +20,17 @@ public final class ModBlocks {
 		() -> new MeatGrinderBlock(BlockBehaviour.Properties.of()
 			.mapColor(MapColor.METAL)
 			.strength(2.5F, 6.0F)
+			.sound(SoundType.METAL)
+			.noOcclusion())
+	);
+
+	/** Keeps its milk when broken; always drops, faster to mine with a pickaxe. */
+	public static final Supplier<Block> MILK_CAN = LivestockCraft.xplat().register(
+		BuiltInRegistries.BLOCK,
+		"milk_can",
+		() -> new MilkCanBlock(BlockBehaviour.Properties.of()
+			.mapColor(MapColor.METAL)
+			.strength(2.0F, 6.0F)
 			.sound(SoundType.METAL)
 			.noOcclusion())
 	);

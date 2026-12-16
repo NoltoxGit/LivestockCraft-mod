@@ -4,6 +4,8 @@ package fr.noltox.livestockcraft.platform.fabric.datagen;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.block.MilkCanBlock;
+import fr.noltox.livestockcraft.block.MilkType;
 import fr.noltox.livestockcraft.recipe.GrindingRecipe;
 import fr.noltox.livestockcraft.registry.ModBlocks;
 import fr.noltox.livestockcraft.registry.ModEntities;
@@ -35,8 +37,10 @@ import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.NbtPredicate;
 import net.minecraft.advancements.critereon.PlayerInteractTrigger;
 import net.minecraft.advancements.critereon.StartRidingTrigger;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.ItemModelGenerators;
@@ -58,21 +62,27 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
+import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
+import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -146,7 +156,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		@Override
 		protected void addTags(HolderLookup.Provider registries) {
 			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
-				.add(ModBlocks.MEAT_GRINDER.get());
+				.add(ModBlocks.MEAT_GRINDER.get(), ModBlocks.MILK_CAN.get());
 			getOrCreateTagBuilder(ModTags.COLD_BOVINES_SPAWNABLE_ON)
 				.add(Blocks.SNOW_BLOCK, Blocks.SNOW);
 		}
@@ -251,6 +261,11 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		}
 	}
 
+	/** Milk Can item model data, one icon per milk. No model data: the empty can. */
+	private static final int MILK_CAN_COLD_MODEL = 1;
+	private static final int MILK_CAN_WARM_MODEL = 2;
+	private static final int MILK_CAN_VANILLA_MODEL = 3;
+
 	private static class BlockLoot extends FabricBlockLootTableProvider {
 
 		BlockLoot(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
@@ -260,6 +275,24 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		@Override
 		public void generate() {
 			dropSelf(ModBlocks.MEAT_GRINDER.get());
+			add(ModBlocks.MILK_CAN.get(), milkCan(ModBlocks.MILK_CAN.get()));
+		}
+
+		/** The can drops with its milk, like a shulker box; its model data picks the icon band of the milk. */
+		private LootTable.Builder milkCan(Block block) {
+			return LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
+				.setRolls(ConstantValue.exactly(1.0F))
+				.add(LootItem.lootTableItem(block)
+					.apply(CopyBlockState.copyState(block).copy(MilkCanBlock.MILK).copy(MilkCanBlock.LEVEL))
+					.apply(iconFor(block, MilkType.COLD, MILK_CAN_COLD_MODEL))
+					.apply(iconFor(block, MilkType.WARM, MILK_CAN_WARM_MODEL))
+					.apply(iconFor(block, MilkType.VANILLA, MILK_CAN_VANILLA_MODEL)))));
+		}
+
+		private static LootItemConditionalFunction.Builder<?> iconFor(Block block, MilkType milk, int modelData) {
+			return SetComponentsFunction.setComponent(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(modelData))
+				.when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(
+					StatePropertiesPredicate.Builder.properties().hasProperty(MilkCanBlock.MILK, milk.getSerializedName())));
 		}
 	}
 
@@ -319,6 +352,14 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			generator.blockStateOutput.accept(MultiPartGenerator.multiPart(ModBlocks.MEAT_GRINDER.get())
 				.with(Variant.variant().with(VariantProperties.MODEL, modelId)));
 			generator.skipAutoItemBlock(ModBlocks.MEAT_GRINDER.get());
+			ResourceLocation milkCanModel = ModelTemplates.PARTICLE_ONLY.create(
+				ModBlocks.MILK_CAN.get(),
+				TextureMapping.particle(LivestockCraft.id("block/milk_can")),
+				generator.modelOutput
+			);
+			generator.blockStateOutput.accept(MultiPartGenerator.multiPart(ModBlocks.MILK_CAN.get())
+				.with(Variant.variant().with(VariantProperties.MODEL, milkCanModel)));
+			generator.skipAutoItemBlock(ModBlocks.MILK_CAN.get());
 		}
 
 		@Override
@@ -331,6 +372,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			bovineHornModel(generator);
 			flatItem(generator, ModItems.BULL_ROPE.get(), "bovine/bull_rope");
 			flatItem(generator, ModItems.MEAT_GRINDER.get(), "block/meat_grinder");
+			milkCanModels(generator);
 			flatItem(generator, ModItems.TOUGH_BEEF.get(), "food/beef/tough_beef");
 			flatItem(generator, ModItems.COOKED_TOUGH_BEEF.get(), "food/beef/cooked_tough_beef");
 			flatItem(generator, ModItems.BEEF_PATTY.get(), "food/beef/beef_patty");
@@ -369,6 +411,35 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 					override.addProperty("model", LivestockCraft.id("item/tooting_bovine_horn").toString());
 					var overrides = new JsonArray();
 					overrides.add(override);
+					json.add("overrides", overrides);
+					return json;
+				}
+			);
+		}
+
+		private static void milkCanModels(ItemModelGenerators generator) {
+			// Model data 1, 2 and 3, in the order of MILK_CAN_COLD_MODEL, MILK_CAN_WARM_MODEL and MILK_CAN_VANILLA_MODEL.
+			List<String> bands = List.of("milk_can_cold", "milk_can_warm", "milk_can");
+			for (String band : bands) {
+				ModelTemplates.FLAT_ITEM.create(LivestockCraft.id("item/" + band + "_filled"),
+					TextureMapping.layer0(LivestockCraft.id("item/block/" + band)), generator.output);
+			}
+			ModelTemplates.FLAT_ITEM.create(
+				ModelLocationUtils.getModelLocation(ModItems.MILK_CAN.get()),
+				// No model data: an empty can, as in the creative tab.
+				TextureMapping.layer0(LivestockCraft.id("item/block/milk_can_empty")),
+				generator.output,
+				(modelLocation, textures) -> {
+					JsonObject json = ModelTemplates.FLAT_ITEM.createBaseTemplate(modelLocation, textures);
+					JsonArray overrides = new JsonArray();
+					for (int i = 0; i < bands.size(); i++) {
+						JsonObject predicate = new JsonObject();
+						predicate.addProperty("custom_model_data", i + 1);
+						JsonObject override = new JsonObject();
+						override.add("predicate", predicate);
+						override.addProperty("model", LivestockCraft.id("item/" + bands.get(i) + "_filled").toString());
+						overrides.add(override);
+					}
 					json.add("overrides", overrides);
 					return json;
 				}
