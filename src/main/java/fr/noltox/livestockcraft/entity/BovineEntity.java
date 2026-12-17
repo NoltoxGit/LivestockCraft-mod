@@ -276,6 +276,9 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	/** Above the head of a sleeping calf, model scale included. */
 	private static final double CALF_ZZZ_FORWARD = 0.35;
 	private static final double CALF_ZZZ_UP = 0.55;
+	/** Where the notes of a dancing bovine appear: above its head, which misc.dance rears up to about 2.1 blocks. */
+	private static final double DANCE_NOTE_FORWARD = 0.45;
+	private static final double DANCE_NOTE_UP = 2.6;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 	/** Server-authoritative accessory slots; synced to clients through {@code DATA_*_ACCESSORY}. */
@@ -518,8 +521,9 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 			}
 			if (isDancing() && tickCount % SharedConstants.TICKS_PER_SECOND == 0) {
 				// As the jukebox: one note a second, whose x speed is the note color.
-				level().addParticle(ParticleTypes.NOTE, getRandomX(0.5), getY() + getBbHeight() + 0.2, getRandomZ(0.5),
-					random.nextInt(4) / 24.0, 0.0, 0.0);
+				float yaw = yBodyRot * Mth.DEG_TO_RAD;
+				level().addParticle(ParticleTypes.NOTE, getX() - Mth.sin(yaw) * DANCE_NOTE_FORWARD, getY() + DANCE_NOTE_UP,
+					getZ() + Mth.cos(yaw) * DANCE_NOTE_FORWARD, random.nextInt(4) / 24.0, 0.0, 0.0);
 			}
 		} else if (isInRodeo() && isNoAi()) {
 			// NoAI stops customServerAiStep, including the ride timer and dismount checks.
