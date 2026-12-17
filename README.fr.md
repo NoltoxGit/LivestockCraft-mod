@@ -62,7 +62,7 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
   reproduisent avec des graines de blé, les apprivoisés avec du blé. Les veaux jouent ensemble.
 - 🥛 **Traite** : utilisez un seau vide sur une Pie noir, une Holstein ou une Prim'Holstein adulte
   pour récolter du lait. Les vaches mixtes froides (Vosgienne, Ferrandaise, Montbéliarde) donnent du
-  lait froid. Chaque vache a son propre délai de traite.
+  lait d'alpage. Chaque vache a son propre délai de traite.
 - 🌙 **Vit au rythme du jour et de la nuit** : broute (l'herbe devient de la terre), soulève des
   particules en courant et dort la nuit, les yeux fermés, avec des « Z » et sa respiration.
   Les bovins cessent de se pousser dès que l'un d'eux dort. Nourrir un bovin endormi le réveille.
@@ -87,7 +87,7 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 | 🥩 Viande de bœuf coriace crue | Viande lente à manger et peu nourrissante. Le hachoir transforme la viande coriace crue ou cuite en steak haché. Menu créatif seulement pour l'instant |
 | 🍔 Steak haché | Viande à vitesse normale (cru ou cuit) obtenue en hachant la viande coriace |
 | ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite). Cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération. Menu créatif seulement pour l'instant |
-| 🥛 Seau de lait froid | Lait des vaches mixtes froides. Se boit comme le lait vanilla et compte comme du lait pour les autres mods (tag `c:buckets/milk`) |
+| 🥛 Seau de lait d'alpage | Lait des vaches mixtes froides. Se boit comme le lait vanilla et compte comme du lait pour les autres mods (tag `c:buckets/milk`) |
 | 🪣 Cruche de lait | Bloc qui stocke jusqu'à 8 seaux d'un même lait. Versez avec un seau de lait, puisez avec un seau vide. Les comparateurs lisent son remplissage. Menu créatif seulement pour l'instant |
 | 🐮 Licol en cuir, Licol à nez plat, Anneau nasal | Accessoires cosmétiques de tête pour les bovins adultes apprivoisés |
 
