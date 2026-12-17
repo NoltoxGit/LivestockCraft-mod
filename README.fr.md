@@ -131,8 +131,8 @@ déterminent les races prévues pour les paliers suivants.
 | ------ | ------ | ---- | ---- | ----- |
 | Tempéré | À viande | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
 | Tempéré | Laitière | Pie noir | Prim'Holstein | Holstein |
-| Froid | À viande | Galloway | Highland | Shorthorn |
-| Froid | Laitière | Vosgienne (mixte) | Montbéliarde (mixte) | Ferrandaise |
+| Froid | À viande | Highland | Galloway | Shorthorn |
+| Froid | Laitière | Vosgienne (mixte) | Ferrandaise | Montbéliarde (mixte) |
 | Chaud | À viande | Watusi | Afrikaner | Ndama |
 | Chaud | Laitière | Sindhi rouge | Sahiwal | Zébu laitier australien (AMZ) |
 

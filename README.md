@@ -123,8 +123,8 @@ depend on climate and the type of production.
 | ------- | ---- | --- | --- | ---- |
 | Temperate | Beef | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
 | Temperate | Dairy | Pie Noir | Prim'Holstein | Holstein |
-| Cold | Beef | Galloway | Highland | Shorthorn |
-| Cold | Dairy | Vosgienne (dual-purpose) | Montbéliarde (dual-purpose) | Ferrandaise |
+| Cold | Beef | Highland | Galloway | Shorthorn |
+| Cold | Dairy | Vosgienne (dual-purpose) | Ferrandaise | Montbéliarde (dual-purpose) |
 | Warm | Beef | Watusi | Afrikaner | Ndama |
 | Warm | Dairy | Red Sindhi | Sahiwal | Australian Milking Zebu (AMZ) |
 
