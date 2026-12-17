@@ -29,7 +29,7 @@ public class MilkCanItem extends BlockItem {
 		tooltip.add(contentsLine(milk == null ? MilkType.EMPTY : milk, level == null ? 0 : level).withStyle(ChatFormatting.GRAY));
 	}
 
-	/** {@code Empty}, or the milk and its amount, e.g. {@code Cold Milk: 3/8 buckets}. Also shown by Jade. */
+	/** {@code Empty}, or the milk and its amount, e.g. {@code Alpine Milk: 3/8 buckets}. Also shown by Jade. */
 	public static MutableComponent contentsLine(MilkType milk, int level) {
 		if (milk == MilkType.EMPTY || level <= 0) {
 			return Component.translatable("livestockcraft.milk_can.empty");

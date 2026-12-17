@@ -58,7 +58,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
   five percentage points above them, up to 100%.
   Wild aurochs breed with wheat seeds, tamed ones with wheat. Calves play together.
 - 🥛 **Milking** works on adult Pie Noir, Holstein and Prim'Holstein cows, and on the mixed cold cows
-  (Vosgienne, Ferrandaise, Montbéliarde), which give Cold Milk. Use an empty bucket to collect milk, then wait for the cow's milking cooldown to expire before milking her again.
+  (Vosgienne, Ferrandaise, Montbéliarde), which give Alpine Milk. Use an empty bucket to collect milk, then wait for the cow's milking cooldown to expire before milking her again.
 - 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
   and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Bovines stop pushing each
   other when either is asleep. Feeding wakes a sleeping bovine.
@@ -83,7 +83,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 | 🥩 Raw Tough Beef | Slow-eating, low-hunger beef. Raw or cooked tough beef can be ground into patties. Creative menu only for now |
 | 🍔 Beef Patty | Standard-speed beef (raw or cooked) made by grinding tough beef |
 | ✨ Prime Beef | High-grade beef (raw or cooked). Cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Creative menu only for now |
-| 🥛 Cold Milk Bucket | Milk of the mixed cold cows. Drinks like vanilla milk and counts as milk for other mods (`c:buckets/milk` tag) |
+| 🥛 Alpine Milk Bucket | Milk of the mixed cold cows. Drinks like vanilla milk and counts as milk for other mods (`c:buckets/milk` tag) |
 | 🪣 Milk Can | Block that stores up to 8 buckets of one kind of milk. Pour with a milk bucket, draw with an empty bucket. Comparators read how full it is. Creative menu only for now |
 | 🐮 Leather Cattle Halter, Flat Nose Cattle Halter, Bull Ring | Cosmetic head accessories for tamed adult bovines |
 
