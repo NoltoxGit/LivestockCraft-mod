@@ -7,6 +7,48 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.51.3-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.2-alpha...v26.51.3-alpha) - 2026-12-17
+
+### ✨ Features
+
+- Let cold bovines walk on powder snow ([c655fe7](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c655fe72a430eed904674aaa855d77d94eb8252c))
+- Disable all pushing for sleeping bovines ([f9b7a8c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f9b7a8cdc195cbcff7cd318bba7bbfa199f64287))
+
+### 🐛 Bug fixes
+
+- Keep bovine accessories whole over thick coats ([4d3529a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4d3529a9abcdcbfec43cc9efd424392a5daf0e8d))
+- Expose cold and warm milk buckets to NeoForge fluid handlers ([aea4121](https://github.com/NoltoxGit/LivestockCraft-mod/commit/aea4121a01670e8168ce31f969c0ed9e39efbc1d))
+- Update comparators when a filled Milk Can is placed ([3e142b8](https://github.com/NoltoxGit/LivestockCraft-mod/commit/3e142b87e7bf75fe3a74626b06eab1d2fb5e7edc))
+- Fix Error Prone and NullAway build warnings ([0766a40](https://github.com/NoltoxGit/LivestockCraft-mod/commit/0766a407ce9ab132eb185519de054c0bc3a39ee2))
+- Expose the Meat Grinder to NeoForge item pipes ([c68efd4](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c68efd46a91ee4bd1f4bc7d53bd52c76f8a93a2f))
+- Shear bovines with any shears in c:tools/shear ([c10985a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c10985a20e124ca10c68dcb85037d797956db6a1))
+- Respect NeoForge mob griefing event when bovines graze ([f85843a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f85843a34be29eed9392b80567e55ebff86fe22e))
+
+### ⚡ Performance
+
+- Search for rain shelter less often while lying in the rain ([81afede](https://github.com/NoltoxGit/LivestockCraft-mod/commit/81afedeaf43ad2f8c249c626cdef8e7764a5c821))
+
+### 🌍 Translations
+
+- Rename the cold aurochs and Bos taurus to woolly ([faa8c62](https://github.com/NoltoxGit/LivestockCraft-mod/commit/faa8c622de2c1604fb3e84519aea78b224f98f5f))
+- Rename cold and warm milk to Alpine and Zebu milk ([3a4a72a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/3a4a72af32b827529cd48f945acc6c9fe0afdb8c))
+
+### 🔥 Removals
+
+- Remove unused yield multipliers and spawn egg overloads ([15a21f3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/15a21f35a595d6a3368291be7bd5cfc593412576))
+
+### 🪛 Build and dependencies
+
+- Replace deprecated configuration delegate in NeoForge build ([5e964a2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/5e964a2c8a085471af061490cb774147e9b990b7))
+
+### 👷 CI
+
+- Submit only bundled libraries to the dependency graph ([e150a75](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e150a75d1bcad7f8c033c984d7135025e24c5702))
+
+### 📝 Documentation
+
+- Document the cold line and the Milk Can in README ([d521a7c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d521a7c72f51b83e1ccdfe6c3350cf7870015ca3))
+- Align the cold breed order in README with the game ([6095121](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6095121c6f82a7b445fb0fab91f2f3ec57844393))
 ## [26.51.2-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.1-alpha...v26.51.2-alpha) - 2026-12-16
 
 ### ✨ Features
