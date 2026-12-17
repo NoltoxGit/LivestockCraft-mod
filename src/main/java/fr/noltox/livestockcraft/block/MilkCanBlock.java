@@ -161,16 +161,16 @@ public class MilkCanBlock extends BaseEntityBlock {
 		if (stack.is(Items.MILK_BUCKET)) {
 			return MilkType.VANILLA;
 		}
-		if (stack.is(ModItems.COLD_MILK_BUCKET.get())) {
+		if (stack.is(ModItems.ALPINE_MILK_BUCKET.get())) {
 			return MilkType.COLD;
 		}
-		return stack.is(ModItems.WARM_MILK_BUCKET.get()) ? MilkType.WARM : MilkType.EMPTY;
+		return stack.is(ModItems.ZEBU_MILK_BUCKET.get()) ? MilkType.WARM : MilkType.EMPTY;
 	}
 
 	private static Item bucketOf(MilkType milk) {
 		return switch (milk) {
-			case COLD -> ModItems.COLD_MILK_BUCKET.get();
-			case WARM -> ModItems.WARM_MILK_BUCKET.get();
+			case COLD -> ModItems.ALPINE_MILK_BUCKET.get();
+			case WARM -> ModItems.ZEBU_MILK_BUCKET.get();
 			case VANILLA -> Items.MILK_BUCKET;
 			case EMPTY -> Items.BUCKET;
 		};

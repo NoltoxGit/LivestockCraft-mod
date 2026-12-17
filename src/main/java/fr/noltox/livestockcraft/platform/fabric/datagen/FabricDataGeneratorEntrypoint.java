@@ -41,6 +41,7 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.ItemModelGenerators;
@@ -94,6 +95,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 
@@ -123,9 +125,9 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			getOrCreateTagBuilder(ModTags.BOVINE_WILD_BREEDING_FOOD).add(Items.WHEAT_SEEDS);
 			getOrCreateTagBuilder(ModTags.BOVINE_HEAD_ACCESSORIES).add(
 				ModItems.FLOWER_CROWN.get(),
-				ModItems.LEATHER_HALTER.get(),
-				ModItems.FLAT_NOSE_HALTER.get(),
-				ModItems.NOSE_RING.get(),
+				ModItems.LEATHER_CATTLE_HALTER.get(),
+				ModItems.FLAT_NOSE_CATTLE_HALTER.get(),
+				ModItems.BULL_RING.get(),
 				ModItems.COWBELL.get(),
 				ModItems.AWARD_ROSETTE.get()
 			);
@@ -137,7 +139,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			// The common milk tag of Fabric and NeoForge, so other mods accept our milk. Vanilla milk is listed too, so the
 			// cake keeps working even if a pack empties the loader's own entries.
 			getOrCreateTagBuilder(ModTags.MILK_BUCKETS)
-				.add(Items.MILK_BUCKET, ModItems.COLD_MILK_BUCKET.get(), ModItems.WARM_MILK_BUCKET.get());
+				.add(Items.MILK_BUCKET, ModItems.ALPINE_MILK_BUCKET.get(), ModItems.ZEBU_MILK_BUCKET.get());
 			getOrCreateTagBuilder(net.minecraft.tags.ItemTags.MEAT).add(
 				ModItems.TOUGH_BEEF.get(),
 				ModItems.COOKED_TOUGH_BEEF.get(),
@@ -379,11 +381,13 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 
 		@Override
 		public void generateItemModels(ItemModelGenerators generator) {
-			bovineSpawnEggModels(generator);
-			flatItem(generator, ModItems.BOVINE_PASSPORT.get(), "bovine/bovine_passport");
+			for (Supplier<Item> egg : ModItems.BOVINE_SPAWN_EGGS) {
+				flatItem(generator, egg.get(), "spawn_egg/" + BuiltInRegistries.ITEM.getKey(egg.get()).getPath());
+			}
+			flatItem(generator, ModItems.CATTLE_PASSPORT.get(), "bovine/cattle_passport");
 			flatItem(generator, ModItems.EXCELLENCE_POUCH.get(), "bovine/excellence_pouch");
-			flatItem(generator, ModItems.COLD_MILK_BUCKET.get(), "milk/cold_milk_bucket");
-			flatItem(generator, ModItems.WARM_MILK_BUCKET.get(), "milk/warm_milk_bucket");
+			flatItem(generator, ModItems.ALPINE_MILK_BUCKET.get(), "milk/alpine_milk_bucket");
+			flatItem(generator, ModItems.ZEBU_MILK_BUCKET.get(), "milk/zebu_milk_bucket");
 			bovineHornModel(generator);
 			flatItem(generator, ModItems.BULL_ROPE.get(), "bovine/bull_rope");
 			flatItem(generator, ModItems.MEAT_GRINDER.get(), "block/meat_grinder");
@@ -395,9 +399,9 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			flatItem(generator, ModItems.PRIME_BEEF.get(), "food/beef/prime_beef");
 			flatItem(generator, ModItems.COOKED_PRIME_BEEF.get(), "food/beef/cooked_prime_beef");
 			flatItem(generator, ModItems.FLOWER_CROWN.get(), "accessory/bovine/flower_crown");
-			flatItem(generator, ModItems.LEATHER_HALTER.get(), "accessory/bovine/leather_halter");
-			flatItem(generator, ModItems.FLAT_NOSE_HALTER.get(), "accessory/bovine/flat_nose_halter");
-			flatItem(generator, ModItems.NOSE_RING.get(), "accessory/bovine/nose_ring");
+			flatItem(generator, ModItems.LEATHER_CATTLE_HALTER.get(), "accessory/bovine/leather_cattle_halter");
+			flatItem(generator, ModItems.FLAT_NOSE_CATTLE_HALTER.get(), "accessory/bovine/flat_nose_cattle_halter");
+			flatItem(generator, ModItems.BULL_RING.get(), "accessory/bovine/bull_ring");
 			flatItem(generator, ModItems.COWBELL.get(), "accessory/bovine/cowbell");
 			flatItem(generator, ModItems.AWARD_ROSETTE.get(), "accessory/bovine/award_rosette");
 			flatItem(generator, ModItems.TRICOLOR_SASH.get(), "accessory/bovine/tricolor_sash");
@@ -453,36 +457,6 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 						JsonObject override = new JsonObject();
 						override.add("predicate", predicate);
 						override.addProperty("model", LivestockCraft.id("item/" + bands.get(i) + "_filled").toString());
-						overrides.add(override);
-					}
-					json.add("overrides", overrides);
-					return json;
-				}
-			);
-		}
-
-		private static void bovineSpawnEggModels(ItemModelGenerators generator) {
-			List<ModItems.SpawnEggVariant> variants = ModItems.BOVINE_SPAWN_EGG_VARIANTS;
-			for (ModItems.SpawnEggVariant entry : variants) {
-				ModelTemplates.FLAT_ITEM.create(
-					LivestockCraft.id("item/" + entry.variant() + "_spawn_egg"),
-					TextureMapping.layer0(LivestockCraft.id("item/spawn_egg/" + entry.texture() + "_spawn_egg")),
-					generator.output
-				);
-			}
-			ModelTemplates.FLAT_ITEM.create(
-				ModelLocationUtils.getModelLocation(ModItems.AUROCHS_SPAWN_EGG.get()),
-				TextureMapping.layer0(LivestockCraft.id("item/spawn_egg/aurochs_wild_spawn_egg")),
-				generator.output,
-				(modelLocation, textures) -> {
-					JsonObject json = ModelTemplates.FLAT_ITEM.createBaseTemplate(modelLocation, textures);
-					JsonArray overrides = new JsonArray();
-					for (int i = 0; i < variants.size(); i++) {
-						JsonObject predicate = new JsonObject();
-						predicate.addProperty("custom_model_data", i + 1);
-						JsonObject override = new JsonObject();
-						override.add("predicate", predicate);
-						override.addProperty("model", LivestockCraft.id("item/" + variants.get(i).variant() + "_spawn_egg").toString());
 						overrides.add(override);
 					}
 					json.add("overrides", overrides);

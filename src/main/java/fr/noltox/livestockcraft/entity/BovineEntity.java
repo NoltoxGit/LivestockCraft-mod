@@ -979,7 +979,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 		milkReadyAt = gameTime + (long) LivestockCraft.config().milkCooldownSeconds() * SharedConstants.TICKS_PER_SECOND;
 		playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
-		return getClimate() == Climate.COLD ? ModItems.COLD_MILK_BUCKET.get() : Items.MILK_BUCKET;
+		return getClimate() == Climate.COLD ? ModItems.ALPINE_MILK_BUCKET.get() : Items.MILK_BUCKET;
 	}
 
 	// --- Accessories ---
