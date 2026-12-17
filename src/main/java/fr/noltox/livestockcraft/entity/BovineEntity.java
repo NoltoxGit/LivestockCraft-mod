@@ -516,6 +516,11 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 			if (isInRodeo() && onGround() && tickCount % 6 == 0) {
 				raiseBodyDust();
 			}
+			if (isDancing() && tickCount % SharedConstants.TICKS_PER_SECOND == 0) {
+				// As the jukebox: one note a second, whose x speed is the note color.
+				level().addParticle(ParticleTypes.NOTE, getRandomX(0.5), getY() + getBbHeight() + 0.2, getRandomZ(0.5),
+					random.nextInt(4) / 24.0, 0.0, 0.0);
+			}
 		} else if (isInRodeo() && isNoAi()) {
 			// NoAI stops customServerAiStep, including the ride timer and dismount checks.
 			rodeo.cancel(true);
