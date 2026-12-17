@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "livestockcraft:item/spawn_egg/aurochs_spawn_egg"
+    "layer0": "livestockcraft:item/spawn_egg/tamed_aurochs_spawn_egg"
   }
 }

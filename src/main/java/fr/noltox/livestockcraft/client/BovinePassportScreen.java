@@ -52,7 +52,7 @@ public class BovinePassportScreen extends Screen {
 	private final BovineEntity bovine;
 
 	public BovinePassportScreen(BovineEntity bovine) {
-		super(Component.translatable("item.livestockcraft.bovine_passport"));
+		super(Component.translatable("item.livestockcraft.cattle_passport"));
 		this.bovine = bovine;
 	}
 

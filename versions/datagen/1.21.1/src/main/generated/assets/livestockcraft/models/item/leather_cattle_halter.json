@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "livestockcraft:item/accessory/bovine/leather_cattle_halter"
+  }
+}

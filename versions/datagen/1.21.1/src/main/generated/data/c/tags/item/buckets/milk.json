@@ -1,7 +1,7 @@
 {
   "values": [
     "minecraft:milk_bucket",
-    "livestockcraft:cold_milk_bucket",
-    "livestockcraft:warm_milk_bucket"
+    "livestockcraft:alpine_milk_bucket",
+    "livestockcraft:zebu_milk_bucket"
   ]
 }

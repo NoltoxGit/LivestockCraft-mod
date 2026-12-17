@@ -17,9 +17,11 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -72,13 +74,8 @@ class ResourceValidationTest {
 	}
 
 	@Test
-	void savedCalfEggsKeepTheirTranslatedNames() throws IOException {
-		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
-		for (String breed : List.of("aurochs", "tamed_aurochs", "bos_taurus", "aberdeenshire_hummlies",
-			"angus_doddie", "black_angus")) {
-			String key = "item.livestockcraft." + breed + "_calf_spawn_egg";
-			assertTrue(english.has(key), "Missing item name stored in older worlds: " + key);
-		}
+	void itemAndBlockIdsMatchTheirEnglishNames() throws IOException {
+		assertEquals(List.of(), itemIdErrors());
 	}
 
 	@Test
@@ -171,6 +168,33 @@ class ResourceValidationTest {
 			}
 			if (!extra.isEmpty()) {
 				errors.add(file.getFileName() + " has keys that en_us.json does not have: " + extra);
+			}
+		}
+		return errors;
+	}
+
+	/**
+	 * An item or block id is its English name in snake case, e.g. {@code bull_ring} for "Bull Ring". Like vanilla
+	 * ({@code beef} is "Raw Beef"), the id of a raw food leaves out "raw".
+	 */
+	private static List<String> itemIdErrors() throws IOException {
+		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
+		List<String> errors = new ArrayList<>();
+		for (Map.Entry<String, JsonElement> entry : english.entrySet()) {
+			String key = entry.getKey();
+			if (key.startsWith("item." + NAMESPACE + ".") || key.startsWith("block." + NAMESPACE + ".")) {
+				String expected = Normalizer.normalize(entry.getValue().getAsString(), Normalizer.Form.NFD)
+					.replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceFirst("^raw_", "");
+				if (!key.endsWith("." + expected)) {
+					errors.add(key + " should be named " + expected);
+				}
+			}
+		}
+		// An item without a name would escape the check above. The filled Milk Cans are extra models of milk_can.
+		for (String item : names(GENERATED_ASSETS.resolve("models/item"), ".json")) {
+			if (!item.endsWith("_filled") && !english.has("item." + NAMESPACE + "." + item)
+				&& !english.has("block." + NAMESPACE + "." + item)) {
+				errors.add("en_us.json is missing the name of item " + item);
 			}
 		}
 		return errors;
@@ -457,7 +481,7 @@ class ResourceValidationTest {
 		JsonObject cake = jsonObject(GENERATED.resolve("data/livestockcraft/recipe/cake.json"));
 		assertEquals("c:buckets/milk", cake.getAsJsonObject("key").getAsJsonObject("A").get("tag").getAsString());
 		String milk = jsonObject(GENERATED.resolve("data/c/tags/item/buckets/milk.json")).get("values").toString();
-		for (String bucket : List.of("minecraft:milk_bucket", "livestockcraft:cold_milk_bucket", "livestockcraft:warm_milk_bucket")) {
+		for (String bucket : List.of("minecraft:milk_bucket", "livestockcraft:alpine_milk_bucket", "livestockcraft:zebu_milk_bucket")) {
 			assertTrue(milk.contains('"' + bucket + '"'), bucket + " missing from c:buckets/milk");
 		}
 	}

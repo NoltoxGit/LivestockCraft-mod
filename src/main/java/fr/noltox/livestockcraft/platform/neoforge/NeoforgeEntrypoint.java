@@ -33,7 +33,7 @@ public class NeoforgeEntrypoint {
 	private static void registerMilkFluid(RegisterCapabilitiesEvent event) {
 		if (NeoForgeMod.MILK.isBound()) {
 			event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new FluidBucketWrapper(stack),
-				ModItems.COLD_MILK_BUCKET.get(), ModItems.WARM_MILK_BUCKET.get());
+				ModItems.ALPINE_MILK_BUCKET.get(), ModItems.ZEBU_MILK_BUCKET.get());
 		}
 	}
 }
