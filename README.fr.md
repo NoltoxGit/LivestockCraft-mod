@@ -51,7 +51,7 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 
 - 🌍 **Apparaît à côté des vaches vanilla**, à une fréquence configurable.
 - ❄️ **Lignée froide** : dans les biomes enneigés et montagneux, les bovins apparaissent en aurochs
-  froids, marchent sur la neige poudreuse comme les chèvres et transmettent leur climat à leurs veaux.
+  laineux, marchent sur la neige poudreuse comme les chèvres et transmettent leur climat à leurs veaux.
   Les races froides à viande ont un pelage : tondez-le avec n'importe quelles cisailles pour obtenir
   1 à 3 laines marron. Il repousse quand elles broutent.
 - ⚔️ **Sauvage et fier** : en Normal ou Difficile, un adulte sauvage charge celui qui le frappe. En Facile

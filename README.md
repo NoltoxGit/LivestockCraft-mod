@@ -48,7 +48,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 **The aurochs**, the wild ancestor of cattle:
 
 - 🌍 **Spawns next to vanilla cows**, at a configurable rate.
-- ❄️ **Cold line**: in snowy and mountain biomes, bovines spawn as cold aurochs, walk on powder snow
+- ❄️ **Cold line**: in snowy and mountain biomes, bovines spawn as woolly aurochs, walk on powder snow
   like goats and pass their climate on to their calves. Cold beef breeds grow a coat: shear it with
   any shears for 1 to 3 brown wool. It grows back when they graze.
 - ⚔️ **Wild and proud**: on Normal or Hard, a wild adult charges whoever hurts it. On Easy or Peaceful,
