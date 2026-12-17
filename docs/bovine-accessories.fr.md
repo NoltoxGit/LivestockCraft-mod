@@ -67,7 +67,7 @@ Le plus simple pour avoir le bon squelette est de partir de la vache elle-même.
   le plus proche : il se déplace et s'étire comme ce cube sur la race portée (par exemple le poitrail plus
   profond du Black Angus). Collez donc vos cubes contre le corps de la vache : un cube loin de tout
   cube de la vache ne s'adapte pas. Un cube tourné se déplace sans s'étirer.
-- **Les poils sont gérés.** Sur une race à poils (Highland, aurochs froid...), l'accessoire passe
+- **Les poils sont gérés.** Sur une race à poils (Highland, aurochs laineux...), l'accessoire passe
   par-dessus tous les cubes de la même partie du corps qu'il touche : un pelage gonflé autour de la
   peau, ou une touffe sur la tête. Une nouvelle race n'a besoin d'aucun code pour ça : modélisez son
   pelage avec des cubes autour de la peau. Le test unitaire `AccessoryFitTest` vérifie chaque race
