@@ -7,10 +7,12 @@ platform {
 	loader = "neoforge"
 	dependencies {
 		required("minecraft") {
-			forgeLikeVersionRange = prop("deps.minecraft")
+			// Brackets make it a hard requirement: a bare version is only a recommendation.
+			forgeLikeVersionRange = "[${prop("deps.minecraft")}]"
 		}
 		required("neoforge") {
-			forgeLikeVersionRange.set("[${prop("deps.neoforge")},)")
+			// deps.neoforge is the oldest supported build, so modpacks on older 21.1.x releases still load the mod.
+			forgeLikeVersionRange.set("[${prop("deps.neoforge")},21.2)")
 		}
 		required("geckolib") {
 			slug("geckolib")
