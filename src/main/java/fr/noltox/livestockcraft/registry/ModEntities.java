@@ -45,11 +45,13 @@ public final class ModEntities {
 		//    creatures; we add the bovine next to the cow in every biome that spawns cows, so modded
 		//    biomes are covered too. Used both when chunks are generated and by the periodic spawner.
 		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.COW, ModEntities::cowAndBovineSpawns);
-		// 3. Cold biomes without cows (snowy plains, grove, snowy slopes...) get bovines too, as the cow would have.
-		int coldWeight = LivestockCraft.config().bovineSpawnWeight(VANILLA_COW_WEIGHT);
-		if (coldWeight > 0) {
-			LivestockCraft.xplat().addCreatureSpawn(ModTags.SPAWNS_COLD_BOVINES, EntityType.COW,
-				() -> new SpawnerData(BOVINE.get(), coldWeight, VANILLA_COW_GROUP_SIZE, VANILLA_COW_GROUP_SIZE));
+		// 3. Cold and warm biomes without cows get bovines too, as the cow would have.
+		int extraWeight = LivestockCraft.config().bovineSpawnWeight(VANILLA_COW_WEIGHT);
+		if (extraWeight > 0) {
+			for (var biomes : List.of(ModTags.SPAWNS_COLD_BOVINES, ModTags.SPAWNS_WARM_BOVINES)) {
+				LivestockCraft.xplat().addCreatureSpawn(biomes, EntityType.COW,
+					() -> new SpawnerData(BOVINE.get(), extraWeight, VANILLA_COW_GROUP_SIZE, VANILLA_COW_GROUP_SIZE));
+			}
 		}
 	}
 
