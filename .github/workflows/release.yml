@@ -23,7 +23,7 @@ on:
         description: "Release channel"
         type: choice
         options: [ alpha, beta, release ]
-        default: alpha
+        default: beta
       dry-run:
         description: "Dry run (compute version, changelog and build only)"
         type: boolean
