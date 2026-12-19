@@ -28,7 +28,7 @@
 </div>
 
 > [!WARNING]
-> **Early alpha.** The temperate and cold lines are playable up to 100%. The warm line is planned.
+> **Early alpha.** Temperate, cold and warm lines all reach 100%.
 > Expect changes between versions and keep backups of your worlds.
 
 ## 🐂 About
@@ -48,6 +48,8 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 **The aurochs**, the wild ancestor of cattle:
 
 - 🌍 **Spawns next to vanilla cows**, at a configurable rate.
+- **Warm line**: humped aurochs spawn in savannas, jungles, swamps, mangrove swamps, deserts and
+  badlands. Adult Red Sindhi, Sahiwal and Australian Milking Zebu cows give Zebu Milk.
 - ❄️ **Cold line**: in snowy and mountain biomes, bovines spawn as woolly aurochs, walk on powder snow
   like goats and pass their climate on to their calves. Cold beef breeds grow a coat: shear it with
   any shears for 1 to 3 brown wool. It grows back when they graze.
@@ -83,6 +85,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 | 🥩 Raw Tough Beef | Slow-eating, low-hunger beef. Raw or cooked tough beef can be ground into patties. Creative menu only for now |
 | 🍔 Beef Patty | Standard-speed beef (raw or cooked) made by grinding tough beef |
 | ✨ Prime Beef | High-grade beef (raw or cooked). Cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Creative menu only for now |
+| 🥛 Zebu Milk Bucket | Milk of warm dairy cows from 50% domestication. Compatible with milk cans and dispensers |
 | 🥛 Alpine Milk Bucket | Milk of the mixed cold cows. Drinks like vanilla milk and counts as milk for other mods (`c:buckets/milk` tag) |
 | 🪣 Milk Can | Block that stores up to 8 buckets of one kind of milk. Pour with a milk bucket, draw with an empty bucket. Comparators read how full it is. Creative menu only for now |
 | 🐮 Leather Cattle Halter, Flat Nose Cattle Halter, Bull Ring | Cosmetic head accessories for tamed adult bovines |
@@ -125,12 +128,12 @@ depend on climate and the type of production.
 | Temperate | Dairy | Pie Noir | Prim'Holstein | Holstein |
 | Cold | Beef | Highland | Galloway | Shorthorn |
 | Cold | Dairy | Vosgienne (dual-purpose) | Ferrandaise | Montbéliarde (dual-purpose) |
-| Warm | Beef | Watusi | Afrikaner | Ndama |
+| Warm | Beef | Watusi | Afrikaner | N'Dama |
 | Warm | Dairy | Red Sindhi | Sahiwal | Australian Milking Zebu (AMZ) |
 
 The original progression diagram labels the 50% temperate beef stage Buchan Humlie. The game
 calls this stage Aberdeenshire Hummlies. In the current playable dairy line, Holstein is at 75%
-and Prim'Holstein is at 100%. The warm line is planned.
+and Prim'Holstein is at 100%.
 
 ## 🗺️ Roadmap
 
@@ -141,7 +144,7 @@ and Prim'Holstein is at 100%. The warm line is planned.
 - [x] Temperate beef and dairy lines selected by the parents' breeding feed
 - [x] Milking for the three temperate dairy breeds
 - [x] Cold cattle lines in snowy and mountain biomes
-- [ ] Warm cattle lines
+- [x] Warm cattle lines and Zebu Milk
 - [ ] Quality Milk, an infinite milk with a cooldown
 - [ ] More animals
 

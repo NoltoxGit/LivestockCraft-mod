@@ -28,8 +28,8 @@
 </div>
 
 > [!WARNING]
-> **Alpha précoce.** Les lignées tempérées et froides sont jouables jusqu'à 100 %. La lignée des
-> climats chauds est prévue. Attendez-vous à des changements entre les versions et sauvegardez
+> **Alpha précoce.** Les lignées tempérées, froides et chaudes atteignent toutes 100 %.
+> Attendez-vous à des changements entre les versions et sauvegardez
 > vos mondes.
 
 ## 🐂 Présentation
@@ -50,6 +50,8 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 **L'aurochs**, l'ancêtre sauvage des bovins :
 
 - 🌍 **Apparaît à côté des vaches vanilla**, à une fréquence configurable.
+- **Lignée chaude** : les aurochs bossus apparaissent dans les savanes, jungles, marais, mangroves,
+  déserts et badlands. Les Sindhi rouges, Sahiwal et Zébus laitiers australiens adultes donnent du lait de zébu.
 - ❄️ **Lignée froide** : dans les biomes enneigés et montagneux, les bovins apparaissent en aurochs
   laineux, marchent sur la neige poudreuse comme les chèvres et transmettent leur climat à leurs veaux.
   Les races froides à viande ont un pelage : tondez-le avec n'importe quelles cisailles pour obtenir
@@ -87,6 +89,7 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 | 🥩 Viande de bœuf coriace crue | Viande lente à manger et peu nourrissante. Le hachoir transforme la viande coriace crue ou cuite en steak haché. Menu créatif seulement pour l'instant |
 | 🍔 Steak haché | Viande à vitesse normale (cru ou cuit) obtenue en hachant la viande coriace |
 | ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite). Cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération. Menu créatif seulement pour l'instant |
+| 🥛 Seau de lait de zébu | Lait des races laitières chaudes dès 50 % de domestication. Compatible avec les bidons et les distributeurs |
 | 🥛 Seau de lait d'alpage | Lait des vaches mixtes froides. Se boit comme le lait vanilla et compte comme du lait pour les autres mods (tag `c:buckets/milk`) |
 | 🪣 Cruche de lait | Bloc qui stocke jusqu'à 8 seaux d'un même lait. Versez avec un seau de lait, puisez avec un seau vide. Les comparateurs lisent son remplissage. Menu créatif seulement pour l'instant |
 | 🐮 Licol en cuir, Licol à nez plat, Anneau nasal | Accessoires cosmétiques de tête pour les bovins adultes apprivoisés |
@@ -133,12 +136,12 @@ déterminent les races prévues pour les paliers suivants.
 | Tempéré | Laitière | Pie noir | Prim'Holstein | Holstein |
 | Froid | À viande | Highland | Galloway | Shorthorn |
 | Froid | Laitière | Vosgienne (mixte) | Ferrandaise | Montbéliarde (mixte) |
-| Chaud | À viande | Watusi | Afrikaner | Ndama |
+| Chaud | À viande | Watusi | Afrikaner | N’Dama |
 | Chaud | Laitière | Sindhi rouge | Sahiwal | Zébu laitier australien (AMZ) |
 
 Le schéma de progression d'origine appelle le palier à viande tempéré de 50 % « Buchan Humlie ».
 Dans le jeu, ce palier s'appelle « Aberdeenshire Hummlies ». Dans la lignée laitière actuellement
-jouable, Holstein est à 75 % et Prim'Holstein à 100 %. La lignée chaude est prévue.
+jouable, Holstein est à 75 % et Prim'Holstein à 100 %.
 
 ## 🗺️ Feuille de route
 
@@ -149,7 +152,7 @@ jouable, Holstein est à 75 % et Prim'Holstein à 100 %. La lignée chaude est p
 - [x] Lignées tempérées à viande et laitière choisies d'après les aliments qui déclenchent la reproduction
 - [x] Traite des trois races laitières tempérées
 - [x] Lignées bovines froides dans les biomes enneigés et montagneux
-- [ ] Lignées bovines des climats chauds
+- [x] Lignées bovines des climats chauds et lait de zébu
 - [ ] Lait de qualité, à traite infinie avec un temps de recharge
 - [ ] D'autres animaux
 
