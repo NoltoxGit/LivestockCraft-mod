@@ -28,7 +28,7 @@
 </div>
 
 > [!WARNING]
-> **Early alpha.** Temperate, cold and warm lines all reach 100%.
+> **Beta.** Temperate, cold and warm lines all reach 100%.
 > Expect changes between versions and keep backups of your worlds.
 
 ## 🐂 About
@@ -164,16 +164,16 @@ mod is missing or too old.
 
 | Mod | Status | Minimum version |
 | --- | ------ | --------------- |
-| [NeoForge](https://neoforged.net/) | Required | 21.1.267 |
-| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Required | 4.9.4 |
+| [NeoForge](https://neoforged.net/) | Required | 21.1.150 |
+| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Required | 4.8 |
 
 ### Fabric
 
 | Mod | Status | Minimum version |
 | --- | ------ | --------------- |
-| [Fabric Loader](https://fabricmc.net/use/) | Required | 0.20.1 |
-| [Fabric API](https://modrinth.com/mod/fabric-api) | Required | 0.116.18+1.21.1 |
-| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Required | 4.9.4 |
+| [Fabric Loader](https://fabricmc.net/use/) | Required | 0.17.0 |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | Required | 0.116.4+1.21.1 |
+| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Required | 4.8 |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | Optional (mod list and config screen) | any |
 
 > [!NOTE]
