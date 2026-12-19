@@ -114,6 +114,16 @@ class ResourceValidationTest {
 	}
 
 	@Test
+	void humpsFollowTheBodyWithoutChangingItsAccessoryFit() throws IOException {
+		Path models = ASSETS.resolve("geo/entity/bovine");
+		for (var path : List.of(BuiltinPathRegistry.AMZ, BuiltinPathRegistry.NDAMA)) {
+			for (String skin : path.skinIds()) {
+				assertEquals("body", boneParents(models.resolve(skin + ".geo.json")).get("hump"), skin);
+			}
+		}
+	}
+
+	@Test
 	void itemModelTexturesExistAndEveryItemTextureIsUsed() throws IOException {
 		assertEquals(List.of(), itemModelErrors());
 	}

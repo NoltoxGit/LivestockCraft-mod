@@ -118,11 +118,29 @@ class DefinitionsTest {
 	}
 
 	@Test
-	void legacyWarmClimateLoadsAsTemperate() {
-		assertEquals(Climate.TEMPERATE, Climate.fromSaved("warm"));
+	void savedClimatesRoundTripAndMissingClimateDefaultsToTemperate() {
+		assertEquals(Climate.WARM, Climate.fromSaved("warm"));
 		assertEquals(Climate.TEMPERATE, Climate.fromSaved(""));
 		assertEquals(Climate.TEMPERATE, Climate.fromSaved("temperate"));
 		assertEquals(Climate.COLD, Climate.fromSaved("cold"));
+	}
+
+	@Test
+	void warmCalvesFollowTheTwoPouchRuleAndKeepTheirClimate() {
+		assertEquals(BuiltinPathRegistry.NDAMA, BuiltinPathRegistry.line(Climate.WARM, true, true));
+		assertEquals(BuiltinPathRegistry.AMZ, BuiltinPathRegistry.line(Climate.WARM, false, false));
+		assertEquals(BuiltinPathRegistry.AMZ, BuiltinPathRegistry.line(Climate.WARM, true, false));
+		assertEquals(BuiltinPathRegistry.AMZ, BuiltinPathRegistry.line(Climate.WARM, false, true));
+		assertEquals(Family.BEEF, BuiltinPathRegistry.NDAMA.family());
+		assertEquals(Family.YIELD, BuiltinPathRegistry.AMZ.family());
+		assertEquals("humped_aurochs", BovineDomestication.skinId(Climate.WARM, null, false, 0));
+		assertEquals("humped_aurochs_tame", BovineDomestication.skinId(Climate.WARM, null, true, 1));
+		assertEquals("humped_aurochs_baby", BovineDomestication.calfSkinId("humped_aurochs_tame"));
+		assertEquals(List.of("humped_aurochs", "humped_aurochs_tame", "humped_bos_taurus", "watusi", "afrikaner", "ndama"),
+			BuiltinPathRegistry.NDAMA.skinIds());
+		assertEquals(List.of("humped_aurochs", "humped_aurochs_tame", "humped_bos_taurus", "red_sindhi", "sahiwal", "amz"),
+			BuiltinPathRegistry.AMZ.skinIds());
+		assertFalse(BovineDomestication.canBeSheared(BuiltinPathRegistry.NDAMA, 5));
 	}
 
 	@Test

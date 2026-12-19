@@ -163,6 +163,9 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.add(ModBlocks.MEAT_GRINDER.get(), ModBlocks.MILK_CAN.get());
 			getOrCreateTagBuilder(ModTags.COLD_BOVINES_SPAWNABLE_ON)
 				.add(Blocks.SNOW_BLOCK, Blocks.SNOW);
+			getOrCreateTagBuilder(ModTags.WARM_BOVINES_SPAWNABLE_ON)
+				.add(Blocks.SAND, Blocks.RED_SAND, Blocks.MUD)
+				.forceAddTag(net.minecraft.tags.BlockTags.TERRACOTTA);
 		}
 	}
 
@@ -172,7 +175,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			super(output, Registries.BIOME, registries);
 		}
 
-		/** Cold and mountain biomes with grass or snow ground, where bovines spawn as the cold line. */
+		/** Biome groups for climate-specific bovine spawns. */
 		@Override
 		protected void addTags(HolderLookup.Provider registries) {
 			getOrCreateTagBuilder(ModTags.SPAWNS_COLD_BOVINES).add(
@@ -185,6 +188,20 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				Biomes.SNOWY_SLOPES,
 				Biomes.MEADOW,
 				Biomes.WINDSWEPT_HILLS
+			);
+			getOrCreateTagBuilder(ModTags.SPAWNS_WARM_BOVINES).add(
+				Biomes.SAVANNA,
+				Biomes.SAVANNA_PLATEAU,
+				Biomes.WINDSWEPT_SAVANNA,
+				Biomes.JUNGLE,
+				Biomes.SPARSE_JUNGLE,
+				Biomes.BAMBOO_JUNGLE,
+				Biomes.SWAMP,
+				Biomes.MANGROVE_SWAMP,
+				Biomes.DESERT,
+				Biomes.BADLANDS,
+				Biomes.ERODED_BADLANDS,
+				Biomes.WOODED_BADLANDS
 			);
 		}
 	}

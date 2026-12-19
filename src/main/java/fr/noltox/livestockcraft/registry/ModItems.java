@@ -33,6 +33,7 @@ public final class ModItems {
 
 	/** Index of the wild cold Aurochs egg in {@link #BOVINE_SPAWN_EGGS}; the other cold eggs follow it. */
 	private static final int FIRST_COLD_EGG = 9;
+	private static final int FIRST_WARM_EGG = 18;
 	/** Number of breeds of a line after Bos taurus. */
 	private static final int LINE_BREEDS = 3;
 
@@ -61,7 +62,16 @@ public final class ModItems {
 		spawnEgg("shorthorn", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.SHORTHORN, Climate.COLD),
 		spawnEgg("vosgienne", BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, BuiltinPathRegistry.MONTBELIARDE, Climate.COLD),
 		spawnEgg("ferrandaise", BovineDomestication.ANGUS_DODDIE_STAGE, BuiltinPathRegistry.MONTBELIARDE, Climate.COLD),
-		spawnEgg("montbeliarde", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.MONTBELIARDE, Climate.COLD)
+		spawnEgg("montbeliarde", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.MONTBELIARDE, Climate.COLD),
+		spawnEgg("wild_humped_aurochs", 0, null, Climate.WARM),
+		spawnEgg("tamed_humped_aurochs", 1, null, Climate.WARM),
+		spawnEgg("humped_bos_taurus", BovineDomestication.BOS_TAURUS_STAGE, BuiltinPathRegistry.AMZ, Climate.WARM),
+		spawnEgg("watusi", BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, BuiltinPathRegistry.NDAMA, Climate.WARM),
+		spawnEgg("afrikaner", BovineDomestication.ANGUS_DODDIE_STAGE, BuiltinPathRegistry.NDAMA, Climate.WARM),
+		spawnEgg("n_dama", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.NDAMA, Climate.WARM),
+		spawnEgg("red_sindhi", BovineDomestication.ABERDEENSHIRE_HUMMLIES_STAGE, BuiltinPathRegistry.AMZ, Climate.WARM),
+		spawnEgg("sahiwal", BovineDomestication.ANGUS_DODDIE_STAGE, BuiltinPathRegistry.AMZ, Climate.WARM),
+		spawnEgg("australian_milking_zebu", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.AMZ, Climate.WARM)
 	);
 
 	/** Right-click a bovine to read its passport. */
@@ -169,7 +179,12 @@ public final class ModItems {
 		boolean beef = beefPath.equals(path);
 		// Each climate lists its beef breeds before its dairy or mixed ones.
 		boolean secondLine = eggStage > BovineDomestication.BOS_TAURUS_STAGE && !beef;
-		int index = (climate == Climate.COLD ? FIRST_COLD_EGG : 0) + eggStage + (secondLine ? LINE_BREEDS : 0);
+		int firstEgg = switch (climate) {
+			case TEMPERATE -> 0;
+			case COLD -> FIRST_COLD_EGG;
+			case WARM -> FIRST_WARM_EGG;
+		};
+		int index = firstEgg + eggStage + (secondLine ? LINE_BREEDS : 0);
 		ItemStack stack = new ItemStack(BOVINE_SPAWN_EGGS.get(index).get());
 		// Both lines share the Bos taurus egg, which spawns the dairy or mixed one: a picked beef one keeps its line.
 		if (eggStage == BovineDomestication.BOS_TAURUS_STAGE && beef) {

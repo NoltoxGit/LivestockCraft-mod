@@ -41,6 +41,14 @@ public final class ModTags {
 	public static final TagKey<Block> COLD_BOVINES_SPAWNABLE_ON =
 		TagKey.create(Registries.BLOCK, LivestockCraft.id("cold_bovines_spawnable_on"));
 
+	/** Biomes where wild humped aurochs spawn. */
+	public static final TagKey<Biome> SPAWNS_WARM_BOVINES =
+		TagKey.create(Registries.BIOME, LivestockCraft.id("spawns_warm_bovines"));
+
+	/** Extra ground allowed only in warm biomes. */
+	public static final TagKey<Block> WARM_BOVINES_SPAWNABLE_ON =
+		TagKey.create(Registries.BLOCK, LivestockCraft.id("warm_bovines_spawnable_on"));
+
 	private ModTags() {
 	}
 }

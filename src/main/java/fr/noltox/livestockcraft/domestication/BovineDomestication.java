@@ -21,14 +21,10 @@ public final class BovineDomestication {
 	 * its breed path from {@link #BOS_TAURUS_STAGE} onward (clamped to the last stage).
 	 */
 	public static String skinId(Climate climate, @Nullable BreedPath path, boolean tamed, int stage) {
-		boolean cold = climate == Climate.COLD;
-		if (!tamed) {
-			return cold ? "aurochs_cold" : "aurochs";
-		}
-		if (path != null && stage >= BOS_TAURUS_STAGE) {
+		if (tamed && path != null && stage >= BOS_TAURUS_STAGE) {
 			return path.skinId(Math.min(stage, STAGE_THRESHOLDS.size() - 1));
 		}
-		return cold ? "aurochs_tame_cold" : "aurochs_tame";
+		return BuiltinPathRegistry.line(climate, false, false).skinId(tamed ? 1 : 0);
 	}
 
 	/** Skin id of the calf of an adult skin. A tamed Aurochs calf looks like a wild one. */

@@ -30,10 +30,22 @@ public final class BuiltinPathRegistry implements PathRegistry {
 		List.of("aurochs_cold", "aurochs_tame_cold", "bos_taurus_cold", "vosgienne", "ferrandaise", "montbeliarde")
 	);
 
+	public static final BreedPath NDAMA = new BreedPath(
+		"ndama",
+		Family.BEEF,
+		List.of("humped_aurochs", "humped_aurochs_tame", "humped_bos_taurus", "watusi", "afrikaner", "ndama")
+	);
+
+	public static final BreedPath AMZ = new BreedPath(
+		"amz",
+		Family.YIELD,
+		List.of("humped_aurochs", "humped_aurochs_tame", "humped_bos_taurus", "red_sindhi", "sahiwal", "amz")
+	);
+
 	public static final BuiltinPathRegistry INSTANCE = new BuiltinPathRegistry();
 
 	/** The temperate paths come first, so they stay the defaults of their family. */
-	private static final List<BreedPath> PATHS = List.of(BLACK_ANGUS, PRIM_HOLSTEIN, SHORTHORN, MONTBELIARDE);
+	private static final List<BreedPath> PATHS = List.of(BLACK_ANGUS, PRIM_HOLSTEIN, SHORTHORN, MONTBELIARDE, NDAMA, AMZ);
 
 	private BuiltinPathRegistry() {
 	}
@@ -41,10 +53,11 @@ public final class BuiltinPathRegistry implements PathRegistry {
 	/** Line of a calf of {@code climate}: both parents must enter love mode with an Excellence Pouch to select beef. */
 	public static BreedPath line(Climate climate, boolean firstPouch, boolean secondPouch) {
 		boolean beef = firstPouch && secondPouch;
-		if (climate == Climate.COLD) {
-			return beef ? SHORTHORN : MONTBELIARDE;
-		}
-		return beef ? BLACK_ANGUS : PRIM_HOLSTEIN;
+		return switch (climate) {
+			case COLD -> beef ? SHORTHORN : MONTBELIARDE;
+			case WARM -> beef ? NDAMA : AMZ;
+			case TEMPERATE -> beef ? BLACK_ANGUS : PRIM_HOLSTEIN;
+		};
 	}
 
 	@Override

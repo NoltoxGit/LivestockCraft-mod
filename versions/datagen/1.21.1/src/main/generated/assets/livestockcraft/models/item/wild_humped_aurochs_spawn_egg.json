@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "livestockcraft:item/spawn_egg/wild_humped_aurochs_spawn_egg"
+  }
+}

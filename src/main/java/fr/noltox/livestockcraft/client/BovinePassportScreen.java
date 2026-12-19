@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.entity.BovineEntity;
 import fr.noltox.livestockcraft.rodeo.RodeoMath;
@@ -84,7 +85,7 @@ public class BovinePassportScreen extends Screen {
 		if (bovine.isTamed() && bovine.getStage() >= BovineDomestication.BOS_TAURUS_STAGE) {
 			if (bovine.getFamily().orElse(null) == Family.BEEF) {
 				lineage = BEEF_LINE;
-			} else if (bovine.isPrimHolsteinLine()) {
+			} else if (bovine.getClimate() != Climate.COLD) {
 				lineage = DAIRY_LINE;
 			}
 		}

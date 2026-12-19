@@ -7,7 +7,7 @@ import java.util.Optional;
 public enum Climate {
 	/** Default climate: the original Aurochs line. */
 	TEMPERATE,
-	/** Reserved for the future warm line: never assigned yet. */
+	/** Warm biomes, including deserts and badlands. */
 	WARM,
 	/** Cold and mountain biomes. */
 	COLD;
@@ -32,10 +32,6 @@ public enum Climate {
 
 	/** Climate of a saved animal. Unknown or missing ids load as {@link #TEMPERATE}. */
 	public static Climate fromSaved(String id) {
-		// shortcut: saved "warm" predates TEMPERATE (every bovine was temperate), remove when the warm line ships.
-		if (WARM.id().equals(id)) {
-			return TEMPERATE;
-		}
 		return byId(id).orElse(TEMPERATE);
 	}
 }

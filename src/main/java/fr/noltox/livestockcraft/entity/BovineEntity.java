@@ -969,7 +969,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 
 	/**
 	 * Server only: milks this bovine if it can be milked and its cooldown is over, and returns the milk bucket to give,
-	 * or {@code null}. Cold cows give cold milk.
+	 * or {@code null}. The climate determines the milk type.
 	 */
 	@Nullable
 	public Item tryMilk() {
@@ -979,7 +979,11 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 		milkReadyAt = gameTime + (long) LivestockCraft.config().milkCooldownSeconds() * SharedConstants.TICKS_PER_SECOND;
 		playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
-		return getClimate() == Climate.COLD ? ModItems.ALPINE_MILK_BUCKET.get() : Items.MILK_BUCKET;
+		return switch (getClimate()) {
+			case COLD -> ModItems.ALPINE_MILK_BUCKET.get();
+			case WARM -> ModItems.ZEBU_MILK_BUCKET.get();
+			case TEMPERATE -> Items.MILK_BUCKET;
+		};
 	}
 
 	// --- Accessories ---
@@ -1120,21 +1124,32 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		super.resetLove();
 	}
 
-	/** Spawn rules of the vanilla cow, plus snow ground in the cold biomes. */
+	/** Spawn rules of the vanilla cow, plus climate-specific ground. */
 	public static boolean checkBovineSpawnRules(EntityType<BovineEntity> type, LevelAccessor level, MobSpawnType spawnType,
 		BlockPos pos, RandomSource random) {
-		return Animal.checkAnimalSpawnRules(type, level, spawnType, pos, random)
-			|| (level.getBlockState(pos.below()).is(ModTags.COLD_BOVINES_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos)
-				&& level.getBiome(pos).is(ModTags.SPAWNS_COLD_BOVINES));
+		if (Animal.checkAnimalSpawnRules(type, level, spawnType, pos, random)) {
+			return true;
+		}
+		if (!isBrightEnoughToSpawn(level, pos)) {
+			return false;
+		}
+		var ground = level.getBlockState(pos.below());
+		var biome = level.getBiome(pos);
+		return (biome.is(ModTags.SPAWNS_COLD_BOVINES) && ground.is(ModTags.COLD_BOVINES_SPAWNABLE_ON))
+			|| (biome.is(ModTags.SPAWNS_WARM_BOVINES) && ground.is(ModTags.WARM_BOVINES_SPAWNABLE_ON));
 	}
 
-	/** Natural spawns in a cold biome belong to the cold line. */
+	/** Only natural spawns take their climate from the biome. */
 	@Override
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
 		@Nullable SpawnGroupData spawnGroupData) {
-		if ((spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION)
-			&& level.getBiome(blockPosition()).is(ModTags.SPAWNS_COLD_BOVINES)) {
-			setClimate(Climate.COLD);
+		if (spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION) {
+			var biome = level.getBiome(blockPosition());
+			if (biome.is(ModTags.SPAWNS_COLD_BOVINES)) {
+				setClimate(Climate.COLD);
+			} else if (biome.is(ModTags.SPAWNS_WARM_BOVINES)) {
+				setClimate(Climate.WARM);
+			}
 		}
 		return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
 	}
@@ -1358,7 +1373,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 	}
 
-	/** Initial data for a creative spawn egg. Only a cold egg stores its climate, so temperate eggs keep their data. */
+	/** Initial data for a creative spawn egg. Temperate eggs omit the default climate. */
 	public static CompoundTag createSpawnEggData(int rate, boolean calf, @Nullable BreedPath path, Climate climate) {
 		CompoundTag tag = new CompoundTag();
 		if (climate != Climate.TEMPERATE) {
