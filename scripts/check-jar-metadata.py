@@ -91,8 +91,8 @@ def check_neoforge(checker, names, archive, props):
         if dep.get("type") == "required"
     }
     expected_required = {
-        "minecraft": deps["minecraft"],
-        "neoforge": f"[{deps['neoforge']},)",
+        "minecraft": f"[{deps['minecraft']}]",
+        "neoforge": f"[{deps['neoforge']},21.2)",
         # GeckoLib 4.x only: 5.x has a different API.
         "geckolib": f"[{deps['geckolib']},5)",
     }
