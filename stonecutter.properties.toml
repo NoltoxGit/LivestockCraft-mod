@@ -44,13 +44,14 @@ url = "https://github.com/NoltoxGit"
 # Loader, Fabric API and GeckoLib versions are the OLDEST supported ones, not the latest: the mod compiles
 # against them and they become the minimum in the generated metadata, so modpacks on older 1.21.1 builds
 # can still use it. GeckoLib 4.8 is the first with the head-bone model constructor and needs Fabric Loader 0.17.
+# Fabric API 0.116.4 is the first whose data generation runs here (older ones throw NoSuchMethodError).
 # Raise them only when the code needs a newer API.
 [fabric]
 deps.fabric-loader = "0.17.0"
 
 [fabric."1.21.1"]
 deps.minecraft = "1.21.1"
-deps.fabric-api = "0.102.0+1.21.1"
+deps.fabric-api = "0.116.4+1.21.1"
 deps.modmenu = "11.0.5"
 # https://modrinth.com/mod/jade/versions
 deps.jade = "15.11.1+fabric"
