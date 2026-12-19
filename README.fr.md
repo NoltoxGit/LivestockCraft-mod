@@ -28,7 +28,7 @@
 </div>
 
 > [!WARNING]
-> **Alpha précoce.** Les lignées tempérées, froides et chaudes atteignent toutes 100 %.
+> **Bêta.** Les lignées tempérées, froides et chaudes atteignent toutes 100 %.
 > Attendez-vous à des changements entre les versions et sauvegardez
 > vos mondes.
 
@@ -172,16 +172,16 @@ mod requis est absent ou trop ancien.
 
 | Mod | Statut | Version minimale |
 | --- | ------ | ---------------- |
-| [NeoForge](https://neoforged.net/) | Requis | 21.1.267 |
-| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Requis | 4.9.4 |
+| [NeoForge](https://neoforged.net/) | Requis | 21.1.150 |
+| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Requis | 4.8 |
 
 ### Fabric
 
 | Mod | Statut | Version minimale |
 | --- | ------ | ---------------- |
-| [Fabric Loader](https://fabricmc.net/use/) | Requis | 0.20.1 |
-| [Fabric API](https://modrinth.com/mod/fabric-api) | Requis | 0.116.18+1.21.1 |
-| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Requis | 4.9.4 |
+| [Fabric Loader](https://fabricmc.net/use/) | Requis | 0.17.0 |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | Requis | 0.116.4+1.21.1 |
+| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Requis | 4.8 |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | Optionnel (liste des mods et écran de configuration) | toutes |
 
 > [!NOTE]
