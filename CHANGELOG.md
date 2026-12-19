@@ -7,6 +7,41 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.51.4-beta](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.3-alpha...v26.51.4-beta) - 2026-12-19
+
+### ✨ Features
+
+- Add music notes above dancing Prim'Holsteins ([6bc3689](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6bc36897408fd0264296597fa81a968ee7064519))
+- Add warm humped cattle lines with Zebu milk ([7909b04](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7909b0435c359ed5fd0677a9a6c98ad5dca4c7dd))
+
+### 🐛 Bug fixes
+
+- Raise the dance notes above the Prim'Holstein head ([f3a8357](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f3a83573e448e434e690cc2064d4c5b15a74f4c5))
+
+### 🎨 Models, textures and assets
+
+- Add humped aurochs and zebu breed models and textures ([cd47c52](https://github.com/NoltoxGit/LivestockCraft-mod/commit/cd47c529bcdda655bda82935ea8b33f0787542d7))
+
+### ♻️ Refactoring
+
+- Align item ids with their English names ([2e35d50](https://github.com/NoltoxGit/LivestockCraft-mod/commit/2e35d502d51b0eea2e973bf7e60f0f6311b221d2))
+
+### 🪛 Build and dependencies
+
+- Support older NeoForge, Fabric and GeckoLib builds of 1.21.1 ([d4d838a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d4d838a32cc12f0a690dd991657cbb602fa0cc60))
+- Update build plugins and tools ([30534bd](https://github.com/NoltoxGit/LivestockCraft-mod/commit/30534bd491a9b8ef8a1769db2a2689b537f10118))
+- Raise the Fabric API floor to 0.116.4 and align the jar metadata check ([bae73b8](https://github.com/NoltoxGit/LivestockCraft-mod/commit/bae73b84666409447d0762252eca8e2d242eac85))
+
+### 👷 CI
+
+- Run build and datagen jobs on GitHub-hosted runners ([84e8bf6](https://github.com/NoltoxGit/LivestockCraft-mod/commit/84e8bf6a824da4eaa1815e9a14a17e4f5338cd92))
+- Update gradle/actions to v6.5.0 and CodeQL action to v4.39.7 ([bd580ee](https://github.com/NoltoxGit/LivestockCraft-mod/commit/bd580ee78f2bd38ac03908ed62c959d0b652ac24))
+- Default the release workflow to the beta channel ([b864597](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b864597bc2049ec557ec7570f1056ef1d996760c))
+
+### 📝 Documentation
+
+- Document the warm humped cattle lines ([f754e07](https://github.com/NoltoxGit/LivestockCraft-mod/commit/f754e079a265c6a674ffbe700b795a2465032770))
+- List the lowered minimum versions and mark the mod as beta ([d414b32](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d414b327aa925fe2bfd287450530367a73955c5e))
 ## [26.51.3-alpha](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.2-alpha...v26.51.3-alpha) - 2026-12-17
 
 ### ✨ Features
