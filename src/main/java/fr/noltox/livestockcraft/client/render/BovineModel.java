@@ -8,7 +8,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
@@ -55,7 +57,7 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 		Map<String, Look> looks = new HashMap<>();
 		for (String skin : BuiltinPathRegistry.SHORTHORN.skinIds().subList(BovineDomestication.BOS_TAURUS_STAGE + 1,
 			BovineDomestication.STAGE_THRESHOLDS.size())) {
-			Look normal = look(skin);
+			Look normal = Objects.requireNonNull(adults.get(skin));
 			looks.put(skin, new Look(buildFormattedModelPath(LivestockCraft.id("bovine/" + skin + "_shave")),
 				normal.openEyesTexture(), normal.closedEyesTexture()));
 		}
@@ -65,6 +67,8 @@ public class BovineModel extends DefaultedEntityGeoModel<BovineEntity> {
 	private Look look(String name) {
 		ResourceLocation openEyes = buildFormattedTexturePath(LivestockCraft.id("bovine/" + name));
 		ResourceLocation closedEyes = buildFormattedTexturePath(LivestockCraft.id("bovine/" + name + "_eyes_full_closed"));
+		// No PNG behind this id: the closed-eye texture is generated from the open one.
+		Minecraft.getInstance().getTextureManager().register(closedEyes, new EyelidTexture(openEyes, name));
 		return new Look(buildFormattedModelPath(LivestockCraft.id("bovine/" + name)), openEyes, closedEyes);
 	}
 

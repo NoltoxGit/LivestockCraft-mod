@@ -13,6 +13,7 @@ import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -27,6 +28,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -103,7 +105,7 @@ class ResourceValidationTest {
 
 	/**
 	 * Each {@code geo/entity/<species>/<name>.geo.json} has {@code textures/entity/<species>/<name>.png} and a
-	 * closed-eye {@code <name>_eyes_full_closed.png}. Calf models ({@code _baby} suffix) share
+	 * {@code eyelids.json} entry in that folder, for its closed-eye texture. Calf models ({@code _baby} suffix) share
 	 * {@code animations/entity/<species>/<species>_baby.animation.json}, adults {@code <species>_adult.animation.json};
 	 * a model may add its own extra animations in {@code <species>/custom/<name>_<animation>.animation.json}. Every
 	 * animated bone must exist in each model, or that part of the animation is lost on it.
@@ -217,6 +219,8 @@ class ResourceValidationTest {
 		List<String> errors = new ArrayList<>();
 		Set<String> expectedTextures = new TreeSet<>();
 		Set<String> expectedAnimations = new TreeSet<>();
+		Map<String, JsonObject> eyelids = new HashMap<>();
+		Set<String> expectedEyelids = new TreeSet<>();
 		for (String model : models) {
 			int slash = model.lastIndexOf('/');
 			if (slash <= 0) {
@@ -227,13 +231,22 @@ class ResourceValidationTest {
 			String basename = model.substring(slash + 1);
 			// A shaved model reuses the textures of its unshaved model.
 			String textured = model.endsWith(SHAVED) ? model.substring(0, model.length() - SHAVED.length()) : model;
-			List<String> modelTextures = List.of(textured, textured + "_eyes_full_closed");
-			for (String texture : modelTextures) {
-				if (!textures.contains(texture)) {
-					errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + texture + ".png");
-				}
+			if (!textures.contains(textured)) {
+				errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + textured + ".png");
 			}
-			expectedTextures.addAll(modelTextures);
+			expectedTextures.add(textured);
+			JsonObject speciesEyelids = eyelids.get(species);
+			if (speciesEyelids == null) {
+				speciesEyelids = jsonObject(ASSETS.resolve("textures/entity/" + species + "/eyelids.json"));
+				eyelids.put(species, speciesEyelids);
+			}
+			String texturedName = textured.substring(slash + 1);
+			expectedEyelids.add(species + "/" + texturedName);
+			if (!speciesEyelids.has(texturedName)) {
+				errors.add("textures/entity/" + species + "/eyelids.json has no eyelids of " + texturedName);
+			} else if (textures.contains(textured) && textured.equals(model)) {
+				errors.addAll(eyelidErrors(textured, speciesEyelids.getAsJsonObject(texturedName)));
+			}
 			String animation = species + "/" + species + (basename.endsWith("_baby") ? "_baby" : "_adult");
 			expectedAnimations.add(animation);
 			if (animations.contains(animation)) {
@@ -265,6 +278,9 @@ class ResourceValidationTest {
 				errors.add("textures/entity/" + texture + ".png is not used by any geo/entity model");
 			}
 		}
+		eyelids.forEach((species, entries) -> entries.keySet().stream()
+			.filter(name -> !expectedEyelids.contains(species + "/" + name))
+			.forEach(name -> errors.add("textures/entity/" + species + "/eyelids.json has eyelids of no model: " + name)));
 		for (String animation : animations) {
 			if (!expectedAnimations.contains(animation)) {
 				errors.add("animations/entity/" + animation + ".animation.json is not used by any geo/entity model");
@@ -494,6 +510,22 @@ class ResourceValidationTest {
 		for (String bucket : List.of("minecraft:milk_bucket", "livestockcraft:alpine_milk_bucket", "livestockcraft:zebu_milk_bucket")) {
 			assertTrue(milk.contains('"' + bucket + '"'), bucket + " missing from c:buckets/milk");
 		}
+	}
+
+	/** Every eyelid pixel lies inside its texture: a pixel outside would be skipped in game. */
+	private static List<String> eyelidErrors(String texture, JsonObject eyelids) throws IOException {
+		BufferedImage image = Objects.requireNonNull(ImageIO.read(ASSETS.resolve("textures/entity/" + texture + ".png").toFile()));
+		List<String> errors = new ArrayList<>();
+		for (Map.Entry<String, JsonElement> color : eyelids.entrySet()) {
+			for (JsonElement pixel : color.getValue().getAsJsonArray()) {
+				int x = pixel.getAsJsonArray().get(0).getAsInt();
+				int y = pixel.getAsJsonArray().get(1).getAsInt();
+				if (x >= image.getWidth() || y >= image.getHeight()) {
+					errors.add("eyelids.json pixel " + pixel + " is outside textures/entity/" + texture + ".png");
+				}
+			}
+		}
+		return errors;
 	}
 
 	private static JsonObject jsonObject(Path file) throws IOException {
