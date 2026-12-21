@@ -512,6 +512,20 @@ class ResourceValidationTest {
 		}
 	}
 
+	/** The crafting recipes of the mod items are generated, the pouch gives 4 and the grinder takes any wooden slab. */
+	@Test
+	void craftingRecipesAreGenerated() throws IOException {
+		Path recipes = GENERATED.resolve("data/livestockcraft/recipe");
+		for (String item : List.of("cattle_passport", "bull_rope", "milk_can", "excellence_pouch", "meat_grinder")) {
+			JsonObject recipe = jsonObject(recipes.resolve(item + ".json"));
+			assertEquals("livestockcraft:" + item, recipe.getAsJsonObject("result").get("id").getAsString());
+		}
+		JsonObject pouch = jsonObject(recipes.resolve("excellence_pouch.json"));
+		assertEquals(4, pouch.getAsJsonObject("result").get("count").getAsInt());
+		JsonObject grinder = jsonObject(recipes.resolve("meat_grinder.json"));
+		assertEquals("minecraft:wooden_slabs", grinder.getAsJsonObject("key").getAsJsonObject("S").get("tag").getAsString());
+	}
+
 	/** Every eyelid pixel lies inside its texture: a pixel outside would be skipped in game. */
 	private static List<String> eyelidErrors(String texture, JsonObject eyelids) throws IOException {
 		BufferedImage image = Objects.requireNonNull(ImageIO.read(ASSETS.resolve("textures/entity/" + texture + ".png").toFile()));

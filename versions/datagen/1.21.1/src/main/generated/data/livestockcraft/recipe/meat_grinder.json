@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "tag": "minecraft:wooden_slabs"
+    },
+    "V": {
+      "item": "minecraft:lever"
+    }
+  },
+  "pattern": [
+    "NHV",
+    " I ",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "livestockcraft:meat_grinder"
+  }
+}
