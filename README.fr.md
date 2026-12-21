@@ -68,7 +68,8 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 - 🌙 **Vit au rythme du jour et de la nuit** : broute (l'herbe devient de la terre), soulève des
   particules en courant et dort la nuit, les yeux fermés, avec des « Z » et sa respiration.
   Les bovins cessent de se pousser dès que l'un d'eux dort. Nourrir un bovin endormi le réveille.
-- 🥩 **Butin** : cuir, bœuf et, rarement, une **corne de bovin**.
+- 🥩 **Butin** : cuir et viande selon la race : bœuf pour les Aurochs et les Bos taurus, bœuf d'excellence pour les races
+  à viande, bœuf coriace pour les races laitières. Les races à cornes donnent rarement une **corne de bovin**.
 - 🤠 **Rodéo** : montez un adulte domestiqué avec une corde de rodéo et appuyez sur la touche
   affichée pour garder l'accroche. Les touches par défaut sont **D**, **F**, **J**, **K** et **Espace**.
   Vous pouvez les modifier dans la catégorie **LivestockCraft** des réglages de touches de Minecraft.
@@ -83,12 +84,12 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 | ----- | ----------- |
 | 📘 Passeport du bovin | Clic droit sur un bovin pour le voir en 3D, avec sa race, son taux de domestication, son âge et son record de rodéo |
 | 🎁 Sachet d'excellence | Réduit le temps de croissance restant de tout veau d'environ 25 %, contre environ 10 % pour le blé. Sert aussi à sélectionner la lignée à viande tempérée. Menu créatif uniquement |
-| 📯 Corne de bovin | Butin rare des bovins adultes. À l'usage, la corne joue un son au hasard parmi deux, avec 7 secondes de recharge comme la corne de chèvre vanilla |
+| 📯 Corne de bovin | Butin très rare des bovins adultes à cornes. À l'usage, la corne joue un son au hasard parmi deux, avec 7 secondes de recharge comme la corne de chèvre vanilla |
 | 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
 | ⚙️ Hachoir | Bloc 3D qui transforme chaque morceau de bœuf coriace en steak haché. Compatible avec les entonnoirs, les tuyaux des autres mods et les comparateurs. Menu créatif seulement pour l'instant |
-| 🥩 Viande de bœuf coriace crue | Viande lente à manger et peu nourrissante. Le hachoir transforme la viande coriace crue ou cuite en steak haché. Menu créatif seulement pour l'instant |
+| 🥩 Viande de bœuf coriace crue | Viande lente à manger et peu nourrissante. Le hachoir transforme la viande coriace crue ou cuite en steak haché. Donnée par les races laitières |
 | 🍔 Steak haché | Viande à vitesse normale (cru ou cuit) obtenue en hachant la viande coriace |
-| ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite). Cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération. Menu créatif seulement pour l'instant |
+| ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite). Cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération. Donnée par les races à viande |
 | 🥛 Seau de lait de zébu | Lait des races laitières chaudes dès 50 % de domestication. Compatible avec les bidons et les distributeurs |
 | 🥛 Seau de lait d'alpage | Lait des vaches mixtes froides. Se boit comme le lait vanilla et compte comme du lait pour les autres mods (tag `c:buckets/milk`) |
 | 🪣 Cruche de lait | Bloc qui stocke jusqu'à 8 seaux d'un même lait. Versez avec un seau de lait, puisez avec un seau vide. Les comparateurs lisent son remplissage. Menu créatif seulement pour l'instant |

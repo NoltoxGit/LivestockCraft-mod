@@ -64,7 +64,8 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 - 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
   and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Bovines stop pushing each
   other when either is asleep. Feeding wakes a sleeping bovine.
-- 🥩 **Drops** leather, beef and, rarely, a **bovine horn**.
+- 🥩 **Drops** leather and meat that depends on the breed: beef from Aurochs and Bos taurus, prime beef from beef breeds,
+  tough beef from dairy breeds. Horned breeds rarely drop a **bovine horn**.
 - 🤠 **Rodeo**: ride a domesticated adult with a bull rope and press the key shown to keep your grip.
   The defaults are **D**, **F**, **J**, **K** and **Space**. You can rebind them in the **LivestockCraft**
   category under **Options → Controls → Key Binds**. The lower its rate, the wilder the ride. Each
@@ -79,12 +80,12 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 | ---- | --- |
 | 📘 Cattle Passport | Right-click a bovine to see it in 3D with its breed, domestication rate, age and rodeo record |
 | 🎁 Excellence Pouch | Cuts any calf's remaining growth time by about 25%, compared with about 10% for wheat. Also used to select the temperate beef line. Creative menu only |
-| 📯 Bovine Horn | Rare drop from adult bovines. Use it to play one of two calls at random, with a 7-second cooldown like the vanilla goat horn |
+| 📯 Bovine Horn | Very rare drop from adult horned bovines. Use it to play one of two calls at random, with a 7-second cooldown like the vanilla goat horn |
 | 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
 | ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties. Compatible with hoppers, item pipes from other mods and comparators. Creative menu only for now |
-| 🥩 Raw Tough Beef | Slow-eating, low-hunger beef. Raw or cooked tough beef can be ground into patties. Creative menu only for now |
+| 🥩 Raw Tough Beef | Slow-eating, low-hunger beef. Raw or cooked tough beef can be ground into patties. Dropped by dairy breeds |
 | 🍔 Beef Patty | Standard-speed beef (raw or cooked) made by grinding tough beef |
-| ✨ Prime Beef | High-grade beef (raw or cooked). Cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Creative menu only for now |
+| ✨ Prime Beef | High-grade beef (raw or cooked). Cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Dropped by beef breeds |
 | 🥛 Zebu Milk Bucket | Milk of warm dairy cows from 50% domestication. Compatible with milk cans and dispensers |
 | 🥛 Alpine Milk Bucket | Milk of the mixed cold cows. Drinks like vanilla milk and counts as milk for other mods (`c:buckets/milk` tag) |
 | 🪣 Milk Can | Block that stores up to 8 buckets of one kind of milk. Pour with a milk bucket, draw with an empty bucket. Comparators read how full it is. Creative menu only for now |
