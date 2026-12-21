@@ -346,6 +346,51 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.pattern("CCC")
 				.unlockedBy(getHasName(Items.EGG), has(Items.EGG))
 				.save(exporter, LivestockCraft.id("cake"));
+
+			ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CATTLE_PASSPORT.get())
+				.define('B', Items.BEEF)
+				.define('P', Items.PAPER)
+				.pattern("B")
+				.pattern("P")
+				.unlockedBy(getHasName(Items.BEEF), has(Items.BEEF))
+				.save(exporter);
+			ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.BULL_ROPE.get())
+				.define('L', Items.LEATHER)
+				.define('R', Items.LEAD)
+				.pattern("L")
+				.pattern("R")
+				.unlockedBy(getHasName(Items.LEAD), has(Items.LEAD))
+				.save(exporter);
+			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.MILK_CAN.get())
+				.define('T', Items.IRON_TRAPDOOR)
+				.define('B', Items.BUCKET)
+				.define('I', Items.IRON_INGOT)
+				.pattern("T")
+				.pattern("B")
+				.pattern("I")
+				.unlockedBy(getHasName(Items.BUCKET), has(Items.BUCKET))
+				.save(exporter);
+			ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.EXCELLENCE_POUCH.get(), 4)
+				.define('L', Items.LEATHER)
+				.define('P', Items.POTATO)
+				.define('W', Items.WHEAT)
+				.define('S', Items.WHEAT_SEEDS)
+				.define('C', Items.CARROT)
+				.pattern("LPW")
+				.pattern("LSC")
+				.unlockedBy(getHasName(Items.LEATHER), has(Items.LEATHER))
+				.save(exporter);
+			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.MEAT_GRINDER.get())
+				.define('N', Items.IRON_NUGGET)
+				.define('H', Items.HOPPER)
+				.define('V', Items.LEVER)
+				.define('I', Items.IRON_INGOT)
+				.define('S', net.minecraft.tags.ItemTags.WOODEN_SLABS)
+				.pattern("NHV")
+				.pattern(" I ")
+				.pattern("SSS")
+				.unlockedBy(getHasName(Items.HOPPER), has(Items.HOPPER))
+				.save(exporter);
 		}
 
 		private static void cookingRecipes(RecipeOutput exporter, ItemLike raw, ItemLike cooked) {
