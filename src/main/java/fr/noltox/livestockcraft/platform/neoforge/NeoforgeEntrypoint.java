@@ -26,6 +26,8 @@ public class NeoforgeEntrypoint {
 	// Vanilla hoppers fall back to the Container interface, but modded pipes only look for this capability.
 	private static void registerMeatGrinderItems(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MEAT_GRINDER.get(), SidedInvWrapper::new);
+		event.registerBlockEntity(
+			Capabilities.ItemHandler.BLOCK, ModBlockEntities.ELECTRIC_MEAT_GRINDER.get(), SidedInvWrapper::new);
 	}
 
 	// When a mod enables NeoForge's milk fluid, NeoForge only lets the vanilla milk bucket hold it. Our buckets get the

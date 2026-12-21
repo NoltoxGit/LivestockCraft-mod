@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.client.particle.SleepZzzParticle;
 import fr.noltox.livestockcraft.client.render.BovineRenderer;
+import fr.noltox.livestockcraft.client.render.ElectricMeatGrinderModel;
 import fr.noltox.livestockcraft.client.render.MeatGrinderRenderer;
 import fr.noltox.livestockcraft.client.render.MilkCanRenderer;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
@@ -27,6 +28,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import software.bernie.geckolib.renderer.GeoBlockRenderer;
 import java.util.function.Function;
 
 /** Client-only setup shared by both loaders. Never referenced from common code. */
@@ -70,6 +72,8 @@ public final class LivestockCraftClient {
 
 	public static void registerBlockEntityRenderers(BlockEntityRendererRegistrar registrar) {
 		registrar.register(ModBlockEntities.MEAT_GRINDER.get(), MeatGrinderRenderer::new);
+		registrar.register(ModBlockEntities.ELECTRIC_MEAT_GRINDER.get(),
+			context -> new GeoBlockRenderer<>(new ElectricMeatGrinderModel()));
 		registrar.register(ModBlockEntities.MILK_CAN.get(), MilkCanRenderer::new);
 	}
 

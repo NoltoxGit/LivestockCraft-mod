@@ -126,6 +126,11 @@ public final class ModItems {
 		() -> new BlockItem(ModBlocks.MEAT_GRINDER.get(), new Item.Properties())
 	);
 
+	/** Block item for the Electric Meat Grinder. */
+	public static final Supplier<Item> ELECTRIC_MEAT_GRINDER = register("electric_meat_grinder",
+		() -> new BlockItem(ModBlocks.ELECTRIC_MEAT_GRINDER.get(), new Item.Properties())
+	);
+
 	/** Block item for the Milk Can; one per slot, like a shulker box. */
 	public static final Supplier<Item> MILK_CAN = register("milk_can",
 		() -> new MilkCanItem(ModBlocks.MILK_CAN.get(), new Item.Properties().stacksTo(1))
@@ -145,6 +150,7 @@ public final class ModItems {
 				output.accept(BOVINE_HORN.get());
 				output.accept(BULL_ROPE.get());
 				output.accept(MEAT_GRINDER.get());
+				output.accept(ELECTRIC_MEAT_GRINDER.get());
 				output.accept(MILK_CAN.get());
 				output.accept(TOUGH_BEEF.get());
 				output.accept(COOKED_TOUGH_BEEF.get());

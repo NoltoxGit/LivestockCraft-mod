@@ -169,7 +169,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		@Override
 		protected void addTags(HolderLookup.Provider registries) {
 			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
-				.add(ModBlocks.MEAT_GRINDER.get(), ModBlocks.MILK_CAN.get());
+				.add(ModBlocks.MEAT_GRINDER.get(), ModBlocks.ELECTRIC_MEAT_GRINDER.get(), ModBlocks.MILK_CAN.get());
 			getOrCreateTagBuilder(ModTags.COLD_BOVINES_SPAWNABLE_ON)
 				.add(Blocks.SNOW_BLOCK, Blocks.SNOW);
 			getOrCreateTagBuilder(ModTags.WARM_BOVINES_SPAWNABLE_ON)
@@ -339,6 +339,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		@Override
 		public void generate() {
 			dropSelf(ModBlocks.MEAT_GRINDER.get());
+			dropSelf(ModBlocks.ELECTRIC_MEAT_GRINDER.get());
 			add(ModBlocks.MILK_CAN.get(), milkCan(ModBlocks.MILK_CAN.get()));
 		}
 
@@ -434,6 +435,16 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.pattern("SSS")
 				.unlockedBy(getHasName(Items.HOPPER), has(Items.HOPPER))
 				.save(exporter);
+			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.ELECTRIC_MEAT_GRINDER.get())
+				.define('P', Items.PISTON)
+				.define('R', Items.REDSTONE)
+				.define('G', ModItems.MEAT_GRINDER.get())
+				.define('I', Items.IRON_INGOT)
+				.pattern(" P ")
+				.pattern("RGR")
+				.pattern("III")
+				.unlockedBy(getHasName(ModItems.MEAT_GRINDER.get()), has(ModItems.MEAT_GRINDER.get()))
+				.save(exporter);
 		}
 
 		private static void cookingRecipes(RecipeOutput exporter, ItemLike raw, ItemLike cooked) {
@@ -474,6 +485,14 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			generator.blockStateOutput.accept(MultiPartGenerator.multiPart(ModBlocks.MEAT_GRINDER.get())
 				.with(Variant.variant().with(VariantProperties.MODEL, modelId)));
 			generator.skipAutoItemBlock(ModBlocks.MEAT_GRINDER.get());
+			ResourceLocation electricModelId = ModelTemplates.PARTICLE_ONLY.create(
+				ModBlocks.ELECTRIC_MEAT_GRINDER.get(),
+				TextureMapping.particle(ResourceLocation.withDefaultNamespace("block/iron_block")),
+				generator.modelOutput
+			);
+			generator.blockStateOutput.accept(MultiPartGenerator.multiPart(ModBlocks.ELECTRIC_MEAT_GRINDER.get())
+				.with(Variant.variant().with(VariantProperties.MODEL, electricModelId)));
+			generator.skipAutoItemBlock(ModBlocks.ELECTRIC_MEAT_GRINDER.get());
 			ResourceLocation milkCanModel = ModelTemplates.PARTICLE_ONLY.create(
 				ModBlocks.MILK_CAN.get(),
 				TextureMapping.particle(LivestockCraft.id("block/milk_can")),
@@ -496,6 +515,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			bovineHornModel(generator);
 			flatItem(generator, ModItems.BULL_ROPE.get(), "bovine/bull_rope");
 			flatItem(generator, ModItems.MEAT_GRINDER.get(), "block/meat_grinder");
+			flatItem(generator, ModItems.ELECTRIC_MEAT_GRINDER.get(), "block/electric_meat_grinder");
 			milkCanModels(generator);
 			flatItem(generator, ModItems.TOUGH_BEEF.get(), "food/beef/tough_beef");
 			flatItem(generator, ModItems.COOKED_TOUGH_BEEF.get(), "food/beef/cooked_tough_beef");

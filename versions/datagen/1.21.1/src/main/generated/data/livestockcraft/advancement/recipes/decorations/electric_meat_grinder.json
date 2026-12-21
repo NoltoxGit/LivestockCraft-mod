@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_meat_grinder": {
+      "conditions": {
+        "items": [
+          {
+            "items": "livestockcraft:meat_grinder"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "livestockcraft:electric_meat_grinder"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_meat_grinder"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "livestockcraft:electric_meat_grinder"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "livestockcraft:block/electric_meat_grinder"
+      }
+    }
+  ]
+}
