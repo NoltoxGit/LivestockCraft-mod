@@ -10,7 +10,7 @@ import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.BreedPath;
 import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.domestication.Family;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.BovineBreedCondition;
 import fr.noltox.livestockcraft.recipe.GrindingRecipe;
 import fr.noltox.livestockcraft.registry.ModBlocks;
 import fr.noltox.livestockcraft.registry.ModEntities;
@@ -81,7 +81,6 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
-import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
@@ -96,8 +95,10 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWit
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -238,47 +239,50 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		}
 
 		/**
-		 * Like vanilla sheep colors: {@code entities/bovine} holds what every adult drops, more leather than a cow
-		 * (1-3 against 0-2), and each skin's {@code entities/bovine/<skin>} table pulls it in and adds its meat and horn.
-		 * Aurochs and Bos taurus drop the cow's beef (1-3), beef breeds Prime Beef (1-2), dairy breeds Tough Beef (2-4);
-		 * meat is cooked when the bovine burns or dies to Fire Aspect. Horned breeds drop a horn
-		 * {@value #HORN_CHANCE} of the time, plus {@value #HORN_LOOTING_BONUS} per Looting level. Looting adds 0-1 leather
-		 * and meat per level, like vanilla. Any kill counts, so farms keep working.
+		 * One table for every bovine, the one loot viewers (JER, EMI Loot) read: leather for all, more than a cow (1-3
+		 * against 0-2), then meat and horn gated by {@code livestockcraft:bovine_breed}. Aurochs and Bos taurus drop the
+		 * cow's beef (1-3), beef breeds Prime Beef (1-2), dairy breeds Tough Beef (2-4); meat is cooked when the bovine
+		 * burns or dies to Fire Aspect. Horned breeds drop a horn {@value #HORN_CHANCE} of the time, plus
+		 * {@value #HORN_LOOTING_BONUS} per Looting level. Looting adds 0-1 leather and meat per level, like vanilla.
+		 * Any kill counts, so farms keep working.
 		 */
 		@Override
 		public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
 			// Already resolved: Fabric calls generate() once the registries are loaded.
 			HolderLookup.Provider lookup = registries.join();
-			ResourceKey<LootTable> shared = ModEntities.BOVINE.get().getDefaultLootTable();
-			output.accept(shared, LootTable.lootTable().withPool(pool(drop(lookup, Items.LEATHER, 1, 3))));
-			Set<String> done = new HashSet<>();
+			Map<String, List<String>> skinsByMeat = new LinkedHashMap<>();
+			List<String> horned = new ArrayList<>();
 			for (BreedPath path : BuiltinPathRegistry.INSTANCE.all()) {
 				for (int stage = 0; stage < path.skinIds().size(); stage++) {
 					String skin = path.skinId(stage);
-					if (!done.add(skin)) {
-						continue; // Aurochs and Bos taurus skins are shared by both lines of a climate.
+					String meat = stage <= BovineDomestication.BOS_TAURUS_STAGE ? "beef" : path.family() == Family.BEEF ? "prime" : "tough";
+					List<String> skins = skinsByMeat.computeIfAbsent(meat, key -> new ArrayList<>());
+					// Aurochs and Bos taurus skins are shared by both lines of a climate.
+					if (!skins.contains(skin)) {
+						skins.add(skin);
+						if (HORNED_SKINS.contains(skin)) {
+							horned.add(skin);
+						}
 					}
-					LootTable.Builder table = LootTable.lootTable()
-						.withPool(pool(NestedLootTable.lootTableReference(shared)))
-						.withPool(pool(meat(lookup, path.family(), stage).apply(SmeltItemFunction.smelted().when(shouldSmeltLoot(lookup)))));
-					if (HORNED_SKINS.contains(skin)) {
-						table.withPool(pool(LootItem.lootTableItem(ModItems.BOVINE_HORN.get())
-							.when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
-								lookup, HORN_CHANCE, HORN_LOOTING_BONUS))));
-					}
-					output.accept(BovineEntity.lootTable(skin), table);
 				}
 			}
+			output.accept(ModEntities.BOVINE.get().getDefaultLootTable(), LootTable.lootTable()
+				.withPool(pool(drop(lookup, Items.LEATHER, 1, 3)))
+				.withPool(pool(meat(lookup, Items.BEEF, 1, 3, skinsByMeat.get("beef"))))
+				.withPool(pool(meat(lookup, ModItems.PRIME_BEEF.get(), 1, 2, skinsByMeat.get("prime"))))
+				.withPool(pool(meat(lookup, ModItems.TOUGH_BEEF.get(), 2, 4, skinsByMeat.get("tough"))))
+				.withPool(pool(LootItem.lootTableItem(ModItems.BOVINE_HORN.get())
+					.when(BovineBreedCondition.breeds(horned))
+					.when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
+						lookup, HORN_CHANCE, HORN_LOOTING_BONUS)))));
 		}
 
-		/** Meat of the skin at {@code stage}: beef up to Bos taurus, then the meat of the line. */
-		private static LootPoolSingletonContainer.Builder<?> meat(HolderLookup.Provider lookup, Family family, int stage) {
-			if (stage <= BovineDomestication.BOS_TAURUS_STAGE) {
-				return drop(lookup, Items.BEEF, 1, 3);
-			}
-			return family == Family.BEEF
-				? drop(lookup, ModItems.PRIME_BEEF.get(), 1, 2)
-				: drop(lookup, ModItems.TOUGH_BEEF.get(), 2, 4);
+		/** {@code item} for the bovines showing one of {@code skins}, cooked like vanilla beef. */
+		private static LootPoolSingletonContainer.Builder<?> meat(HolderLookup.Provider lookup, ItemLike item, int min, int max,
+			List<String> skins) {
+			return drop(lookup, item, min, max)
+				.apply(SmeltItemFunction.smelted().when(shouldSmeltLoot(lookup)))
+				.when(BovineBreedCondition.breeds(skins));
 		}
 
 		private static LootPool.Builder pool(LootPoolSingletonContainer.Builder<?> entry) {

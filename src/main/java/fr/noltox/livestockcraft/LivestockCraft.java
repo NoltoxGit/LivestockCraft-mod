@@ -9,6 +9,7 @@ import fr.noltox.livestockcraft.registry.ModBlockEntities;
 import fr.noltox.livestockcraft.registry.ModBlocks;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
+import fr.noltox.livestockcraft.registry.ModLootConditions;
 import fr.noltox.livestockcraft.registry.ModMenus;
 import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModRecipes;
@@ -55,6 +56,7 @@ public class LivestockCraft {
 		ModBlockEntities.init();
 		ModItems.init();
 		ModRecipes.init();
+		ModLootConditions.init();
 		ModMenus.init();
 		ModSounds.init();
 		ModParticles.init();

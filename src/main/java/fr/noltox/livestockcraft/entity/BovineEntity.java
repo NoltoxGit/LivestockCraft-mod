@@ -1252,17 +1252,6 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		return skinId;
 	}
 
-	/** Loot table of an adult with this skin. Each one pulls the shared {@code entities/bovine} table, like vanilla sheep colors. */
-	public static ResourceKey<LootTable> lootTable(String skinId) {
-		return ResourceKey.create(Registries.LOOT_TABLE, LivestockCraft.id("entities/bovine/" + skinId));
-	}
-
-	/** Drops follow the visible breed. Only read on death, so building the key here costs nothing per tick. */
-	@Override
-	public ResourceKey<LootTable> getDefaultLootTable() {
-		return lootTable(getSkinId());
-	}
-
 	/**
 	 * Reports the bovine's current breed as its type name when unnamed (and as the parenthesized type in HUD mods when
 	 * renamed with a name tag), instead of always falling back to the {@code livestockcraft:bovine} "Aurochs" label.
