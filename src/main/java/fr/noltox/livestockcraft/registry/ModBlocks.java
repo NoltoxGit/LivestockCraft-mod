@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.block.ElectricMeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MilkCanBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,6 +19,16 @@ public final class ModBlocks {
 		BuiltInRegistries.BLOCK,
 		"meat_grinder",
 		() -> new MeatGrinderBlock(BlockBehaviour.Properties.of()
+			.mapColor(MapColor.METAL)
+			.strength(2.5F, 6.0F)
+			.sound(SoundType.METAL)
+			.noOcclusion())
+	);
+
+	public static final Supplier<Block> ELECTRIC_MEAT_GRINDER = LivestockCraft.xplat().register(
+		BuiltInRegistries.BLOCK,
+		"electric_meat_grinder",
+		() -> new ElectricMeatGrinderBlock(BlockBehaviour.Properties.of()
 			.mapColor(MapColor.METAL)
 			.strength(2.5F, 6.0F)
 			.sound(SoundType.METAL)

@@ -516,7 +516,8 @@ class ResourceValidationTest {
 	@Test
 	void craftingRecipesAreGenerated() throws IOException {
 		Path recipes = GENERATED.resolve("data/livestockcraft/recipe");
-		for (String item : List.of("cattle_passport", "bull_rope", "milk_can", "excellence_pouch", "meat_grinder")) {
+		for (String item : List.of("cattle_passport", "bull_rope", "milk_can", "excellence_pouch", "meat_grinder",
+			"electric_meat_grinder")) {
 			JsonObject recipe = jsonObject(recipes.resolve(item + ".json"));
 			assertEquals("livestockcraft:" + item, recipe.getAsJsonObject("result").get("id").getAsString());
 		}
@@ -524,6 +525,8 @@ class ResourceValidationTest {
 		assertEquals(4, pouch.getAsJsonObject("result").get("count").getAsInt());
 		JsonObject grinder = jsonObject(recipes.resolve("meat_grinder.json"));
 		assertEquals("minecraft:wooden_slabs", grinder.getAsJsonObject("key").getAsJsonObject("S").get("tag").getAsString());
+		JsonObject electric = jsonObject(recipes.resolve("electric_meat_grinder.json"));
+		assertEquals("livestockcraft:meat_grinder", electric.getAsJsonObject("key").getAsJsonObject("G").get("item").getAsString());
 	}
 
 	/** Every eyelid pixel lies inside its texture: a pixel outside would be skipped in game. */

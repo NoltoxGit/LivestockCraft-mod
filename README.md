@@ -83,6 +83,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 | 📯 Bovine Horn | Very rare drop from adult horned bovines. Use it to play one of two calls at random, with a 7-second cooldown like the vanilla goat horn |
 | 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
 | ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties. Compatible with hoppers, item pipes from other mods and comparators. Creative menu only for now |
+| ⚡ Electric Meat Grinder | Redstone-powered meat grinder that works like a hopper: throw tough beef on top (or feed it with a hopper), and it grinds twice as fast, then pushes the patties out of its front face into a container or onto the ground. The blade turns while it is powered and hurts anything standing on it (1 heart per second). Craft it from a meat grinder, a piston, redstone and iron |
 | 🥩 Raw Tough Beef | Slow-eating, low-hunger beef. Raw or cooked tough beef can be ground into patties. Dropped by dairy breeds |
 | 🍔 Beef Patty | Standard-speed beef (raw or cooked) made by grinding tough beef |
 | ✨ Prime Beef | High-grade beef (raw or cooked). Cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Dropped by beef breeds |

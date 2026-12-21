@@ -29,6 +29,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
@@ -68,7 +69,11 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 	private @Nullable ItemParticleOption cachedParticleOption;
 
 	public MeatGrinderBlockEntity(BlockPos pos, BlockState state) {
-		super(ModBlockEntities.MEAT_GRINDER.get(), pos, state);
+		this(ModBlockEntities.MEAT_GRINDER.get(), pos, state);
+	}
+
+	protected MeatGrinderBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+		super(type, pos, state);
 	}
 
 	/** Client-side tick: emits meat crumb particles matching the item being ground during the crank animation. */
@@ -111,7 +116,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 		}
 	}
 
-	private ItemParticleOption particleOptionFor(Item item) {
+	ItemParticleOption particleOptionFor(Item item) {
 		if (cachedParticleOption == null || !item.equals(cachedParticleItem)) {
 			cachedParticleItem = item;
 			cachedParticleOption = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(item));
@@ -144,12 +149,17 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 		}
 
 		grinder.progress++;
-		if (grinder.progress >= recipe.grindingTime()) {
+		if (grinder.progress >= grinder.grindingTicks(recipe)) {
 			grinder.completeOperation(level, pos, input, recipe.assemble(recipeInput, level.registryAccess()));
 		} else {
 			// Progress must be saved, but only inventory changes affect comparators.
 			level.blockEntityChanged(pos);
 		}
+	}
+
+	/** Ticks one operation takes; the electric grinder overrides it to run faster than the recipe time. */
+	int grindingTicks(GrindingRecipe recipe) {
+		return recipe.grindingTime();
 	}
 
 	// Reuse the slot wrapper, but keep resolving the recipe so datapack reloads take effect.
@@ -172,7 +182,7 @@ public class MeatGrinderBlockEntity extends BlockEntity implements WorldlyContai
 		markDirtyAndSync();
 	}
 
-	private void resetGrindingState(Level level, BlockPos pos, BlockState state) {
+	void resetGrindingState(Level level, BlockPos pos, BlockState state) {
 		if (progress != 0) {
 			progress = 0;
 			level.blockEntityChanged(pos);
