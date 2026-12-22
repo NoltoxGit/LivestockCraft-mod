@@ -1,5 +1,6 @@
-package fr.noltox.livestockcraft.entity;
+package fr.noltox.livestockcraft.entity.bovine;
 
+import fr.noltox.livestockcraft.entity.SleepGoal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;

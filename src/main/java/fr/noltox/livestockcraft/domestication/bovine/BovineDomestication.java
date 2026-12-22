@@ -1,5 +1,6 @@
-package fr.noltox.livestockcraft.domestication;
+package fr.noltox.livestockcraft.domestication.bovine;
 
+import fr.noltox.livestockcraft.domestication.Climate;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -8,6 +9,8 @@ import org.jetbrains.annotations.Nullable;
 public final class BovineDomestication {
 
 	public static final List<Integer> STAGE_THRESHOLDS = List.of(0, 5, 25, 50, 75, 100);
+	/** Number of stages, so of skins per breed path. */
+	public static final int STAGE_COUNT = STAGE_THRESHOLDS.size();
 	public static final int BOS_TAURUS_STAGE = 2;
 	public static final int ABERDEENSHIRE_HUMMLIES_STAGE = 3;
 	public static final int ANGUS_DODDIE_STAGE = 4;

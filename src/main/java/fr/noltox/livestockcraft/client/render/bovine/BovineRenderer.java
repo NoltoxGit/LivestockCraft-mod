@@ -1,6 +1,6 @@
-package fr.noltox.livestockcraft.client.render;
+package fr.noltox.livestockcraft.client.render.bovine;
 
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 

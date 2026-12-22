@@ -12,7 +12,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
-import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
+import fr.noltox.livestockcraft.domestication.bovine.BuiltinPathRegistry;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.Reader;

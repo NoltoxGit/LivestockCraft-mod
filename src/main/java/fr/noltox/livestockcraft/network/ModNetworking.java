@@ -1,7 +1,7 @@
 package fr.noltox.livestockcraft.network;
 
 import fr.noltox.livestockcraft.LivestockCraft;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.rodeo.RodeoPrompt;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;

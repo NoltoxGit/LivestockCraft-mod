@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.client.render;
+package fr.noltox.livestockcraft.client.render.block;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.block.MeatGrinderBlockEntity;

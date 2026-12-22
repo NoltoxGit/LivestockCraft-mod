@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.domestication;
+package fr.noltox.livestockcraft.domestication.bovine;
 
 import java.util.Locale;
 import java.util.Optional;
