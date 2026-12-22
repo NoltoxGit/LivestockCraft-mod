@@ -83,7 +83,7 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 
 | Item | What it does |
 | ---- | ------------ |
-| **Cattle Passport** | Right-click a bovine to see its breed, domestication rate, age and rodeo record |
+| **Cattle Passport** | Right-click a bovine or a chicken to see its breed, domestication rate and age, plus the rodeo record of a bovine or the sex of a chicken |
 | **Excellence Pouch** | Gets you the beef line. Also makes calves grow faster |
 | **Bull Rope** | Right-click a tamed adult to start a rodeo |
 | **Milk Can** | Stores 8 buckets of one kind of milk, and keeps it when you break it |
@@ -98,6 +98,33 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 | **Rare accessories *(20 emeralds)*** | Award Rosette, Tricolor Sash, Neck Sash |
 
 </details>
+
+## 🐔 Chickens
+
+It all starts with the **Red Junglefowl**, the wild ancestor of the chicken. It spawns next to vanilla chickens
+in temperate biomes. Feed it any **seed** to tame it. Hit it, and it runs away!
+
+### Breeding
+
+Tamed chickens breed with **seeds** (any vanilla chicken food). Sex is random at birth and changes the look:
+only hens lay eggs, and any two chickens at the same rate can breed.
+
+### Breeds
+
+After the tamed Red Junglefowl look at 25%, there are 3 breeds to unlock:
+
+| 50% | 75% | 100% |
+| --- | --- | ---- |
+| Brahma | Dorking | **Sussex** |
+
+### What you can do with them
+
+- **Eggs**: better layers at each stage — one egg every 10–15 minutes for a Red Junglefowl, 7–12 for a Brahma,
+  5–10 for a Dorking and 3–5 for a Sussex. They are vanilla eggs: a thrown one hatches a vanilla chicken.
+- **Roosters**: they crow at dawn, one at a time (a rooster stays silent if another within 16 blocks already
+  crowed).
+- **Daily life**: they peck at the ground, glide down, sleep at night and look for shelter from the rain. They
+  drop the same meat and feathers as vanilla chickens.
 
 ## 📦 Installation
 
@@ -117,12 +144,15 @@ You can change everything in game from the mod list (with Mod Menu on Fabric) or
 
 | Option | Default | What it changes |
 | ------ | ------- | --------------- |
-| Steps gained per birth | `1` | How many 5% steps a calf gains over its parents |
+| Steps gained per birth | `1` | How many 5% steps a calf or a chick gains over its parents |
 | Bovine spawn rate | `1.0` | Bovine spawns compared to vanilla cows (`0` = never) |
 | Fewer vanilla cows | `false` | Half as many vanilla cows where bovines spawn |
 | Milking cooldown | `60`s | Time to wait before milking the same cow again |
 | Rodeo mini-game | `true` | Turns the rodeo on or off |
 | Rodeo difficulty | `1.0` | From `0.25` (easier) to `4.0` (harder) |
+| Chicken spawn rate | `1.0` | Red Junglefowl spawns compared to vanilla chickens (`0` = never) |
+| Fewer vanilla chickens | `false` | Half as many vanilla chickens where Red Junglefowl spawn |
+| Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, for each chicken breed |
 
 ## 💬 Help and ideas
 
