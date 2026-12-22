@@ -1,0 +1,132 @@
+{
+  "parent": "livestockcraft:livestockcraft/fully_domesticated",
+  "criteria": {
+    "amz": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{BreedPath:\"amz\",DomesticationRate:100}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    },
+    "black_angus": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{BreedPath:\"black_angus\",DomesticationRate:100}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    },
+    "montbeliarde": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{BreedPath:\"montbeliarde\",DomesticationRate:100}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    },
+    "ndama": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{BreedPath:\"ndama\",DomesticationRate:100}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    },
+    "prim_holstein": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{BreedPath:\"prim_holstein\",DomesticationRate:100}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    },
+    "shorthorn": {
+      "conditions": {
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{BreedPath:\"shorthorn\",DomesticationRate:100}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.every_line.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:tricolor_sash"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.every_line.title"
+    }
+  },
+  "requirements": [
+    [
+      "black_angus"
+    ],
+    [
+      "prim_holstein"
+    ],
+    [
+      "shorthorn"
+    ],
+    [
+      "montbeliarde"
+    ],
+    [
+      "ndama"
+    ],
+    [
+      "amz"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

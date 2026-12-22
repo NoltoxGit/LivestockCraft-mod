@@ -1,0 +1,47 @@
+{
+  "parent": "livestockcraft:livestockcraft/line_choice",
+  "criteria": {
+    "filled_milk_can": {
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "livestockcraft:milk_can",
+                "state": {
+                  "level": "8"
+                }
+              }
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "#c:buckets/milk"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:item_used_on_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.full_milk_can.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:milk_can"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.full_milk_can.title"
+    }
+  },
+  "requirements": [
+    [
+      "filled_milk_can"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

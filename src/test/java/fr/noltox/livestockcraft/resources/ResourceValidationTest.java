@@ -92,6 +92,20 @@ class ResourceValidationTest {
 	}
 
 	@Test
+	void everyAdvancementIsTranslated() throws IOException {
+		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
+		List<Path> advancements = files(GENERATED.resolve("data/livestockcraft/advancement/livestockcraft"), ".json");
+		assertFalse(advancements.isEmpty(), "No generated advancement found");
+		for (Path advancement : advancements) {
+			JsonObject display = jsonObject(advancement).getAsJsonObject("display");
+			for (String part : List.of("title", "description")) {
+				String key = display.getAsJsonObject(part).get("translate").getAsString();
+				assertTrue(english.has(key), "Missing advancement translation: " + key);
+			}
+		}
+	}
+
+	@Test
 	void everyBovineBreedKeyIsTranslated() throws IOException {
 		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
 		// Every skin has a breed name, except the temperate Aurochs, which uses the entity name.

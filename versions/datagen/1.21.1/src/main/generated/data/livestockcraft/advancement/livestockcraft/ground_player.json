@@ -1,0 +1,45 @@
+{
+  "parent": "livestockcraft:livestockcraft/beef_patty",
+  "criteria": {
+    "hurt_on_grinder": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "stepping_on": {
+                "block": {
+                  "blocks": "livestockcraft:electric_meat_grinder",
+                  "state": {
+                    "powered": "true"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.ground_player.description"
+    },
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:electric_meat_grinder"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.ground_player.title"
+    }
+  },
+  "requirements": [
+    [
+      "hurt_on_grinder"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

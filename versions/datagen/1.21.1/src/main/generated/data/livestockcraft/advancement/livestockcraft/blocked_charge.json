@@ -1,0 +1,36 @@
+{
+  "parent": "livestockcraft:livestockcraft/root",
+  "criteria": {
+    "blocked_charge": {
+      "conditions": {
+        "damage": {
+          "blocked": true,
+          "source_entity": {
+            "type": "livestockcraft:bovine",
+            "nbt": "{Tamed:0b}"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.blocked_charge.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.blocked_charge.title"
+    }
+  },
+  "requirements": [
+    [
+      "blocked_charge"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

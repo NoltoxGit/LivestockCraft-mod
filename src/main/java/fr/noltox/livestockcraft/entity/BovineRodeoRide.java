@@ -3,6 +3,7 @@ package fr.noltox.livestockcraft.entity;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.network.ModNetworking;
 import fr.noltox.livestockcraft.network.RodeoSyncPayload;
+import fr.noltox.livestockcraft.registry.ModCriteria;
 import fr.noltox.livestockcraft.rodeo.RodeoPrompt;
 import fr.noltox.livestockcraft.rodeo.RodeoSession;
 import net.minecraft.core.particles.ParticleTypes;
@@ -185,6 +186,7 @@ final class BovineRodeoRide {
 				if (!player.hasDisconnected()) {
 					ModNetworking.sendRodeoSync(player,
 						RodeoSyncPayload.endBucked(bovine.getId(), elapsedMs, bovine.getBestRodeoTimeMs(), newRecord));
+					ModCriteria.RODEO_RIDE.get().trigger(player, elapsedMs);
 				}
 				dismount(player);
 				float rad = bovine.yBodyRot * Mth.DEG_TO_RAD;

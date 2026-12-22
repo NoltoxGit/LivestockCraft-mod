@@ -70,6 +70,8 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
   The defaults are **D**, **F**, **J**, **K** and **Space**. You can rebind them in the **LivestockCraft**
   category under **Options → Controls → Key Binds**. The lower its rate, the wilder the ride. Each
   bovine keeps its best time.
+- 🏆 **Advancements** lead from the first tamed aurochs to the six final breeds, with challenges (hold on for 30 seconds
+  in a rodeo) and a few sillier ones.
 - 🎨 **Breed-specific visuals** include updated models and textures for Pie Noir, Holstein and
   Prim'Holstein calves. Fitted accessories sit one pixel higher on Pie Noir adults. The wild aurochs
   spawn egg and the meat grinder have updated inventory icons.

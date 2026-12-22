@@ -1,0 +1,31 @@
+{
+  "parent": "livestockcraft:livestockcraft/rodeo",
+  "criteria": {
+    "bucked_off": {
+      "conditions": {
+        "seconds": {
+          "max": 3.0
+        }
+      },
+      "trigger": "livestockcraft:rodeo_ride"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.rodeo_flop.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:hay_block"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.rodeo_flop.title"
+    }
+  },
+  "requirements": [
+    [
+      "bucked_off"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

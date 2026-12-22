@@ -1,0 +1,31 @@
+{
+  "parent": "livestockcraft:livestockcraft/tough_beef",
+  "criteria": {
+    "ate_beef_patty": {
+      "conditions": {
+        "item": {
+          "items": "livestockcraft:cooked_beef_patty"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.beef_patty.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:cooked_beef_patty"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.beef_patty.title"
+    }
+  },
+  "requirements": [
+    [
+      "ate_beef_patty"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

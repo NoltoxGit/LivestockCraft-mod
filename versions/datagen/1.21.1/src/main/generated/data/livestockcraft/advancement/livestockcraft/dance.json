@@ -1,0 +1,26 @@
+{
+  "parent": "livestockcraft:livestockcraft/fully_domesticated",
+  "criteria": {
+    "bovine_danced": {
+      "trigger": "livestockcraft:bovine_dance"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.dance.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:jukebox"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.dance.title"
+    }
+  },
+  "requirements": [
+    [
+      "bovine_danced"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

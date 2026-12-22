@@ -11,6 +11,7 @@ import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.domestication.PathRegistry;
 import fr.noltox.livestockcraft.menu.BovineInventoryMenu;
+import fr.noltox.livestockcraft.registry.ModCriteria;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModParticles;
@@ -215,6 +216,8 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	private static final RawAnimation DANCE = RawAnimation.begin().thenLoop("misc.dance");
 	/** Same reach as the vanilla parrot party. */
 	private static final double JUKEBOX_REACH = 3.46;
+	/** Players this close to a bovine that starts dancing get the advancement. */
+	private static final double DANCE_AUDIENCE_REACH = 8.0;
 	/** Length of misc.eat (4.5 s). */
 	private static final int GRAZE_TICKS = 90;
 	/** Tick of misc.eat at which the grass is eaten: 2 s in, while the head is down (0.7 s to 4.2 s). */
@@ -545,6 +548,10 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 				jukebox = pos;
 				entityData.set(DATA_DANCING, true);
 				getNavigation().stop();
+				// Once per dance, so the player search stays cheap.
+				for (ServerPlayer player : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(DANCE_AUDIENCE_REACH))) {
+					ModCriteria.BOVINE_DANCE.get().trigger(player);
+				}
 			}
 		} else if (pos.equals(jukebox)) {
 			entityData.set(DATA_DANCING, false);
