@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -70,6 +71,9 @@ public interface Platform {
 
 	/** Appends item stacks to a vanilla creative tab each time it is built. */
 	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<List<ItemStack>> items);
+
+	/** Adds wandering trader offers: a trader shows five of the common pool and one of the rare pool. */
+	void addWanderingTraderTrades(List<ItemListing> common, List<ItemListing> rare);
 
 	/** Runs {@code task} on the main thread once every mod is registered, e.g. to edit vanilla dispenser behaviors. */
 	void onCommonSetup(Runnable task);

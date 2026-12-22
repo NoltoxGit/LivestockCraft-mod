@@ -92,7 +92,8 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 | 🥛 Zebu Milk Bucket | Milk of warm dairy cows from 50% domestication. Compatible with milk cans and dispensers |
 | 🥛 Alpine Milk Bucket | Milk of the mixed cold cows. Drinks like vanilla milk and counts as milk for other mods (`c:buckets/milk` tag) |
 | 🪣 Milk Can | Block that stores up to 8 buckets of one kind of milk. Pour with a milk bucket, draw with an empty bucket. Comparators read how full it is. Creative menu only for now |
-| 🐮 Leather Cattle Halter, Flat Nose Cattle Halter, Bull Ring | Cosmetic head accessories for tamed adult bovines |
+| 🐮 Flower Crown, Leather Cattle Halter, Flat Nose Cattle Halter, Bull Ring, Cowbell, Cattle Blanket | Common cosmetic accessories for tamed adult bovines. Only sold by the wandering trader, for 5 emeralds |
+| 🎀 Award Rosette, Tricolor Sash, Neck Sash | Rare cosmetic accessories for tamed adult bovines. Only sold by the wandering trader, for 20 emeralds |
 
 ## 🧬 How domestication works
 

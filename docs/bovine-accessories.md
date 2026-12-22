@@ -85,6 +85,7 @@ This example adds a straw hat in the head slot.
 
    Add `output.accept(STRAW_HAT.get());` to the creative tab in the same file. If the model and the
    texture have different names, pass both: `AccessorySlot.HEAD, "hat", "straw_hat"`.
+   Add `ModItems.STRAW_HAT` to `COMMON` or `RARE` in `ModTrades`, so the wandering trader sells it.
 
 2. **Tag**, which decides the slot that accepts the item. In `addTags` of
    `src/main/java/fr/noltox/livestockcraft/platform/fabric/datagen/FabricDataGeneratorEntrypoint.java`:
