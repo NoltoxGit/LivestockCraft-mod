@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.entity;
+package fr.noltox.livestockcraft.entity.bovine;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

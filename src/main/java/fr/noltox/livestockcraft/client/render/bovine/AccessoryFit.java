@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.client.render;
+package fr.noltox.livestockcraft.client.render.bovine;
 
 import java.util.List;
 import org.jetbrains.annotations.Nullable;

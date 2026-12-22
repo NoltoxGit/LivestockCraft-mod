@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.domestication;
+package fr.noltox.livestockcraft.domestication.bovine;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
  *
  * @param id      path id, lowercase ({@code [a-z0-9_]+}), e.g. {@code black_angus}
  * @param family  family this path belongs to
- * @param skinIds one skin id per stage, {@link DomesticationMath#STAGE_COUNT} entries
+ * @param skinIds one skin id per stage, {@link BovineDomestication#STAGE_COUNT} entries
  */
 public record BreedPath(String id, Family family, List<String> skinIds) {
 
@@ -19,8 +19,8 @@ public record BreedPath(String id, Family family, List<String> skinIds) {
 			throw new IllegalArgumentException("Invalid path id: " + id);
 		}
 		skinIds = List.copyOf(skinIds);
-		if (skinIds.size() != DomesticationMath.STAGE_COUNT) {
-			throw new IllegalArgumentException("Path " + id + " needs " + DomesticationMath.STAGE_COUNT + " skins, got " + skinIds);
+		if (skinIds.size() != BovineDomestication.STAGE_COUNT) {
+			throw new IllegalArgumentException("Path " + id + " needs " + BovineDomestication.STAGE_COUNT + " skins, got " + skinIds);
 		}
 		for (String skinId : skinIds) {
 			if (!ID.matcher(skinId).matches()) {

@@ -1,5 +1,6 @@
-package fr.noltox.livestockcraft.domestication;
+package fr.noltox.livestockcraft.domestication.bovine;
 
+import fr.noltox.livestockcraft.domestication.Climate;
 import java.util.List;
 
 /** Breed paths defined in code. */

@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.entity;
+package fr.noltox.livestockcraft.entity.bovine;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;

@@ -2,11 +2,11 @@ package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.accessory.AccessorySlot;
-import fr.noltox.livestockcraft.domestication.BovineDomestication;
-import fr.noltox.livestockcraft.domestication.BreedPath;
-import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
+import fr.noltox.livestockcraft.domestication.bovine.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.bovine.BreedPath;
+import fr.noltox.livestockcraft.domestication.bovine.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.domestication.Climate;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovineHornItem;
 import fr.noltox.livestockcraft.item.BovinePassportItem;

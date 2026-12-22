@@ -1,7 +1,7 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
-import fr.noltox.livestockcraft.entity.BovineBreedCondition;
+import fr.noltox.livestockcraft.entity.bovine.BovineBreedCondition;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 

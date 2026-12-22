@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.entity;
+package fr.noltox.livestockcraft.entity.bovine;
 
 /**
  * Which bovines a mounted player drives, for {@link HerdGoal}. Pure logic, without Minecraft classes, so it can be
