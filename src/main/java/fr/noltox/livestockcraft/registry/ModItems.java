@@ -6,16 +6,20 @@ import fr.noltox.livestockcraft.domestication.bovine.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.bovine.BreedPath;
 import fr.noltox.livestockcraft.domestication.bovine.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.domestication.Climate;
+import fr.noltox.livestockcraft.domestication.chicken.ChickenDomestication;
 import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
+import fr.noltox.livestockcraft.entity.chicken.ChickenEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovineHornItem;
-import fr.noltox.livestockcraft.item.BovinePassportItem;
+import fr.noltox.livestockcraft.item.PassportItem;
 import fr.noltox.livestockcraft.item.BullRopeItem;
 import fr.noltox.livestockcraft.item.MilkCanItem;
 import fr.noltox.livestockcraft.item.ModFoods;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -39,7 +43,7 @@ public final class ModItems {
 	private static final int LINE_BREEDS = 3;
 
 	/** Spawns a wild Aurochs. */
-	public static final Supplier<Item> AUROCHS_SPAWN_EGG = register("aurochs_spawn_egg", () -> createSpawnEgg(new Item.Properties()));
+	public static final Supplier<Item> AUROCHS_SPAWN_EGG = register("aurochs_spawn_egg", () -> createSpawnEgg(ModEntities.BOVINE, new Item.Properties()));
 
 	/**
 	 * Every bovine spawn egg, in creative tab order. For each climate: the wild and tamed Aurochs, Bos taurus, then the
@@ -75,9 +79,18 @@ public final class ModItems {
 		spawnEgg("australian_milking_zebu", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.AMZ, Climate.WARM)
 	);
 
-	/** Right-click a bovine to read its passport. */
+	/** Every chicken spawn egg, by stage of {@link ChickenDomestication}. The sex of the chicken is random. */
+	public static final List<Supplier<Item>> CHICKEN_SPAWN_EGGS = List.of(
+		chickenSpawnEgg("wild_red_junglefowl", 0),
+		chickenSpawnEgg("tamed_red_junglefowl", 1),
+		chickenSpawnEgg("brahma", 2),
+		chickenSpawnEgg("dorking", 3),
+		chickenSpawnEgg("sussex", 4)
+	);
+
+	/** Right-click a bovine or a chicken to read its passport. */
 	public static final Supplier<Item> CATTLE_PASSPORT = register("cattle_passport",
-		() -> new BovinePassportItem(new Item.Properties().stacksTo(1))
+		() -> new PassportItem(new Item.Properties().stacksTo(1))
 	);
 
 	/** Selected grain that can steer a bovine calf towards the beef line. */
@@ -144,6 +157,7 @@ public final class ModItems {
 			.icon(() -> new ItemStack(AUROCHS_SPAWN_EGG.get()))
 			.displayItems((parameters, output) -> {
 				BOVINE_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
+				CHICKEN_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
 				output.accept(CATTLE_PASSPORT.get());
 				output.accept(EXCELLENCE_POUCH.get());
 				output.accept(ALPINE_MILK_BUCKET.get());
@@ -220,7 +234,13 @@ public final class ModItems {
 	/** The egg carries its breed by default, so {@code /give} gets the right bovine too. */
 	private static Supplier<Item> spawnEgg(String breed, int stage, @Nullable BreedPath path, Climate climate) {
 		return register(breed + "_spawn_egg", () -> createSpawnEgg(
-			new Item.Properties().component(DataComponents.ENTITY_DATA, spawnEggData(stage, path, climate))));
+			ModEntities.BOVINE, new Item.Properties().component(DataComponents.ENTITY_DATA, spawnEggData(stage, path, climate))));
+	}
+
+	private static Supplier<Item> chickenSpawnEgg(String breed, int stage) {
+		int rate = ChickenDomestication.STAGE_THRESHOLDS.get(stage);
+		return register(breed + "_spawn_egg", () -> createSpawnEgg(ModEntities.CHICKEN, new Item.Properties()
+			.component(DataComponents.ENTITY_DATA, CustomData.of(ChickenEntity.createSpawnEggData(rate)))));
 	}
 
 	private static CustomData spawnEggData(int stage, @Nullable BreedPath path, Climate climate) {
@@ -229,7 +249,7 @@ public final class ModItems {
 	}
 
 	/** White colors: the eggs have their own textures, so the vanilla tint must be neutral. */
-	private static Item createSpawnEgg(Item.Properties properties) {
-		return LivestockCraft.xplat().createSpawnEgg(ModEntities.BOVINE, 0xFFFFFF, 0xFFFFFF, properties);
+	private static Item createSpawnEgg(Supplier<? extends EntityType<? extends Mob>> type, Item.Properties properties) {
+		return LivestockCraft.xplat().createSpawnEgg(type, 0xFFFFFF, 0xFFFFFF, properties);
 	}
 }

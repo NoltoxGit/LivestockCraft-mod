@@ -7,11 +7,11 @@ package fr.noltox.livestockcraft.entity;
 public final class SleepSchedule {
 
 	/** Ticks in one Minecraft day. */
-	static final long DAY_LENGTH = 24_000L;
+	public static final long DAY_LENGTH = 24_000L;
 	/** Nightfall: the time from which a player may sleep in a bed in clear weather. */
 	static final long NIGHT_START = 12_542L;
 	/** Sunrise: the time until which a player may sleep in a bed in clear weather. */
-	static final long NIGHT_END = 23_460L;
+	public static final long NIGHT_END = 23_460L;
 
 	private SleepSchedule() {
 	}

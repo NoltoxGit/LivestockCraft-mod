@@ -11,20 +11,22 @@ import fr.noltox.livestockcraft.rodeo.RodeoConfig;
  * @param milkCooldownSeconds         seconds before the same bovine can be milked again
  * @param bovineSpawnWeightMultiplier multiplier on the bovine spawn weight, which equals the vanilla cow weight at 1.0
  * @param reduceVanillaCowWeight      halve the vanilla cow weight in bovine biomes
+ * @param chickens                    chicken spawns and egg laying
  */
 public record LivestockCraftConfig(
 	DomesticationConfig domestication,
 	RodeoConfig rodeo,
 	int milkCooldownSeconds,
 	double bovineSpawnWeightMultiplier,
-	boolean reduceVanillaCowWeight
+	boolean reduceVanillaCowWeight,
+	ChickenConfig chickens
 ) {
 
 	public static final int MAX_MILK_COOLDOWN_SECONDS = 86_400;
 	public static final double MAX_SPAWN_WEIGHT_MULTIPLIER = 10.0;
 
 	public static final LivestockCraftConfig DEFAULT = new LivestockCraftConfig(
-		DomesticationConfig.DEFAULT, RodeoConfig.DEFAULT, 60, 1.0, false);
+		DomesticationConfig.DEFAULT, RodeoConfig.DEFAULT, 60, 1.0, false, ChickenConfig.DEFAULT);
 
 	public LivestockCraftConfig {
 		if (milkCooldownSeconds < 0 || milkCooldownSeconds > MAX_MILK_COOLDOWN_SECONDS) {
