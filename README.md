@@ -76,11 +76,28 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
   Prim'Holstein calves. Fitted accessories sit one pixel higher on Pie Noir adults. The wild aurochs
   spawn egg and the meat grinder have updated inventory icons.
 
+**The Red Junglefowl**, the wild ancestor of chickens:
+
+- 🐔 **Spawns next to vanilla chickens** in temperate biomes. It flees when hurt.
+- 🌾 **Tamed and bred with seeds**: any food of the vanilla chicken. Taming starts it at 5%, and each
+  birth adds five percentage points by default.
+- 🧬 **One line of breeds**: tamed Red Junglefowl look at 25%, Brahma at 50%, Dorking at 75% and Sussex
+  at 100%.
+- 🐓 **Hens and roosters**: the sex is random at birth and changes the look. Only hens lay eggs. Any two
+  chickens at the same rate can breed.
+- 🥚 **Better layers at each stage**: an egg every 10 to 15 minutes for a Red Junglefowl, 7 to 12 for a
+  Brahma, 5 to 10 for a Dorking and 3 to 5 for a Sussex. They are vanilla eggs: a thrown one hatches a
+  vanilla chicken.
+- 🌅 **Roosters crow at dawn**, one at a time: a rooster stays silent if another one within 16 blocks
+  already crowed.
+- 🌙 Chickens peck at the ground, glide down, sleep at night and look for shelter from the rain. They drop
+  the same meat and feathers as vanilla ones.
+
 **Items:**
 
 | Item | Use |
 | ---- | --- |
-| 📘 Cattle Passport | Right-click a bovine to see it in 3D with its breed, domestication rate, age and rodeo record |
+| 📘 Cattle Passport | Right-click a bovine or a chicken to see it in 3D with its breed, domestication rate and age, plus the rodeo record of a bovine or the sex of a chicken |
 | 🎁 Excellence Pouch | Cuts any calf's remaining growth time by about 25%, compared with about 10% for wheat. Also used to select the temperate beef line. Creative menu only |
 | 📯 Bovine Horn | Very rare drop from adult horned bovines. Use it to play one of two calls at random, with a 7-second cooldown like the vanilla goat horn |
 | 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
@@ -151,6 +168,7 @@ and Prim'Holstein is at 100%.
 - [x] Cold cattle lines in snowy and mountain biomes
 - [x] Warm cattle lines and Zebu Milk
 - [ ] Quality Milk, an infinite milk with a cooldown
+- [x] Temperate chickens, from the Red Junglefowl to the Sussex
 - [ ] More animals
 
 Ideas and feedback are welcome on [Discord](https://discord.gg/TtQK9rnwv3).
@@ -193,12 +211,15 @@ Changes apply after restarting the game.
 
 | Option | Default | What it does |
 | ------ | ------- | ------------ |
-| Steps gained per birth | `1` | How many 5% steps a calf gains over its parents |
+| Steps gained per birth | `1` | How many 5% steps a calf or a chick gains over its parents |
 | Bovine spawn rate | `1.0` | How often bovines spawn compared to vanilla cows (`0` = never) |
 | Fewer vanilla cows | `false` | Halves vanilla cow spawns where bovines spawn |
 | Rodeo mini-game | `true` | Lets players ride domesticated adult bovines with a bull rope |
 | Rodeo difficulty | `1.0` | Multiplier on rodeo speed and grip loss, from `0.25` (easier) to `4.0` (harder) |
 | Milking cooldown | `60` s | Time before the same dairy cow can be milked again |
+| Chicken spawn rate | `1.0` | How often Red Junglefowl spawn compared to vanilla chickens (`0` = never) |
+| Fewer vanilla chickens | `false` | Halves vanilla chicken spawns where Red Junglefowl spawn |
+| Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, for each chicken breed |
 
 ## 🛠️ Building from source
 

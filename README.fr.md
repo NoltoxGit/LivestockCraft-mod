@@ -80,11 +80,28 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
   modèles et textures. Les accessoires des Pie noir adultes sont remontés d'un pixel. L'œuf d'apparition
   d'aurochs sauvage et le hachoir ont de nouvelles icônes d'inventaire.
 
+**Le coq doré**, l'ancêtre sauvage des poulets :
+
+- 🐔 **Apparaît à côté des poulets vanilla** dans les biomes tempérés. Il fuit quand on le frappe.
+- 🌾 **S'apprivoise et se reproduit avec des graines** : toute la nourriture du poulet vanilla.
+  L'apprivoisement le fait partir de 5 %, et chaque naissance ajoute cinq points par défaut.
+- 🧬 **Une seule lignée** : apparence du coq doré apprivoisé à 25 %, Brahma à 50 %, Dorking à 75 % et
+  Sussex à 100 %.
+- 🐓 **Poules et coqs** : le sexe est aléatoire à la naissance et change l'apparence. Seules les poules
+  pondent. Deux poulets au même taux peuvent toujours se reproduire.
+- 🥚 **Une meilleure ponte à chaque stade** : un œuf toutes les 10 à 15 minutes pour un coq doré, 7 à 12
+  pour une Brahma, 5 à 10 pour une Dorking et 3 à 5 pour une Sussex. Ce sont des œufs vanilla : lancés, ils
+  donnent un poulet vanilla.
+- 🌅 **Les coqs chantent à l'aube**, un seul à la fois : un coq se tait si un autre a déjà chanté à moins
+  de 16 blocs.
+- 🌙 Les poulets picorent, planent, dorment la nuit et cherchent un abri quand il pleut. Ils donnent la
+  même viande et les mêmes plumes que les poulets vanilla.
+
 **Objets :**
 
 | Objet | Utilisation |
 | ----- | ----------- |
-| 📘 Passeport du bovin | Clic droit sur un bovin pour le voir en 3D, avec sa race, son taux de domestication, son âge et son record de rodéo |
+| 📘 Passeport du bovin | Clic droit sur un bovin ou un poulet pour le voir en 3D, avec sa race, son taux de domestication et son âge, plus le record de rodéo d'un bovin ou le sexe d'un poulet |
 | 🎁 Sachet d'excellence | Réduit le temps de croissance restant de tout veau d'environ 25 %, contre environ 10 % pour le blé. Sert aussi à sélectionner la lignée à viande tempérée. Menu créatif uniquement |
 | 📯 Corne de bovin | Butin très rare des bovins adultes à cornes. À l'usage, la corne joue un son au hasard parmi deux, avec 7 secondes de recharge comme la corne de chèvre vanilla |
 | 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
@@ -158,6 +175,7 @@ jouable, Holstein est à 75 % et Prim'Holstein à 100 %.
 - [x] Lignées bovines froides dans les biomes enneigés et montagneux
 - [x] Lignées bovines des climats chauds et lait de zébu
 - [ ] Lait de qualité, à traite infinie avec un temps de recharge
+- [x] Poulets tempérés, du coq doré à la Sussex
 - [ ] D'autres animaux
 
 Idées et retours sont les bienvenus sur [Discord](https://discord.gg/TtQK9rnwv3).
@@ -200,12 +218,15 @@ sur Fabric). Les changements s'appliquent après un redémarrage du jeu.
 
 | Option | Défaut | Rôle |
 | ------ | ------ | ---- |
-| Steps gained per birth | `1` | Nombre de paliers de 5 % gagnés par un veau par rapport à ses parents |
+| Steps gained per birth | `1` | Nombre de paliers de 5 % gagnés par un veau ou un poussin par rapport à ses parents |
 | Bovine spawn rate | `1.0` | Fréquence d'apparition des bovins par rapport aux vaches vanilla (`0` = jamais) |
 | Fewer vanilla cows | `false` | Divise par deux l'apparition des vaches vanilla là où apparaissent les bovins |
 | Rodeo mini-game | `true` | Permet de monter les bovins adultes domestiqués avec une corde de rodéo |
 | Rodeo difficulty | `1.0` | Multiplicateur de vitesse du rodéo et de perte d'accroche, de `0.25` (plus facile) à `4.0` (plus dur) |
 | Délai de traite | `60` s | Temps à attendre avant de traire à nouveau la même vache laitière |
+| Fréquence des poulets | `1.0` | Fréquence d'apparition des coqs dorés par rapport aux poulets vanilla (`0` = jamais) |
+| Moins de poulets vanilla | `false` | Divise par deux l'apparition des poulets vanilla là où apparaissent les coqs dorés |
+| Minutes par œuf | `10-15`, `7-12`, `5-10`, `3-5` | Temps entre deux œufs, pour chaque race de poulet |
 
 ## 🛠️ Compiler depuis les sources
 
