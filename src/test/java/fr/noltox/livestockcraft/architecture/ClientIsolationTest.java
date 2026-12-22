@@ -41,14 +41,24 @@ class ClientIsolationTest {
 	/** Jade is optional: only the compat package may load its classes, so the mod still starts without it. */
 	@Test
 	void onlyTheJadeCompatPackageImportsJade() throws IOException {
+		assertOnlyImportedFrom("/compat/jade/", "import snownee.jade.");
+	}
+
+	/** Advanced Loot Info is optional too. */
+	@Test
+	void onlyTheAliCompatPackageImportsAli() throws IOException {
+		assertOnlyImportedFrom("/compat/ali/", "import com.yanny.");
+	}
+
+	private static void assertOnlyImportedFrom(String compatPackage, String apiImport) throws IOException {
 		List<String> offenders;
 		try (Stream<Path> walk = Files.walk(SOURCES)) {
 			offenders = walk.filter(path -> path.toString().endsWith(".java"))
 				.map(path -> SOURCES.relativize(path).toString().replace('\\', '/'))
-				.filter(relative -> !relative.contains("/compat/jade/"))
-				.filter(relative -> read(SOURCES.resolve(relative)).contains("import snownee.jade.")).sorted().toList();
+				.filter(relative -> !relative.contains(compatPackage))
+				.filter(relative -> read(SOURCES.resolve(relative)).contains(apiImport)).sorted().toList();
 		}
-		assertEquals(List.of(), offenders, "Code outside compat/jade imports the optional Jade API");
+		assertEquals(List.of(), offenders, "Code outside " + compatPackage + " has: " + apiImport);
 	}
 
 	private static boolean isClientSide(Path path) {

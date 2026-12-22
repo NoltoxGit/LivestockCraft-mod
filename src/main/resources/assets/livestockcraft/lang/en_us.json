@@ -65,6 +65,7 @@
   "livestockcraft.accessory.slot.head": "Head Slot",
   "livestockcraft.accessory.slot.body": "Body Slot",
   "livestockcraft.accessory.tooltip.slot": "Bovine accessory: %s",
+  "livestockcraft.ali.bovine_breed": "Bovine Breed:",
   "subtitles.livestockcraft.entity.bovine.sleep": "Bovine breathes in its sleep",
   "subtitles.livestockcraft.item.bovine_horn.play": "Bovine horn sounds",
   "subtitles.livestockcraft.block.meat_grinder.grind": "Meat grinder cranks",

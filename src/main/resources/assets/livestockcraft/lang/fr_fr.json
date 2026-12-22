@@ -65,6 +65,7 @@
   "livestockcraft.accessory.slot.head": "Emplacement tête",
   "livestockcraft.accessory.slot.body": "Emplacement corps",
   "livestockcraft.accessory.tooltip.slot": "Accessoire bovin : %s",
+  "livestockcraft.ali.bovine_breed": "Race de bovin :",
   "subtitles.livestockcraft.entity.bovine.sleep": "Un bovin respire en dormant",
   "subtitles.livestockcraft.item.bovine_horn.play": "Une corne de bovin sonne",
   "subtitles.livestockcraft.block.meat_grinder.grind": "Un hachoir tourne",
