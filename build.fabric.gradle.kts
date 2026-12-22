@@ -86,5 +86,8 @@ dependencies {
 	// Jade shows the Milk Can contents when it is installed; it stays optional at runtime.
 	modCompileOnly("maven.modrinth:jade:${prop("deps.jade")}")
 	modLocalRuntime("maven.modrinth:jade:${prop("deps.jade")}")
+	// Advanced Loot Info describes our loot conditions when it is installed; its API needs Advanced Core Info.
+	modCompileOnly("maven.modrinth:advanced-loot-info:${prop("deps.ali")}")
+	modCompileOnly("maven.modrinth:advanced-core-info:${prop("deps.aci")}")
 	modImplementation("software.bernie.geckolib:geckolib-fabric-${prop("deps.minecraft")}:${prop("deps.geckolib")}")
 }

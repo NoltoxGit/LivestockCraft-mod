@@ -55,6 +55,11 @@ deps.fabric-api = "0.116.4+1.21.1"
 deps.modmenu = "11.0.5"
 # https://modrinth.com/mod/jade/versions
 deps.jade = "15.11.1+fabric"
+# Version ids of Advanced Loot Info 2.5.0 and Advanced Core Info 1.5.0 (version numbers are shared by all loaders)
+# https://modrinth.com/mod/advanced-loot-info/versions
+deps.ali = "n5WZtIx8"
+# https://modrinth.com/mod/advanced-core-info/versions
+deps.aci = "dQbPgYpQ"
 # https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-fabric-1.21.1/
 deps.geckolib = "4.8"
 
@@ -65,5 +70,10 @@ deps.minecraft = "1.21.1"
 deps.neoforge = "21.1.150"
 # https://modrinth.com/mod/jade/versions
 deps.jade = "15.11.0+neoforge"
+# Version ids of Advanced Loot Info 2.5.0 and Advanced Core Info 1.5.0 (version numbers are shared by all loaders)
+# https://modrinth.com/mod/advanced-loot-info/versions
+deps.ali = "adxS0PUF"
+# https://modrinth.com/mod/advanced-core-info/versions
+deps.aci = "xaWwatoU"
 # https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-neoforge-1.21.1/
 deps.geckolib = "4.8"

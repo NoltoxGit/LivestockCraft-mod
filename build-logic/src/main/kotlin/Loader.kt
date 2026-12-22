@@ -60,6 +60,7 @@ sealed class Loader(val id: String) {
 					"client" to listOf("${ctx.modGroup}.${ctx.modId}.platform.fabric.FabricClientEntrypoint"),
 					"modmenu" to listOf("${ctx.modGroup}.${ctx.modId}.platform.fabric.FabricModMenuEntrypoint"),
 					"jade" to listOf("${ctx.modGroup}.${ctx.modId}.compat.jade.LivestockCraftJadePlugin"),
+					"ali" to listOf("${ctx.modGroup}.${ctx.modId}.compat.ali.LivestockCraftAliPlugin"),
 					"fabric-datagen" to listOf("${ctx.modGroup}.${ctx.modId}.platform.fabric.datagen.FabricDataGeneratorEntrypoint")
 				),
 				mixins = listOf("${ctx.modId}.mixins.json"),
