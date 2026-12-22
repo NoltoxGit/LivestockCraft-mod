@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.entity;
+package fr.noltox.livestockcraft.entity.bovine;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;

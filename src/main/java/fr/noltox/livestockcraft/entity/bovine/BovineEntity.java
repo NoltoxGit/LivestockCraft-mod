@@ -1,25 +1,24 @@
-package fr.noltox.livestockcraft.entity;
+package fr.noltox.livestockcraft.entity.bovine;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.accessory.BovineAccessories;
-import fr.noltox.livestockcraft.domestication.BovineDomestication;
-import fr.noltox.livestockcraft.domestication.BreedPath;
-import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
+import fr.noltox.livestockcraft.domestication.bovine.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.bovine.BreedPath;
+import fr.noltox.livestockcraft.domestication.bovine.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
-import fr.noltox.livestockcraft.domestication.Family;
-import fr.noltox.livestockcraft.domestication.PathRegistry;
+import fr.noltox.livestockcraft.domestication.bovine.Family;
+import fr.noltox.livestockcraft.domestication.bovine.PathRegistry;
+import fr.noltox.livestockcraft.entity.DomesticAnimal;
 import fr.noltox.livestockcraft.menu.BovineInventoryMenu;
 import fr.noltox.livestockcraft.registry.ModCriteria;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
-import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
 import fr.noltox.livestockcraft.rodeo.RodeoPrompt;
 import net.minecraft.SharedConstants;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -40,7 +39,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -55,7 +53,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
@@ -65,11 +62,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -100,17 +95,14 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.constant.DefaultAnimations;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -120,19 +112,12 @@ import java.util.function.BiConsumer;
  * The LivestockCraft bovine. One entity type covers every breed: the wild Aurochs and all its domesticated
  * forms differ only by their synced domestication data.
  */
-public class BovineEntity extends Animal implements GeoEntity, Shearable {
+public class BovineEntity extends DomesticAnimal implements Shearable {
 
 	private static final PathRegistry PATHS = BuiltinPathRegistry.INSTANCE;
 	/** Cached breed names by skin id. The temperate Aurochs skins are absent: they use the entity name. */
 	private static final Map<String, Component> BREED_NAMES = breedNames();
 
-	private static final EntityDataAccessor<Boolean> DATA_TAMED =
-		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
-	private static final EntityDataAccessor<Integer> DATA_RATE =
-		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.INT);
-	/** Derived from the rate on the server and synced to clients. */
-	private static final EntityDataAccessor<Integer> DATA_STAGE =
-		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.INT);
 	/** Breed path id, empty when the animal has no path yet. */
 	private static final EntityDataAccessor<String> DATA_PATH =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.STRING);
@@ -148,31 +133,17 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	private static final EntityDataAccessor<ItemStack> DATA_BODY_ACCESSORY =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.ITEM_STACK);
 
-	private static final String TAG_TAMED = "Tamed";
-	private static final String TAG_RATE = "DomesticationRate";
 	private static final String TAG_PATH = "BreedPath";
 	private static final String TAG_FAMILY = "Family";
 	private static final String TAG_EXCELLENCE_FEED = "ExcellenceBreedingFeed";
 	private static final String TAG_CLIMATE = "Climate";
 	private static final String TAG_LOCK = "LockedStage";
-	/** Ticks left before a woken bovine may sleep again, so a reload does not put it back to bed at once. */
-	private static final String TAG_AWAKE = "AwakeTicks";
 	private static final String TAG_MILK_READY_AT = "MilkReadyAt";
 	private static final String TAG_ACCESSORIES = "Accessories";
 	private static final String TAG_SLOT = "Slot";
 
-	/** True while panicking, charging, playing or herded, so clients play the run animation instead of the walk. */
-	private static final EntityDataAccessor<Boolean> DATA_RUNNING =
-		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 	/** True while the graze goal runs on the server, so clients play the graze animation. */
 	private static final EntityDataAccessor<Boolean> DATA_GRAZING =
-		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
-	private static final int STANDING = 0;
-	private static final int SLEEPING = 1;
-	private static final int RESTING_IN_RAIN = 2;
-	private static final EntityDataAccessor<Boolean> DATA_ASLEEP =
-		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
-	private static final EntityDataAccessor<Boolean> DATA_RESTING_IN_RAIN =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_RODEO =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.BOOLEAN);
@@ -202,15 +173,9 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	private static final int POUCH_GROWTH_DIVISOR = 4;
 	private static final float ADULT_VOICE_PITCH = 0.75F;
 	private static final float CALF_VOICE_PITCH = 0.9F;
-	/** How long a bovine flees after being hurt: 8 s, against 2 s plus the current flight for a vanilla cow. */
-	private static final int PANIC_TICKS = 160;
-
 	private static final String ACTION_CONTROLLER = "action";
 	private static final String STRIKE_TRIGGER = "strike";
 	private static final RawAnimation EAT = RawAnimation.begin().thenPlay("misc.eat");
-	/** Lies down, then breathes slowly until woken up. */
-	private static final RawAnimation SLEEP = RawAnimation.begin().thenPlay("misc.sleep_start").thenLoop("misc.sleep_loop");
-	private static final RawAnimation STAND_UP = RawAnimation.begin().thenPlay("misc.sleep_stop");
 	private static final RawAnimation RODEO = RawAnimation.begin().thenLoop("misc.rodeo");
 	/** Prim'Holstein only, from {@code custom/prim_holstein_dance.animation.json}: dances by a playing jukebox, like a parrot. */
 	private static final RawAnimation DANCE = RawAnimation.begin().thenLoop("misc.dance");
@@ -224,34 +189,16 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	private static final int GRAZE_BITE_TICK = 40;
 	/** One chance in this many, per tick, to start grazing on grass while idle: about once every 30 s. */
 	private static final int GRAZE_CHANCE = 600;
-	/** Transition length of the movement controller, also used to fade the head look in and out of a graze. */
-	private static final int MOVEMENT_TRANSITION_TICKS = 10;
 	/** Length of one play session of a calf: 5 s. */
 	private static final int PLAY_TICKS = 100;
 	/** One chance in this many, per tick, for an idle calf to start playing: about once every 40 s. */
 	private static final int PLAY_CHANCE = 800;
 	/** Speed modifier of a bovine driven by a rider: faster than a panic, to keep up with a horse. */
 	private static final double HERD_SPEED = 3.0;
-	/**
-	 * One chance in this many, per tick, to fall asleep once it is night: about 2 min on average, so a herd lies down
-	 * one by one through the evening rather than all at nightfall.
-	 */
-	private static final int SLEEP_CHANCE = 2400;
-	/** How long a bovine stays awake after being woken up at night: 60 s. */
-	private static final int WAKE_TICKS = 1200;
-	/** Length of misc.sleep_stop (0.58 s): a woken bovine stays still while it gets up. */
-	private static final int STAND_UP_TICKS = 12;
-	/** Ticks from falling asleep to the first misc.sleep_loop: the movement transition, then misc.sleep_start. */
-	private static final int SLEEP_LOOP_START_TICKS = MOVEMENT_TRANSITION_TICKS + 12;
 	/** Length of one breath, one misc.sleep_loop: 6.58 s for an adult. */
 	private static final float ADULT_BREATH_TICKS = 131.6F;
 	/** Length of one breath of a calf: 3.38 s. */
 	private static final float CALF_BREATH_TICKS = 67.6F;
-	/** Part of a breath at which the bovine breathes out: the loop rises until halfway, then sinks back. */
-	private static final float EXHALE_PHASE = 0.75F;
-	/** One chance in this many for a breath to be heard, so a sleeping herd does not breathe in chorus. */
-	private static final int BREATH_SOUND_CHANCE = 2;
-	private static final float BREATH_VOLUME = 0.3F;
 	/** Ticks of a graze during which the head is down and chews (misc.eat, 0.7 s to 4.2 s, after the transition). */
 	private static final int GRAZE_CHEW_START = 20;
 	private static final int GRAZE_CHEW_END = 80;
@@ -269,9 +216,6 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	/** Muzzle of a standing calf, model scale included. */
 	private static final double CALF_MOUTH_FORWARD = 0.5;
 	private static final double CALF_MOUTH_UP = 0.45;
-	/** Sleep tick at which the body touches the ground in misc.sleep_start (0.375 s, after the transition). */
-	private static final int LIE_DOWN_DUST_TICK = MOVEMENT_TRANSITION_TICKS + 8;
-	/** Dust particles raised by the body when lying down or getting up. */
 	private static final int BODY_DUST_COUNT = 8;
 	/** Where the "Z" of a sleeping adult appears: above its head, in blocks ahead of and above its position. */
 	private static final double ADULT_ZZZ_FORWARD = 0.9;
@@ -283,48 +227,25 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	private static final double DANCE_NOTE_FORWARD = 0.45;
 	private static final double DANCE_NOTE_UP = 2.6;
 
-	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 	/** Server-authoritative accessory slots; synced to clients through {@code DATA_*_ACCESSORY}. */
 	private final SimpleContainer accessories = createAccessoryContainer();
-	/** Client only: 0 when the head follows the look direction, 1 when it follows the graze animation only. */
-	private float grazeBlend;
-	private float grazeBlendO;
 	/** Server only: the food that started the current love period was an Excellence Pouch. */
 	private boolean excellenceBreedingFeed;
 	/** Server only: true while {@link CalfPlayGoal} runs. */
 	private boolean playing;
 	/** Server only: true while {@link HerdGoal} runs. */
 	private boolean herded;
-	/** Server only: true while the panic goal runs. */
-	private boolean panicking;
-	/** Server only: game time until which a woken bovine stays awake. */
-	private long awakeUntil;
 	/** Server only: game time when this bovine can be milked again. */
 	private long milkReadyAt;
 	/** Skin id cache for rendering and names, cleared when a field it depends on changes. */
 	private String skinId = "";
-	/**
-	 * Server only: game time until which a hurt bovine keeps fleeing. Game time, unlike {@code tickCount} that
-	 * restarts at 0 when the entity is loaded again, cannot make a reloaded bovine flee for minutes.
-	 */
-	private long panicUntil;
 	/** Server only: hears jukeboxes start and stop, as the allay. */
 	private final DynamicGameEventListener<JukeboxListener> jukeboxListener =
 		new DynamicGameEventListener<>(new JukeboxListener());
 	/** Server only: the jukebox this bovine dances to. */
 	private BlockPos jukebox = BlockPos.ZERO;
-	/** Client only: ticks left of the stand-up animation. */
-	private int standUpTicks;
-	/** Client only: posture before the last synced update, for animation transitions. */
-	private int clientLyingState;
-	/** Client only: whether the stand-up animation starts from sleep. */
-	private boolean standingUpFromSleep;
-	/** Client only: ticks since this bovine lay down. */
-	private int lyingTicks;
 	/** Client only: ticks since this bovine started grazing, 0 when it does not graze. */
 	private int grazeTicks;
-	/** Client only: value of {@link #lyingTicks} at the next breath out. */
-	private float nextBreathTick;
 	/** Server only: the rodeo ride, if any. */
 	private final BovineRodeoRide rodeo = new BovineRodeoRide(this);
 	/** Server only: goal registered during {@link #registerGoals} (before subclass field initializers). */
@@ -352,42 +273,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 			}
 		});
 		// A wild adult also flees when it has no one to charge: attacker in creative, player on Peaceful or Easy, fire.
-		goalSelector.addGoal(1, new PanicGoal(this, 2.0) {
-			@Override
-			public boolean canUse() {
-				return canFlee() && super.canUse();
-			}
-
-			@Override
-			public boolean canContinueToUse() {
-				return canFlee() && super.canContinueToUse();
-			}
-
-			private boolean canFlee() {
-				return !isInRodeo() && (!canFightBack() || getTarget() == null);
-			}
-
-			// Vanilla panics 2 s after the last hit: keep fleeing a little longer.
-			@Override
-			protected boolean shouldPanic() {
-				return super.shouldPanic() || level().getGameTime() < panicUntil;
-			}
-
-			@Override
-			public void start() {
-				super.start();
-				panicking = true;
-			}
-
-			@Override
-			public void stop() {
-				super.stop();
-				panicking = false;
-				if (!canFlee()) {
-					getNavigation().stop();
-				}
-			}
-		});
+		goalSelector.addGoal(1, fleeGoal(2.0));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
 			@Override
 			public boolean canUse() {
@@ -396,31 +282,13 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		});
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		// Above tempting, seeking shelter, following and grazing. Rain wakes a bovine up if it is exposed.
-		goalSelector.addGoal(2, new SleepGoal(this, SLEEP_CHANCE, STAND_UP_TICKS));
+		goalSelector.addGoal(2, sleepGoal());
 		// Same priority as breeding, so a rider does not break up a pair in love. A sleeping bovine is woken up by
 		// SleepGoal itself, then gets up before running.
 		goalSelector.addGoal(2, new HerdGoal(this, HERD_SPEED));
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
-		goalSelector.addGoal(4, new RainShelterGoal(this, STAND_UP_TICKS));
-		// The vanilla goal sets no flags, so it would run along any other goal: a sleeping calf would slide after its
-		// parent, and a playing calf would be pulled back to it. With MOVE, the sleep interrupts it and the play
-		// (same priority) cannot be interrupted by it, nor interrupt it.
-		FollowParentGoal followParent = new FollowParentGoal(this, 1.25) {
-			private static final int SEARCH_INTERVAL = 10;
-			private int nextSearch;
-
-			@Override
-			public boolean canUse() {
-				// Vanilla scans nearby animals even when the calf is already beside its parent.
-				if (!isBaby() || tickCount < nextSearch) {
-					return false;
-				}
-				nextSearch = tickCount + SEARCH_INTERVAL;
-				return super.canUse();
-			}
-		};
-		followParent.setFlags(EnumSet.of(Goal.Flag.MOVE));
-		goalSelector.addGoal(5, followParent);
+		goalSelector.addGoal(4, rainShelterGoal());
+		goalSelector.addGoal(5, followParentGoal(1.25));
 		goalSelector.addGoal(5, new CalfPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
 		goalSelector.addGoal(6, new GrazeGoal(this, GRAZE_TICKS, GRAZE_BITE_TICK, GRAZE_CHANCE));
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
@@ -431,17 +299,11 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
-		builder.define(DATA_TAMED, false);
-		builder.define(DATA_RATE, DomesticationMath.MIN_RATE);
-		builder.define(DATA_STAGE, 0);
 		builder.define(DATA_PATH, "");
 		builder.define(DATA_FAMILY, "");
 		builder.define(DATA_CLIMATE, Climate.TEMPERATE.id());
 		builder.define(DATA_LOCK, OptionalInt.empty());
-		builder.define(DATA_RUNNING, false);
 		builder.define(DATA_GRAZING, false);
-		builder.define(DATA_ASLEEP, false);
-		builder.define(DATA_RESTING_IN_RAIN, false);
 		builder.define(DATA_RODEO, false);
 		builder.define(DATA_DANCING, false);
 		builder.define(DATA_SHEARED, false);
@@ -476,14 +338,27 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 				|| !canDance())) {
 			entityData.set(DATA_DANCING, false);
 		}
-		// Goals only run on the server: tell clients when to use the run animation. Sent only when it changes.
-		entityData.set(DATA_RUNNING, !isInRodeo() && (isPanicking() || getTarget() != null || playing || herded));
 	}
 
-	/** Same result as vanilla, which scans every goal on each call; this runs every tick, so a flag is cheaper. */
 	@Override
-	public boolean isPanicking() {
-		return panicking;
+	protected boolean isInHurry() {
+		return !isInRodeo() && (super.isInHurry() || getTarget() != null || playing || herded);
+	}
+
+	@Override
+	protected boolean isControlled() {
+		return isInRodeo();
+	}
+
+	/** A rider driving the herd. */
+	@Override
+	protected boolean isDisturbed() {
+		return HerdGoal.findMount(this).isPresent();
+	}
+
+	@Override
+	protected boolean canFlee() {
+		return super.canFlee() && (!canFightBack() || getTarget() == null);
 	}
 
 	@Override
@@ -502,22 +377,6 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	public void tick() {
 		super.tick();
 		if (level().isClientSide) {
-			if (standUpTicks > 0) {
-				if (standUpTicks == STAND_UP_TICKS) {
-					raiseBodyDust();
-				}
-				standUpTicks--;
-			}
-			updateGrazeBlend();
-			if (isLyingDown()) {
-				lyingTicks++;
-				if (isAsleep()) {
-					tickSleepBreath();
-				}
-				if (lyingTicks == LIE_DOWN_DUST_TICK) {
-					raiseBodyDust();
-				}
-			}
 			tickGrazeCrumbs();
 			if (isInRodeo() && onGround() && tickCount % 6 == 0) {
 				raiseBodyDust();
@@ -579,19 +438,12 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 	}
 
-	/**
-	 * Wakes this bovine up when hurt, so it does not lie down again as soon as the danger is gone, and keeps it fleeing
-	 * for {@link #PANIC_TICKS} after any hit that makes a vanilla animal panic. A hit also stops a dance, so it can flee.
-	 */
+	/** A hit also stops a dance, so the bovine can flee. */
 	@Override
 	public boolean hurt(DamageSource source, float amount) {
 		boolean hurt = super.hurt(source, amount);
 		if (hurt && !level().isClientSide) {
 			entityData.set(DATA_DANCING, false);
-			wakeUp();
-			if (source.is(DamageTypeTags.PANIC_CAUSES)) {
-				panicUntil = level().getGameTime() + PANIC_TICKS;
-			}
 		}
 		return hurt;
 	}
@@ -599,78 +451,44 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	@Override
 	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
 		super.onSyncedDataUpdated(key);
-		if (DATA_TAMED.equals(key) || DATA_STAGE.equals(key) || DATA_PATH.equals(key) || DATA_CLIMATE.equals(key)) {
+		if (DATA_PATH.equals(key) || DATA_CLIMATE.equals(key)) {
 			skinId = "";
 		}
-		if (level().isClientSide && (DATA_ASLEEP.equals(key) || DATA_RESTING_IN_RAIN.equals(key))) {
-			int posture = isAsleep() ? SLEEPING : isRestingInRain() ? RESTING_IN_RAIN : STANDING;
-			if (posture == clientLyingState) {
-				return;
-			}
-			if (posture != STANDING) {
-				if (clientLyingState == STANDING) {
-					// Skip the lie-down timing when this client starts tracking an already resting bovine.
-					lyingTicks = tickCount == 0 ? SLEEP_LOOP_START_TICKS : 0;
-				}
-				standUpTicks = 0;
-				if (posture == SLEEPING) {
-					float period = breathTicks();
-					float firstBreath = SLEEP_LOOP_START_TICKS + EXHALE_PHASE * period;
-					nextBreathTick = firstBreath + Math.max(0, Mth.ceil((lyingTicks - firstBreath) / period)) * period;
-				}
-			} else {
-				standingUpFromSleep = clientLyingState == SLEEPING;
-				standUpTicks = STAND_UP_TICKS;
-			}
-			clientLyingState = posture;
-		}
 	}
 
-	/** Client side: fades the head look out while grazing, asleep, getting up, bucking or dancing, and back in afterwards. */
-	private void updateGrazeBlend() {
-		grazeBlendO = grazeBlend;
-		float step = 1.0F / MOVEMENT_TRANSITION_TICKS;
-		boolean animatedHead = isGrazing() || isLyingDown() || isStandingUp() || isInRodeo() || isDancing();
-		grazeBlend = Mth.clamp(grazeBlend + (animatedHead ? step : -step), 0.0F, 1.0F);
+	@Override
+	protected void onDomesticationChanged() {
+		skinId = "";
 	}
 
-	/** Client only: whether the bovine is getting up after a sleep. */
-	private boolean isStandingUp() {
-		return standUpTicks > 0;
+	@Override
+	protected boolean isHeadAnimated() {
+		return super.isHeadAnimated() || isGrazing() || isInRodeo() || isDancing();
 	}
 
-	/** Client only: whether the eyes are closed, for the renderer. */
-	public boolean areEyesClosed() {
-		return SleepEyes.closed(isAsleep(), lyingTicks, standingUpFromSleep ? standUpTicks : 0, isRunning());
-	}
-
-	private float breathTicks() {
+	@Override
+	protected float breathTicks() {
 		return isBaby() ? CALF_BREATH_TICKS : ADULT_BREATH_TICKS;
 	}
 
-	/** Client side, while asleep: breathes out once per misc.sleep_loop, when the body sinks back. */
-	private void tickSleepBreath() {
-		if (lyingTicks >= nextBreathTick) {
-			nextBreathTick += breathTicks();
-			breatheOut();
-		}
+	@Override
+	protected SoundEvent getSleepSound() {
+		return ModSounds.BOVINE_SLEEP.get();
 	}
 
-	/**
-	 * Client side: a "Z" above the head, and now and then a deep breath. Both are cosmetic, so they are not sent by
-	 * the server.
-	 */
-	private void breatheOut() {
-		float yaw = yBodyRot * Mth.DEG_TO_RAD;
-		double dirX = -Mth.sin(yaw);
-		double dirZ = Mth.cos(yaw);
-		double zzzForward = isBaby() ? CALF_ZZZ_FORWARD : ADULT_ZZZ_FORWARD;
-		level().addParticle(ModParticles.SLEEP_ZZZ.get(), getX() + dirX * zzzForward,
-			getY() + (isBaby() ? CALF_ZZZ_UP : ADULT_ZZZ_UP), getZ() + dirZ * zzzForward, 0.0, 0.0, 0.0);
-		if (random.nextInt(BREATH_SOUND_CHANCE) == 0) {
-			level().playLocalSound(getX(), getY(), getZ(), ModSounds.BOVINE_SLEEP.get(), getSoundSource(), BREATH_VOLUME,
-				getVoicePitch(), false);
-		}
+	@Override
+	protected double zzzForward() {
+		return isBaby() ? CALF_ZZZ_FORWARD : ADULT_ZZZ_FORWARD;
+	}
+
+	@Override
+	protected double zzzUp() {
+		return isBaby() ? CALF_ZZZ_UP : ADULT_ZZZ_UP;
+	}
+
+	@Override
+	protected int bodyDustCount() {
+		return BODY_DUST_COUNT;
 	}
 
 	/** Client side, while grazing: crumbs of the eaten block fall from the muzzle as the bovine chews. */
@@ -685,19 +503,6 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 		spawnAtMuzzle(new BlockParticleOption(ParticleTypes.BLOCK, ground), 2, yBodyRot,
 			isBaby() ? CALF_GRAZE_FORWARD : ADULT_GRAZE_FORWARD, isBaby() ? CALF_GRAZE_UP : ADULT_GRAZE_UP);
-	}
-
-	/** Client side: dust of the ground under the body, as the bovine lies down or gets up. */
-	private void raiseBodyDust() {
-		BlockState ground = level().getBlockState(blockPosition().below());
-		if (ground.isAir()) {
-			return;
-		}
-		BlockParticleOption dust = new BlockParticleOption(ParticleTypes.BLOCK, ground);
-		for (int i = 0; i < BODY_DUST_COUNT; i++) {
-			level().addParticle(dust, getRandomX(1.0), getY() + 0.1, getRandomZ(1.0),
-				random.nextGaussian() * 0.05, 0.1, random.nextGaussian() * 0.05);
-		}
 	}
 
 	/** Client side: {@code count} particles at the muzzle, {@code forward} blocks along {@code yaw}. */
@@ -746,96 +551,15 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		entityData.set(DATA_GRAZING, grazing);
 	}
 
-	public boolean isAsleep() {
-		return entityData.get(DATA_ASLEEP);
-	}
-
-	/** A sleeping bovine cannot be pushed by anything (entities skip it when pushing). */
-	@Override
-	public boolean isPushable() {
-		return !isAsleep() && super.isPushable();
-	}
-
-	/** A sleeping bovine does not push anything either. */
-	@Override
-	protected void pushEntities() {
-		if (!isAsleep()) {
-			super.pushEntities();
-		}
-	}
-
-	/** Set by {@link SleepGoal} on the server. */
-	void setAsleep(boolean asleep) {
-		entityData.set(DATA_ASLEEP, asleep);
-	}
-
-	private boolean isLyingDown() {
-		return isAsleep() || isRestingInRain();
-	}
-
-	/** A delayed path recomputation can restart navigation while a goal keeps this bovine still. */
-	void stopActiveNavigation() {
-		if (!getNavigation().isDone()) {
-			getNavigation().stop();
-		}
-	}
-
-	/** The top occupied block, even when the bounding box ends exactly on a block boundary. */
-	BlockPos headBlockPosition(BlockPos.MutableBlockPos scratch) {
-		return scratch.set(getX(), Math.nextDown(getBoundingBox().maxY), getZ());
-	}
-
-	boolean isRestingInRain() {
-		return entityData.get(DATA_RESTING_IN_RAIN);
-	}
-
-	/** Set by {@link RainShelterGoal} on the server. */
-	void setRestingInRain(boolean resting) {
-		entityData.set(DATA_RESTING_IN_RAIN, resting);
-	}
-
-	/** Whether a bovine woken up at night must stay awake a little longer before sleeping again. */
-	boolean isWakeCooldownActive() {
-		return level().getGameTime() < awakeUntil;
-	}
-
-	/** Gets this bovine up and keeps it awake for {@link #WAKE_TICKS}. Server side only. */
-	void wakeUp() {
-		awakeUntil = level().getGameTime() + WAKE_TICKS;
-		setAsleep(false);
-		setRestingInRain(false);
-	}
-
-	/**
-	 * Client only: how much the head look direction is disabled by grazing or sleeping, from 0 (follows the look) to 1
-	 * (follows the graze animation only). Fades with the movement controller's transition.
-	 */
-	public float getGrazeBlend(float partialTick) {
-		return Mth.lerp(partialTick, grazeBlendO, grazeBlend);
-	}
-
 	/** Client only: whether the strike animation is playing. */
 	public boolean isStriking() {
-		AnimationController<?> action = geoCache.getManagerForId(getId()).getAnimationControllers().get(ACTION_CONTROLLER);
+		AnimationController<?> action = getAnimatableInstanceCache().getManagerForId(getId()).getAnimationControllers().get(ACTION_CONTROLLER);
 		return action != null && action.isPlayingTriggeredAnimation();
-	}
-
-	public boolean isRunning() {
-		return entityData.get(DATA_RUNNING);
 	}
 
 	@Override
 	public float getAgeScale() {
 		return isBaby() ? BABY_SCALE : 1.0F;
-	}
-
-	/**
-	 * Kicks up the vanilla sprint particles (bits of the block under the feet) while running, like a sprinting
-	 * player or horse. Checked on the client, where the particles are spawned, from the synced running flag.
-	 */
-	@Override
-	public boolean canSpawnSprintParticle() {
-		return isRunning() && walkAnimation.isMoving() && onGround() && !isInWater() && !isInLava() && isAlive();
 	}
 
 	// --- Interactions ---
@@ -870,12 +594,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 		if (isWild() && stack.is(ModTags.BOVINE_TAMING_FOOD)) {
 			if (!level().isClientSide) {
-				usePlayerItem(player, hand, stack);
-				tame();
-				// Not a TamableAnimal, so vanilla never fires the tame_animal criterion for us.
-				if (player instanceof ServerPlayer serverPlayer) {
-					CriteriaTriggers.TAME_ANIMAL.trigger(serverPlayer, this);
-				}
+				tame(player, hand, stack);
 			}
 			return InteractionResult.sidedSuccess(level().isClientSide);
 		}
@@ -1082,28 +801,6 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 	}
 
-	/** Makes this bovine tamed and passive, at one step (5%): it stops any charge in progress. Server side only. */
-	private void tame() {
-		setTamed(true);
-		setRate(DomesticationMath.STEP);
-		setTarget(null);
-		navigation.stop();
-		playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
-		level().broadcastEntityEvent(this, EntityEvent.TAMING_SUCCEEDED);
-	}
-
-	@Override
-	public void handleEntityEvent(byte id) {
-		if (id == EntityEvent.TAMING_SUCCEEDED) {
-			for (int i = 0; i < 7; i++) {
-				level().addParticle(ParticleTypes.HEART, getRandomX(1.0), getRandomY() + 0.5, getRandomZ(1.0),
-					random.nextGaussian() * 0.02, random.nextGaussian() * 0.02, random.nextGaussian() * 0.02);
-			}
-		} else {
-			super.handleEntityEvent(id);
-		}
-	}
-
 	/**
 	 * Every calf can eat an Excellence Pouch. Tamed adults below Bos taurus also accept it as breeding food.
 	 * Otherwise, tamed bovines eat vanilla cow food and wild ones eat their own breeding food.
@@ -1201,37 +898,16 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 
 	// --- Domestication data ---
 
-	public boolean isTamed() {
-		return entityData.get(DATA_TAMED);
-	}
-
-	public boolean isWild() {
-		return !isTamed();
-	}
-
-	public void setTamed(boolean tamed) {
-		entityData.set(DATA_TAMED, tamed);
-	}
-
-	public int getRate() {
-		return entityData.get(DATA_RATE);
-	}
-
-	/** Sets the rate, clamped and rounded down to a whole step, and updates the stage. Server side only. */
-	public void setRate(int rate) {
-		int stored = DomesticationMath.quantizeDown(DomesticationMath.clampRate(rate), DomesticationMath.STEP);
-		entityData.set(DATA_RATE, stored);
-		entityData.set(DATA_STAGE, DomesticationMath.stageOf(stored, BovineDomestication.STAGE_THRESHOLDS));
-	}
-
-	public int getStage() {
-		return entityData.get(DATA_STAGE);
+	@Override
+	protected List<Integer> stageThresholds() {
+		return BovineDomestication.STAGE_THRESHOLDS;
 	}
 
 	/**
 	 * Localized breed name of this bovine at its current stage and path.
 	 * Used both as the entity's default type name (HUD mods like Jade/WTHIT, screens, death messages) and in the passport.
 	 */
+	@Override
 	public Component getBreedName() {
 		Component name = BREED_NAMES.get(getSkinId());
 		return name != null ? name : getType().getDescription();
@@ -1257,15 +933,6 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 			skinId = BovineDomestication.skinId(getClimate(), getPath().orElse(null), isTamed(), getStage());
 		}
 		return skinId;
-	}
-
-	/**
-	 * Reports the bovine's current breed as its type name when unnamed (and as the parenthesized type in HUD mods when
-	 * renamed with a name tag), instead of always falling back to the {@code livestockcraft:bovine} "Aurochs" label.
-	 */
-	@Override
-	protected Component getTypeName() {
-		return getBreedName();
 	}
 
 	@Override
@@ -1323,7 +990,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	}
 
 	public void setLock(OptionalInt stage) {
-		if (stage.isPresent() && (stage.getAsInt() < 0 || stage.getAsInt() >= DomesticationMath.STAGE_COUNT)) {
+		if (stage.isPresent() && (stage.getAsInt() < 0 || stage.getAsInt() >= BovineDomestication.STAGE_COUNT)) {
 			throw new IllegalArgumentException("Lock stage out of range: " + stage.getAsInt());
 		}
 		entityData.set(DATA_LOCK, stage);
@@ -1332,16 +999,10 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
 		super.addAdditionalSaveData(tag);
-		tag.putBoolean(TAG_TAMED, isTamed());
-		tag.putInt(TAG_RATE, getRate());
 		getPathId().ifPresent(id -> tag.putString(TAG_PATH, id));
 		getFamily().ifPresent(family -> tag.putString(TAG_FAMILY, family.id()));
 		tag.putString(TAG_CLIMATE, getClimate().id());
 		getLock().ifPresent(stage -> tag.putInt(TAG_LOCK, stage));
-		long awake = awakeUntil - level().getGameTime();
-		if (awake > 0) {
-			tag.putInt(TAG_AWAKE, (int) awake);
-		}
 		if (milkReadyAt > level().getGameTime()) {
 			tag.putLong(TAG_MILK_READY_AT, milkReadyAt);
 		}
@@ -1402,9 +1063,6 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-		setTamed(tag.getBoolean(TAG_TAMED));
-		// Only the rate is saved. Loading it also resolves the bovine's stage.
-		setRate(tag.getInt(TAG_RATE));
 		setPathId(tag.contains(TAG_PATH, Tag.TAG_STRING) ? tag.getString(TAG_PATH) : null);
 		setFamily(Family.byId(tag.getString(TAG_FAMILY)).orElse(null));
 		// Read before the path migration below, which picks the line of the climate.
@@ -1416,8 +1074,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		}
 		excellenceBreedingFeed = isInLove() && tag.getBoolean(TAG_EXCELLENCE_FEED);
 		int lock = tag.contains(TAG_LOCK, Tag.TAG_INT) ? tag.getInt(TAG_LOCK) : -1;
-		setLock(lock >= 0 && lock < DomesticationMath.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
-		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
+		setLock(lock >= 0 && lock < BovineDomestication.STAGE_COUNT ? OptionalInt.of(lock) : OptionalInt.empty());
 		milkReadyAt = tag.getLong(TAG_MILK_READY_AT);
 		setSheared(tag.getBoolean(TAG_SHEARED));
 		setBestRodeoTimeMs(tag.getInt(TAG_BEST_RODEO_MS));
@@ -1484,7 +1141,7 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 		setGrazing(false);
 		setTarget(null);
 		setLastHurtByMob(null);
-		panicUntil = 0;
+		calmDown();
 		getNavigation().stop();
 	}
 
@@ -1588,43 +1245,26 @@ public class BovineEntity extends Animal implements GeoEntity, Shearable {
 
 	// --- GeckoLib ---
 
+	@Nullable
 	@Override
-	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		// Base movement: run (panic or charge), walk, sleep, stand up, graze or idle. 10 ticks blend the switches
-		// smoothly, except into the stand-up, which starts from the sleeping pose.
-		controllers.add(new AnimationController<>(this, "movement", MOVEMENT_TRANSITION_TICKS, state -> {
-			boolean standingUp = !state.isMoving() && !isLyingDown() && isStandingUp();
-			// Between misc.sleep_start and misc.sleep_loop, GeckoLib transitions from the bone snapshots taken before
-			// lying down, which snaps the bovine up and lies it down again: no transition once the entry one is over.
-			boolean lyingDown = isLyingDown() && lyingTicks >= MOVEMENT_TRANSITION_TICKS;
-			state.getController().transitionLength(standingUp || lyingDown ? 0 : MOVEMENT_TRANSITION_TICKS);
-			// Lying first: the speed left from walking, or a push, must not switch to the walk and restart
-			// misc.sleep_start when it switches back.
-			if (isInRodeo()) {
-				return state.setAndContinue(RODEO);
-			}
-			if (isLyingDown()) {
-				return state.setAndContinue(SLEEP);
-			}
-			if (state.isMoving()) {
-				return state.setAndContinue(isRunning() ? DefaultAnimations.RUN : DefaultAnimations.WALK);
-			}
-			if (standingUp) {
-				return state.setAndContinue(STAND_UP);
-			}
-			if (isDancing()) {
-				return state.setAndContinue(DANCE);
-			}
-			return state.setAndContinue(isGrazing() ? EAT : DefaultAnimations.IDLE);
-		}));
-		// One-shot actions played over the movement, started from the server with triggerAnim.
-		controllers.add(new AnimationController<>(this, ACTION_CONTROLLER, 0, state -> PlayState.STOP)
-			.triggerableAnim(STRIKE_TRIGGER, DefaultAnimations.ATTACK_STRIKE));
+	protected RawAnimation overridingAnimation() {
+		return isInRodeo() ? RODEO : null;
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return geoCache;
+	protected RawAnimation standingAnimation() {
+		if (isDancing()) {
+			return DANCE;
+		}
+		return isGrazing() ? EAT : super.standingAnimation();
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		super.registerControllers(controllers);
+		// One-shot actions played over the movement, started from the server with triggerAnim.
+		controllers.add(new AnimationController<>(this, ACTION_CONTROLLER, 0, state -> PlayState.STOP)
+			.triggerableAnim(STRIKE_TRIGGER, DefaultAnimations.ATTACK_STRIKE));
 	}
 
 	/** Same as the allay's: a playing jukebox repeats its event every second, so a bovine walking up joins in. */

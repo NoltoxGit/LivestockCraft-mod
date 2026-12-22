@@ -1,7 +1,7 @@
 package fr.noltox.livestockcraft.entity;
 
 /**
- * When bovines may sleep, from the time of day only: weather does not matter, so a thunderstorm darkening the sky at
+ * When animals may sleep, from the time of day only: weather does not matter, so a thunderstorm darkening the sky at
  * noon does not put the herd to bed. Pure logic, without Minecraft classes, so it can be unit tested.
  */
 public final class SleepSchedule {

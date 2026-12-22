@@ -1,6 +1,6 @@
 package fr.noltox.livestockcraft.item;
 
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;

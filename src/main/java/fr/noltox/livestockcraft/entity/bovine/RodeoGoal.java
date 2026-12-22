@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.entity;
+package fr.noltox.livestockcraft.entity.bovine;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;

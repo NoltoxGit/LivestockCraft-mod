@@ -1,7 +1,7 @@
 package fr.noltox.livestockcraft.entity;
 
 /**
- * When a bovine's eyes are closed, timed on its sleep animations. Pure logic, without Minecraft classes, so it can be
+ * When an animal's eyes are closed, timed on its sleep animations. Pure logic, without Minecraft classes, so it can be
  * unit tested.
  */
 public final class SleepEyes {
@@ -17,7 +17,7 @@ public final class SleepEyes {
 	/**
 	 * Whether the eyes are closed at this tick.
 	 *
-	 * @param asleep       whether the bovine sleeps
+	 * @param asleep       whether the animal sleeps
 	 * @param sleepTicks   ticks since it fell asleep
 	 * @param standUpTicks ticks left of the stand-up animation, 0 once standing
 	 * @param running      whether it panics or charges: the eyes open at once

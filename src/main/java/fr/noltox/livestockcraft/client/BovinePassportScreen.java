@@ -1,10 +1,10 @@
 package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.LivestockCraft;
-import fr.noltox.livestockcraft.domestication.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.bovine.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.Climate;
-import fr.noltox.livestockcraft.domestication.Family;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.domestication.bovine.Family;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.rodeo.RodeoMath;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;

@@ -2,7 +2,7 @@ package fr.noltox.livestockcraft;
 
 import fr.noltox.livestockcraft.config.ConfigFile;
 import fr.noltox.livestockcraft.config.LivestockCraftConfig;
-import fr.noltox.livestockcraft.entity.MilkingDispenseBehavior;
+import fr.noltox.livestockcraft.entity.bovine.MilkingDispenseBehavior;
 import fr.noltox.livestockcraft.network.ModNetworking;
 import fr.noltox.livestockcraft.platform.Platform;
 import fr.noltox.livestockcraft.registry.ModBlockEntities;

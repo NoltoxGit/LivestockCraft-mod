@@ -1,10 +1,10 @@
 package fr.noltox.livestockcraft.client;
 
 import fr.noltox.livestockcraft.client.particle.SleepZzzParticle;
-import fr.noltox.livestockcraft.client.render.BovineRenderer;
-import fr.noltox.livestockcraft.client.render.ElectricMeatGrinderModel;
-import fr.noltox.livestockcraft.client.render.MeatGrinderRenderer;
-import fr.noltox.livestockcraft.client.render.MilkCanRenderer;
+import fr.noltox.livestockcraft.client.render.bovine.BovineRenderer;
+import fr.noltox.livestockcraft.client.render.block.ElectricMeatGrinderModel;
+import fr.noltox.livestockcraft.client.render.block.MeatGrinderRenderer;
+import fr.noltox.livestockcraft.client.render.block.MilkCanRenderer;
 import fr.noltox.livestockcraft.item.BovinePassportItem;
 import fr.noltox.livestockcraft.registry.ModBlockEntities;
 import fr.noltox.livestockcraft.registry.ModEntities;

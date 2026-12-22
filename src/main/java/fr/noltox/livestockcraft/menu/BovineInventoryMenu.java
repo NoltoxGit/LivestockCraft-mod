@@ -2,7 +2,7 @@ package fr.noltox.livestockcraft.menu;
 
 import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.accessory.BovineAccessories;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.registry.ModMenus;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;

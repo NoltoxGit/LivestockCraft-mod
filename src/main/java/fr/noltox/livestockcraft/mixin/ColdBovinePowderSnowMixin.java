@@ -2,7 +2,7 @@ package fr.noltox.livestockcraft.mixin;
 
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import fr.noltox.livestockcraft.domestication.Climate;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.PowderSnowBlock;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,4 +1,4 @@
-package fr.noltox.livestockcraft.client.render;
+package fr.noltox.livestockcraft.client.render.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;

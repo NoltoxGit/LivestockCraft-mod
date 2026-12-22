@@ -1,6 +1,6 @@
 package fr.noltox.livestockcraft.client;
 
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.network.RodeoSyncPayload;
 import fr.noltox.livestockcraft.rodeo.RodeoMath;
 import fr.noltox.livestockcraft.rodeo.RodeoPrompt;

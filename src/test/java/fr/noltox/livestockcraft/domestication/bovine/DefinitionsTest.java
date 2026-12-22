@@ -1,5 +1,8 @@
-package fr.noltox.livestockcraft.domestication;
+package fr.noltox.livestockcraft.domestication.bovine;
 
+import fr.noltox.livestockcraft.domestication.Climate;
+import fr.noltox.livestockcraft.domestication.DomesticationConfig;
+import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,7 +23,7 @@ class DefinitionsTest {
 	@Test
 	void bovinesEnterTheBosTaurusStageAtTwentyFivePercent() {
 		List<Integer> thresholds = BovineDomestication.STAGE_THRESHOLDS;
-		assertEquals(DomesticationMath.STAGE_COUNT, thresholds.size());
+		assertEquals(BovineDomestication.STAGE_COUNT, thresholds.size());
 		assertEquals(List.of(0, 5, 25, 50, 75, 100), thresholds);
 		assertEquals(1, DomesticationMath.stageOf(20, thresholds));
 		assertEquals(2, BovineDomestication.BOS_TAURUS_STAGE);

@@ -1,10 +1,10 @@
-package fr.noltox.livestockcraft.client.render;
+package fr.noltox.livestockcraft.client.render.bovine;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.accessory.AccessorySlot;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
