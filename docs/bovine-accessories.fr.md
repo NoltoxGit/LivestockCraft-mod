@@ -89,6 +89,7 @@ Cet exemple ajoute un chapeau de paille dans le slot tête.
 
    Ajoutez `output.accept(STRAW_HAT.get());` à l'onglet créatif dans le même fichier. Si le modèle et la
    texture ont des noms différents, passez les deux : `AccessorySlot.HEAD, "hat", "straw_hat"`.
+   Ajoutez `ModItems.STRAW_HAT` à `COMMON` ou `RARE` dans `ModTrades`, pour que le marchand ambulant le vende.
 
 2. **Tag**, qui décide quel slot accepte l'item. Dans `addTags` de
    `src/main/java/fr/noltox/livestockcraft/platform/fabric/datagen/FabricDataGeneratorEntrypoint.java` :

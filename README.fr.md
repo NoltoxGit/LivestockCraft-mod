@@ -95,7 +95,8 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 | 🥛 Seau de lait de zébu | Lait des races laitières chaudes dès 50 % de domestication. Compatible avec les bidons et les distributeurs |
 | 🥛 Seau de lait d'alpage | Lait des vaches mixtes froides. Se boit comme le lait vanilla et compte comme du lait pour les autres mods (tag `c:buckets/milk`) |
 | 🪣 Cruche de lait | Bloc qui stocke jusqu'à 8 seaux d'un même lait. Versez avec un seau de lait, puisez avec un seau vide. Les comparateurs lisent son remplissage. Menu créatif seulement pour l'instant |
-| 🐮 Licol en cuir, Licol à nez plat, Anneau nasal | Accessoires cosmétiques de tête pour les bovins adultes apprivoisés |
+| 🐮 Couronne de fleurs, Licol en cuir, Licol à nez plat, Anneau nasal, Cloche à vache, Couverture pour bovin | Accessoires cosmétiques communs pour les bovins adultes apprivoisés. Vendus uniquement par le marchand ambulant, pour 5 émeraudes |
+| 🎀 Flot de concours, Écharpe tricolore, Écharpe en V | Accessoires cosmétiques rares pour les bovins adultes apprivoisés. Vendus uniquement par le marchand ambulant, pour 20 émeraudes |
 
 ## 🧬 Fonctionnement de la domestication
 

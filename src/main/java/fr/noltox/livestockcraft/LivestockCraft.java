@@ -15,6 +15,7 @@ import fr.noltox.livestockcraft.registry.ModMenus;
 import fr.noltox.livestockcraft.registry.ModParticles;
 import fr.noltox.livestockcraft.registry.ModRecipes;
 import fr.noltox.livestockcraft.registry.ModSounds;
+import fr.noltox.livestockcraft.registry.ModTrades;
 
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.resources.ResourceLocation;
@@ -56,6 +57,7 @@ public class LivestockCraft {
 		ModBlocks.init();
 		ModBlockEntities.init();
 		ModItems.init();
+		ModTrades.init();
 		ModRecipes.init();
 		ModLootConditions.init();
 		ModCriteria.init();

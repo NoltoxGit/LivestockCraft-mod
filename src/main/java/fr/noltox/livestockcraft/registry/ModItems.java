@@ -23,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MilkBucketItem;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.Nullable;
 
@@ -101,17 +102,17 @@ public final class ModItems {
 	);
 
 	/** Head accessories for tamed adult bovines. */
-	public static final Supplier<Item> FLOWER_CROWN = accessory("flower_crown", AccessorySlot.HEAD);
-	public static final Supplier<Item> LEATHER_CATTLE_HALTER = accessory("leather_cattle_halter", AccessorySlot.HEAD);
-	public static final Supplier<Item> FLAT_NOSE_CATTLE_HALTER = accessory("flat_nose_cattle_halter", AccessorySlot.HEAD);
-	public static final Supplier<Item> BULL_RING = accessory("bull_ring", AccessorySlot.HEAD);
-	public static final Supplier<Item> COWBELL = accessory("cowbell", AccessorySlot.HEAD);
-	public static final Supplier<Item> AWARD_ROSETTE = accessory("award_rosette", AccessorySlot.HEAD);
+	public static final Supplier<Item> FLOWER_CROWN = accessory("flower_crown", AccessorySlot.HEAD, Rarity.COMMON);
+	public static final Supplier<Item> LEATHER_CATTLE_HALTER = accessory("leather_cattle_halter", AccessorySlot.HEAD, Rarity.COMMON);
+	public static final Supplier<Item> FLAT_NOSE_CATTLE_HALTER = accessory("flat_nose_cattle_halter", AccessorySlot.HEAD, Rarity.COMMON);
+	public static final Supplier<Item> BULL_RING = accessory("bull_ring", AccessorySlot.HEAD, Rarity.COMMON);
+	public static final Supplier<Item> COWBELL = accessory("cowbell", AccessorySlot.HEAD, Rarity.COMMON);
+	public static final Supplier<Item> AWARD_ROSETTE = accessory("award_rosette", AccessorySlot.HEAD, Rarity.RARE);
 
 	/** Body accessories for tamed adult bovines. */
-	public static final Supplier<Item> TRICOLOR_SASH = accessory("tricolor_sash", AccessorySlot.BODY);
-	public static final Supplier<Item> NECK_SASH = accessory("neck_sash", AccessorySlot.BODY);
-	public static final Supplier<Item> CATTLE_BLANKET = accessory("cattle_blanket", AccessorySlot.BODY);
+	public static final Supplier<Item> TRICOLOR_SASH = accessory("tricolor_sash", AccessorySlot.BODY, Rarity.RARE);
+	public static final Supplier<Item> NECK_SASH = accessory("neck_sash", AccessorySlot.BODY, Rarity.RARE);
+	public static final Supplier<Item> CATTLE_BLANKET = accessory("cattle_blanket", AccessorySlot.BODY, Rarity.COMMON);
 
 	/** Meats and processed patties. */
 	public static final Supplier<Item> TOUGH_BEEF = food("tough_beef", ModFoods.TOUGH_BEEF);
@@ -203,8 +204,8 @@ public final class ModItems {
 		return LivestockCraft.xplat().register(BuiltInRegistries.ITEM, name, factory);
 	}
 
-	private static Supplier<Item> accessory(String name, AccessorySlot slot) {
-		return register(name, () -> new BovineAccessoryItem(slot, name, new Item.Properties().stacksTo(1)));
+	private static Supplier<Item> accessory(String name, AccessorySlot slot, Rarity rarity) {
+		return register(name, () -> new BovineAccessoryItem(slot, name, new Item.Properties().stacksTo(1).rarity(rarity)));
 	}
 
 	/** The craft remainder gives the bucket back when another mod's recipe uses the milk through its tag. */

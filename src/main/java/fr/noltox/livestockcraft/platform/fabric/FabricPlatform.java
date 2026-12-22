@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -114,6 +116,12 @@ public class FabricPlatform implements Platform {
 	@Override
 	public CreativeModeTab.Builder creativeTabBuilder() {
 		return FabricItemGroup.builder();
+	}
+
+	@Override
+	public void addWanderingTraderTrades(List<ItemListing> common, List<ItemListing> rare) {
+		TradeOfferHelper.registerWanderingTraderOffers(1, trades -> trades.addAll(common));
+		TradeOfferHelper.registerWanderingTraderOffers(2, trades -> trades.addAll(rare));
 	}
 
 	/** Fabric initializes mods one after the other on the main thread, so the task can run right away. */
