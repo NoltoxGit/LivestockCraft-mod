@@ -1,0 +1,34 @@
+{
+  "parent": "livestockcraft:livestockcraft/line_choice",
+  "criteria": {
+    "ate_tough_beef": {
+      "conditions": {
+        "item": {
+          "items": [
+            "livestockcraft:tough_beef",
+            "livestockcraft:cooked_tough_beef"
+          ]
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.tough_beef.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:cooked_tough_beef"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.tough_beef.title"
+    }
+  },
+  "requirements": [
+    [
+      "ate_tough_beef"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

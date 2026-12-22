@@ -1,0 +1,35 @@
+{
+  "parent": "livestockcraft:livestockcraft/rodeo_pro",
+  "criteria": {
+    "held_on": {
+      "conditions": {
+        "seconds": {
+          "min": 30.0
+        }
+      },
+      "trigger": "livestockcraft:rodeo_ride"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.rodeo_legend.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:slime_ball"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.rodeo_legend.title"
+    }
+  },
+  "requirements": [
+    [
+      "held_on"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

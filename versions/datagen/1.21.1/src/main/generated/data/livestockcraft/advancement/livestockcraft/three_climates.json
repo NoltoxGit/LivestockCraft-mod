@@ -1,0 +1,75 @@
+{
+  "parent": "livestockcraft:livestockcraft/root",
+  "criteria": {
+    "cold": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{Climate:\"cold\"}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "temperate": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{Climate:\"temperate\"}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "warm": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{Climate:\"warm\"}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.three_climates.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.three_climates.title"
+    }
+  },
+  "requirements": [
+    [
+      "temperate"
+    ],
+    [
+      "warm"
+    ],
+    [
+      "cold"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

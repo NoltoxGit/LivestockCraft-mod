@@ -4,15 +4,20 @@ package fr.noltox.livestockcraft.platform.fabric.datagen;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.block.ElectricMeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MilkCanBlock;
+import fr.noltox.livestockcraft.block.MilkCanContents;
 import fr.noltox.livestockcraft.block.MilkType;
 import fr.noltox.livestockcraft.domestication.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.BreedPath;
 import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
+import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.Family;
 import fr.noltox.livestockcraft.entity.BovineBreedCondition;
+import fr.noltox.livestockcraft.entity.RodeoRideTrigger;
 import fr.noltox.livestockcraft.recipe.GrindingRecipe;
 import fr.noltox.livestockcraft.registry.ModBlocks;
+import fr.noltox.livestockcraft.registry.ModCriteria;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModTags;
@@ -28,22 +33,33 @@ import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.BredAnimalsTrigger;
+import net.minecraft.advancements.critereon.ConsumeItemTrigger;
+import net.minecraft.advancements.critereon.DamagePredicate;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
+import net.minecraft.advancements.critereon.EntityHurtPlayerTrigger;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.ItemSubPredicates;
+import net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger;
+import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.NbtPredicate;
 import net.minecraft.advancements.critereon.PlayerInteractTrigger;
+import net.minecraft.advancements.critereon.PlayerPredicate;
+import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.advancements.critereon.StartRidingTrigger;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.advancements.critereon.TameAnimalTrigger;
+import net.minecraft.advancements.critereon.UsingItemTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -593,7 +609,8 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 
 	/**
 	 * The LivestockCraft advancement tab. Its root is taming a first aurochs, so the tab appears once the player starts
-	 * breeding. Every criterion is vanilla: breeding checks the calf's saved data, riding a bovine is a rodeo.
+	 * breeding. Criteria are vanilla where possible: breeding checks the calf's saved data, riding a bovine is a rodeo.
+	 * {@link ModCriteria} adds the ones vanilla has no trigger for.
 	 */
 	private static class Advancements extends FabricAdvancementProvider {
 
@@ -620,22 +637,22 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.save(output, id("tamed_calf"));
 
 			// The next birth reaches Bos taurus and picks the line: hint at the pouch before it.
-			CompoundTag lineChoice = new CompoundTag();
-			lineChoice.putInt("DomesticationRate", 20);
-			Advancement.Builder.advancement().parent(tamedCalf)
+			CompoundTag lineChoiceCalf = new CompoundTag();
+			lineChoiceCalf.putInt("DomesticationRate", 20);
+			AdvancementHolder lineChoice = Advancement.Builder.advancement().parent(tamedCalf)
 				.display(ModItems.EXCELLENCE_POUCH.get(), title("line_choice"), description("line_choice"), null,
 					AdvancementType.TASK, true, true, false)
 				.addCriterion("bred_line_choice_calf",
-					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(lineChoice))))
+					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(lineChoiceCalf))))
 				.save(output, id("line_choice"));
 
-			CompoundTag fullyDomesticated = new CompoundTag();
-			fullyDomesticated.putInt("DomesticationRate", 100);
-			Advancement.Builder.advancement().parent(tamedCalf)
+			CompoundTag fullyDomesticatedCalf = new CompoundTag();
+			fullyDomesticatedCalf.putInt("DomesticationRate", 100);
+			AdvancementHolder fullyDomesticated = Advancement.Builder.advancement().parent(tamedCalf)
 				.display(ModItems.AWARD_ROSETTE.get(), title("fully_domesticated"), description("fully_domesticated"),
 					null, AdvancementType.CHALLENGE, true, true, false)
 				.addCriterion("bred_fully_domesticated_calf",
-					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(fullyDomesticated))))
+					BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine().nbt(new NbtPredicate(fullyDomesticatedCalf))))
 				.save(output, id("fully_domesticated"));
 
 			Advancement.Builder.advancement().parent(root)
@@ -647,12 +664,118 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.save(output, id("accessory"));
 
 			// A player only rides a bovine during a rodeo.
-			Advancement.Builder.advancement().parent(root)
+			AdvancementHolder rodeo = Advancement.Builder.advancement().parent(root)
 				.display(ModItems.BULL_ROPE.get(), title("rodeo"), description("rodeo"), null,
 					AdvancementType.TASK, true, true, false)
 				.addCriterion("rode_bovine", StartRidingTrigger.TriggerInstance.playerStartsRiding(
 					EntityPredicate.Builder.entity().vehicle(bovine())))
 				.save(output, id("rodeo"));
+
+			Advancement.Builder threeClimates = child(root, Items.COMPASS, "three_climates", AdvancementType.GOAL);
+			for (Climate climate : Climate.values()) {
+				threeClimates.addCriterion(climate.id(), TameAnimalTrigger.TriggerInstance.tamedAnimal(
+					bovine(data -> data.putString("Climate", climate.id()))));
+			}
+			threeClimates.save(output, id("three_climates"));
+
+			child(root, Items.SHIELD, "blocked_charge", AdvancementType.GOAL)
+				.addCriterion("blocked_charge", EntityHurtPlayerTrigger.TriggerInstance.entityHurtPlayer(
+					DamagePredicate.Builder.damageInstance().blocked(true)
+						.sourceEntity(bovine(data -> data.putBoolean("Tamed", false)).build())))
+				.save(output, id("blocked_charge"));
+
+			child(root, ModItems.BOVINE_HORN.get(), "horn_call", AdvancementType.GOAL)
+				.addCriterion("played_horn_at_bovine", UsingItemTrigger.TriggerInstance.lookingAt(
+					EntityPredicate.Builder.entity().subPredicate(PlayerPredicate.Builder.player().setLookingAt(bovine()).build()),
+					ItemPredicate.Builder.item().of(ModItems.BOVINE_HORN.get())))
+				.save(output, id("horn_call"));
+
+			AdvancementHolder toughBeef = child(lineChoice, ModItems.COOKED_TOUGH_BEEF.get(), "tough_beef", AdvancementType.TASK)
+				.addCriterion("ate_tough_beef", ConsumeItemTrigger.TriggerInstance.usedItem(
+					ItemPredicate.Builder.item().of(ModItems.TOUGH_BEEF.get(), ModItems.COOKED_TOUGH_BEEF.get())))
+				.save(output, id("tough_beef"));
+
+			AdvancementHolder beefPatty = child(toughBeef, ModItems.COOKED_BEEF_PATTY.get(), "beef_patty", AdvancementType.TASK)
+				.addCriterion("ate_beef_patty", ConsumeItemTrigger.TriggerInstance.usedItem(ModItems.COOKED_BEEF_PATTY.get()))
+				.save(output, id("beef_patty"));
+
+			// The grinder deals cactus damage, so the block under the player tells it apart. Hidden: it is a mishap.
+			Advancement.Builder.advancement().parent(beefPatty)
+				.display(ModItems.ELECTRIC_MEAT_GRINDER.get(), title("ground_player"), description("ground_player"), null,
+					AdvancementType.TASK, true, true, true)
+				.addCriterion("hurt_on_grinder", CriteriaTriggers.ENTITY_HURT_PLAYER.createCriterion(
+					new EntityHurtPlayerTrigger.TriggerInstance(
+						Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().steppingOn(blockState(
+							ModBlocks.ELECTRIC_MEAT_GRINDER.get(),
+							StatePropertiesPredicate.Builder.properties().hasProperty(ElectricMeatGrinderBlock.POWERED, true))))),
+						Optional.empty())))
+				.save(output, id("ground_player"));
+
+			// Checked after the pour, so the last bucket is the one that counts.
+			AdvancementHolder fullMilkCan = child(lineChoice, ModItems.MILK_CAN.get(), "full_milk_can", AdvancementType.TASK)
+				.addCriterion("filled_milk_can", ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
+					blockState(ModBlocks.MILK_CAN.get(),
+						StatePropertiesPredicate.Builder.properties().hasProperty(MilkCanBlock.LEVEL, MilkCanContents.CAPACITY)),
+					ItemPredicate.Builder.item().of(ModTags.MILK_BUCKETS)))
+				.save(output, id("full_milk_can"));
+
+			child(fullMilkCan, ModItems.ZEBU_MILK_BUCKET.get(), "three_milks", AdvancementType.GOAL)
+				.addCriterion("milk", ConsumeItemTrigger.TriggerInstance.usedItem(Items.MILK_BUCKET))
+				.addCriterion("alpine_milk", ConsumeItemTrigger.TriggerInstance.usedItem(ModItems.ALPINE_MILK_BUCKET.get()))
+				.addCriterion("zebu_milk", ConsumeItemTrigger.TriggerInstance.usedItem(ModItems.ZEBU_MILK_BUCKET.get()))
+				.save(output, id("three_milks"));
+
+			child(lineChoice, Items.SHEARS, "haircut", AdvancementType.TASK)
+				.addCriterion("sheared_bovine", PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
+					ItemPredicate.Builder.item().of(ModTags.SHEARS),
+					Optional.of(EntityPredicate.wrap(bovine(data -> data.putBoolean("Sheared", true))))))
+				.save(output, id("haircut"));
+
+			Advancement.Builder everyLine = child(fullyDomesticated, ModItems.TRICOLOR_SASH.get(), "every_line", AdvancementType.CHALLENGE)
+				.rewards(AdvancementRewards.Builder.experience(100));
+			for (BreedPath path : BuiltinPathRegistry.INSTANCE.all()) {
+				everyLine.addCriterion(path.id(), BredAnimalsTrigger.TriggerInstance.bredAnimals(bovine(data -> {
+					data.putInt("DomesticationRate", 100);
+					data.putString("BreedPath", path.id());
+				})));
+			}
+			everyLine.save(output, id("every_line"));
+
+			child(fullyDomesticated, Items.JUKEBOX, "dance", AdvancementType.TASK)
+				.addCriterion("bovine_danced", ModCriteria.BOVINE_DANCE.get().createCriterion(
+					new PlayerTrigger.TriggerInstance(Optional.empty())))
+				.save(output, id("dance"));
+
+			child(rodeo, Items.HAY_BLOCK, "rodeo_flop", AdvancementType.TASK)
+				.addCriterion("bucked_off", RodeoRideTrigger.TriggerInstance.lasted(MinMaxBounds.Doubles.atMost(3.0)))
+				.save(output, id("rodeo_flop"));
+
+			// The time a professional bull rider has to hold on for.
+			AdvancementHolder rodeoPro = child(rodeo, Items.CLOCK, "rodeo_pro", AdvancementType.GOAL)
+				.addCriterion("held_on", RodeoRideTrigger.TriggerInstance.lasted(MinMaxBounds.Doubles.atLeast(8.0)))
+				.save(output, id("rodeo_pro"));
+
+			child(rodeoPro, Items.SLIME_BALL, "rodeo_legend", AdvancementType.CHALLENGE)
+				.rewards(AdvancementRewards.Builder.experience(100))
+				.addCriterion("held_on", RodeoRideTrigger.TriggerInstance.lasted(MinMaxBounds.Doubles.atLeast(30.0)))
+				.save(output, id("rodeo_legend"));
+		}
+
+		private static Advancement.Builder child(AdvancementHolder parent, ItemLike icon, String name, AdvancementType type) {
+			return Advancement.Builder.advancement().parent(parent)
+				.display(icon, title(name), description(name), null, type, true, true, false);
+		}
+
+		private static LocationPredicate.Builder blockState(Block block, StatePropertiesPredicate.Builder properties) {
+			return LocationPredicate.Builder.location()
+				.setBlock(BlockPredicate.Builder.block().of(block).setProperties(properties));
+		}
+
+		/** A bovine whose saved data contains {@code data}. */
+		private static EntityPredicate.Builder bovine(Consumer<CompoundTag> data) {
+			CompoundTag tag = new CompoundTag();
+			data.accept(tag);
+			return bovine().nbt(new NbtPredicate(tag));
 		}
 
 		private static EntityPredicate.Builder bovine() {

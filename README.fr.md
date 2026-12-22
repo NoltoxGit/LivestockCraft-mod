@@ -74,6 +74,8 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
   affichée pour garder l'accroche. Les touches par défaut sont **D**, **F**, **J**, **K** et **Espace**.
   Vous pouvez les modifier dans la catégorie **LivestockCraft** des réglages de touches de Minecraft.
   Plus le taux de domestication est bas, plus le rodéo est difficile. Chaque bovin garde son meilleur temps.
+- 🏆 **Progrès** : du premier aurochs apprivoisé aux six races finales, avec des défis (tenir 30 secondes en rodéo)
+  et quelques progrès plus loufoques.
 - 🎨 **Apparence des races** : les veaux Pie noir, Holstein et Prim'Holstein disposent de nouveaux
   modèles et textures. Les accessoires des Pie noir adultes sont remontés d'un pixel. L'œuf d'apparition
   d'aurochs sauvage et le hachoir ont de nouvelles icônes d'inventaire.

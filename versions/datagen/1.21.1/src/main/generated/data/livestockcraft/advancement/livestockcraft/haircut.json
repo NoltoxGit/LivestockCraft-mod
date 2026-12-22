@@ -1,0 +1,41 @@
+{
+  "parent": "livestockcraft:livestockcraft/line_choice",
+  "criteria": {
+    "sheared_bovine": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "livestockcraft:bovine",
+              "nbt": "{Sheared:1b}"
+            }
+          }
+        ],
+        "item": {
+          "items": "#c:tools/shear"
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.haircut.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:shears"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.haircut.title"
+    }
+  },
+  "requirements": [
+    [
+      "sheared_bovine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "livestockcraft:livestockcraft/rodeo",
+  "criteria": {
+    "held_on": {
+      "conditions": {
+        "seconds": {
+          "min": 8.0
+        }
+      },
+      "trigger": "livestockcraft:rodeo_ride"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.rodeo_pro.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.rodeo_pro.title"
+    }
+  },
+  "requirements": [
+    [
+      "held_on"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

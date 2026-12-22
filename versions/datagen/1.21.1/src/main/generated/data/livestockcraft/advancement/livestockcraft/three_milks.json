@@ -1,0 +1,54 @@
+{
+  "parent": "livestockcraft:livestockcraft/full_milk_can",
+  "criteria": {
+    "alpine_milk": {
+      "conditions": {
+        "item": {
+          "items": "livestockcraft:alpine_milk_bucket"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "milk": {
+      "conditions": {
+        "item": {
+          "items": "minecraft:milk_bucket"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "zebu_milk": {
+      "conditions": {
+        "item": {
+          "items": "livestockcraft:zebu_milk_bucket"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.three_milks.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:zebu_milk_bucket"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.three_milks.title"
+    }
+  },
+  "requirements": [
+    [
+      "milk"
+    ],
+    [
+      "alpine_milk"
+    ],
+    [
+      "zebu_milk"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

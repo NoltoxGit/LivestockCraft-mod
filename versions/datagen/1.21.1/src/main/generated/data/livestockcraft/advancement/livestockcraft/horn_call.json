@@ -1,0 +1,46 @@
+{
+  "parent": "livestockcraft:livestockcraft/root",
+  "criteria": {
+    "played_horn_at_bovine": {
+      "conditions": {
+        "item": {
+          "items": "livestockcraft:bovine_horn"
+        },
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "looking_at": {
+                  "type": "livestockcraft:bovine"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:using_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.livestockcraft.horn_call.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "livestockcraft:bovine_horn"
+    },
+    "title": {
+      "translate": "advancements.livestockcraft.horn_call.title"
+    }
+  },
+  "requirements": [
+    [
+      "played_horn_at_bovine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
