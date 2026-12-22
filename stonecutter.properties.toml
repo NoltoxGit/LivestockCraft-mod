@@ -2,8 +2,8 @@
 id = "livestockcraft"
 name = "LivestockCraft"
 group = "fr.noltox"
-version = "26.51.4"
-channel_tag = "-beta"
+version = "26.52.0"
+channel_tag = ""
 description = "Breeding and domestication: tame wild ancestors over generations into domestic livestock."
 authors = ["Noltox"]
 contributors = ["LoupSauvage"]

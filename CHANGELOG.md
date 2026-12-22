@@ -7,6 +7,30 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.52.0](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.4-beta...v26.52.0) - 2026-12-22
+
+### ✨ Features
+
+- Add crafting recipes for the mod's tools and blocks ([334dc88](https://github.com/NoltoxGit/LivestockCraft-mod/commit/334dc88e6e4e068be424d1f6da3b3cad936d053c))
+- Add breed-specific bovine meat and horn drops ([72237f3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/72237f37917e640bc66647b553f5a1e84fbf9d64))
+- Add redstone-powered electric meat grinder ([6873ad0](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6873ad0d0a2d1079baf10e0df8b83f919c408d0a))
+- Add 14 humorous cattle advancements and rodeo challenges ([e7589e9](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e7589e99e6adb6d343d117e0e3ae713458bf45ab))
+- Sell bovine accessories through the wandering trader ([68d7214](https://github.com/NoltoxGit/LivestockCraft-mod/commit/68d7214c4136929d5ee3d00f0a77c70bf4fb1635))
+- Describe breed drops in Advanced Loot Info ([ca98474](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ca98474e1d934da416610b4fc2d630f815256463))
+
+### 🐛 Bug fixes
+
+- Fix sleeping bovine heads sinking into the ground ([e955b2b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e955b2b46ede944ecbb5feaca5e3cebfb4a28526))
+- Fix client crash on the oldest supported NeoForge builds ([83839e3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/83839e3262d1b38bf8909c18c6132a27c1ab760d))
+
+### 🎨 Models, textures and assets
+
+- Update textures for Australian Milking Zebu and N'Dama spawn eggs ([38194ad](https://github.com/NoltoxGit/LivestockCraft-mod/commit/38194adcbf1f71be4b1f21994a2aa333b3581eca))
+
+### ♻️ Refactoring
+
+- Generate closed-eye bovine textures from an eyelids JSON ([25638e2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/25638e2b63f07de1cdb9dc968ba0faa7e16ebb47))
+- Gate bovine drops by breed in one loot table for loot viewers ([a11cdc6](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a11cdc64f84ae4e02ba67d451ac8f4c7e2262660))
 ## [26.51.4-beta](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.3-alpha...v26.51.4-beta) - 2026-12-19
 
 ### ✨ Features
