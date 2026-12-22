@@ -26,7 +26,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-@EventBusSubscriber(modid = LivestockCraft.MOD_ID, value = Dist.CLIENT)
+// The bus is required on the oldest supported NeoForge: only later builds find it from the event types.
+@EventBusSubscriber(modid = LivestockCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public class NeoforgeClientEventSubscriber {
 	@SubscribeEvent
 	@SuppressWarnings("FutureReturnValueIgnored") // FML runs enqueued work after parallel client setup.
