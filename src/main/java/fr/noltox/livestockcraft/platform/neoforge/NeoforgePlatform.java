@@ -162,10 +162,14 @@ public final class NeoforgePlatform implements Platform {
 	// Entity types and resource keys are registry singletons: identity is the intended comparison.
 	@Override
 	@SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
-	public void replaceCreatureSpawns(EntityType<?> anchor, Function<SpawnerData, List<SpawnerData>> replacement) {
+	public void replaceCreatureSpawns(EntityType<?> anchor, List<TagKey<Biome>> excludedBiomes,
+		Function<SpawnerData, List<SpawnerData>> replacement) {
 		checkNotBound();
 		// Same logic as on Fabric: swap each anchor entry for the entries the replacement returns.
 		creatureSpawnEdits.add((biome, creatures) -> {
+			if (excludedBiomes.stream().anyMatch(biome::is)) {
+				return;
+			}
 			List<SpawnerData> anchors = creatures.stream().filter(entry -> entry.type == anchor).toList();
 			creatures.removeAll(anchors);
 			anchors.forEach(entry -> creatures.addAll(replacement.apply(entry)));

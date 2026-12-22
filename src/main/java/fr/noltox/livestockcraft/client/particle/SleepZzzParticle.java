@@ -9,7 +9,7 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
-/** A "Z" that rises slowly above a sleeping bovine, sways a little, grows slightly and fades out. */
+/** A "Z" that rises slowly above a sleeping animal, sways a little, grows slightly and fades out. */
 public class SleepZzzParticle extends TextureSheetParticle {
 
 	/** 2 s. */

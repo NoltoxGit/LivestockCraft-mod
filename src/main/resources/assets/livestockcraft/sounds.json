@@ -7,6 +7,18 @@
       "minecraft:mob/horse/breathe3"
     ]
   },
+  "entity.chicken.sleep": {
+    "subtitle": "subtitles.livestockcraft.entity.chicken.sleep",
+    "sounds": [
+      { "name": "minecraft:mob/horse/breathe1", "volume": 0.5, "pitch": 1.6 },
+      { "name": "minecraft:mob/horse/breathe2", "volume": 0.5, "pitch": 1.6 },
+      { "name": "minecraft:mob/horse/breathe3", "volume": 0.5, "pitch": 1.6 }
+    ]
+  },
+  "entity.chicken.crow": {
+    "subtitle": "subtitles.livestockcraft.entity.chicken.crow",
+    "sounds": ["minecraft:mob/chicken/say1"]
+  },
   "item.bovine_horn.call_1": {
     "subtitle": "subtitles.livestockcraft.item.bovine_horn.play",
     "sounds": ["livestockcraft:item/bovine_horn/call_1"]
