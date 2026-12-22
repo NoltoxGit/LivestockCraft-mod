@@ -13,6 +13,7 @@ import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import fr.noltox.livestockcraft.domestication.bovine.BuiltinPathRegistry;
+import fr.noltox.livestockcraft.domestication.chicken.ChickenDomestication;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.Reader;
@@ -51,8 +52,8 @@ class ResourceValidationTest {
 	private static final Path GENERATED = folder("livestockcraft.generatedResources");
 	private static final Path ASSETS = RESOURCES.resolve("assets").resolve(NAMESPACE);
 	private static final Path GENERATED_ASSETS = GENERATED.resolve("assets").resolve(NAMESPACE);
-	/** Root bone of every bovine model. */
-	private static final String ROOT_BONE = "bovine";
+	/** Suffix of the rooster texture of a chicken model, next to the hen's. */
+	private static final String ROOSTER = "_rooster";
 
 	private static Path folder(String property) {
 		String value = Objects.requireNonNull(System.getProperty(property),
@@ -117,11 +118,28 @@ class ResourceValidationTest {
 		}
 	}
 
+	@Test
+	void everyChickenStageHasItsBreedNameAndLooks() throws IOException {
+		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
+		Set<String> textures = relativeNames(ASSETS.resolve("textures/entity/chicken"), ".png");
+		Set<String> models = relativeNames(ASSETS.resolve("geo/entity/chicken"), ".geo.json");
+		List<String> skins = ChickenDomestication.SKIN_IDS;
+		for (String skin : skins) {
+			assertTrue(models.containsAll(List.of(skin, ChickenDomestication.chickSkinId(skin))), skin);
+			assertTrue(textures.contains(ChickenDomestication.roosterTexture(skin)), skin);
+		}
+		// The wild and tamed Red Junglefowl use the entity name.
+		for (String skin : skins.subList(2, skins.size())) {
+			assertTrue(english.has("livestockcraft.breed." + skin), skin);
+		}
+	}
+
 	/**
 	 * Each {@code geo/entity/<species>/<name>.geo.json} has {@code textures/entity/<species>/<name>.png} and a
 	 * {@code eyelids.json} entry in that folder, for its closed-eye texture. Calf models ({@code _baby} suffix) share
 	 * {@code animations/entity/<species>/<species>_baby.animation.json}, adults {@code <species>_adult.animation.json};
-	 * a model may add its own extra animations in {@code <species>/custom/<name>_<animation>.animation.json}. Every
+	 * the root bone is named after the species, and a {@code <name>_rooster.png} is a second texture of the same model.
+	 * A model may add its own extra animations in {@code <species>/custom/<name>_<animation>.animation.json}. Every
 	 * animated bone must exist in each model, or that part of the animation is lost on it.
 	 */
 	@Test
@@ -248,18 +266,20 @@ class ResourceValidationTest {
 			if (!textures.contains(textured)) {
 				errors.add("geo/entity/" + model + ".geo.json has no textures/entity/" + textured + ".png");
 			}
-			expectedTextures.add(textured);
 			JsonObject speciesEyelids = eyelids.get(species);
 			if (speciesEyelids == null) {
 				speciesEyelids = jsonObject(ASSETS.resolve("textures/entity/" + species + "/eyelids.json"));
 				eyelids.put(species, speciesEyelids);
 			}
-			String texturedName = textured.substring(slash + 1);
-			expectedEyelids.add(species + "/" + texturedName);
-			if (!speciesEyelids.has(texturedName)) {
-				errors.add("textures/entity/" + species + "/eyelids.json has no eyelids of " + texturedName);
-			} else if (textures.contains(textured) && textured.equals(model)) {
-				errors.addAll(eyelidErrors(textured, speciesEyelids.getAsJsonObject(texturedName)));
+			for (String texture : textures.contains(model + ROOSTER) ? List.of(textured, model + ROOSTER) : List.of(textured)) {
+				String textureName = texture.substring(slash + 1);
+				expectedTextures.add(texture);
+				expectedEyelids.add(species + "/" + textureName);
+				if (!speciesEyelids.has(textureName)) {
+					errors.add("textures/entity/" + species + "/eyelids.json has no eyelids of " + textureName);
+				} else if (textures.contains(texture) && textured.equals(model)) {
+					errors.addAll(eyelidErrors(texture, speciesEyelids.getAsJsonObject(textureName)));
+				}
 			}
 			String animation = species + "/" + species + (basename.endsWith("_baby") ? "_baby" : "_adult");
 			expectedAnimations.add(animation);
@@ -321,8 +341,9 @@ class ResourceValidationTest {
 				roots.add(bone.get("name").getAsString());
 			}
 		}
-		if (!roots.equals(Set.of(ROOT_BONE))) {
-			errors.add(file + " has root bones " + roots + ", expected [" + ROOT_BONE + "]");
+		String species = model.substring(0, model.lastIndexOf('/'));
+		if (!roots.equals(Set.of(species))) {
+			errors.add(file + " has root bones " + roots + ", expected [" + species + "]");
 		}
 		Set<String> missing = new TreeSet<>();
 		for (Map.Entry<String, JsonElement> entry

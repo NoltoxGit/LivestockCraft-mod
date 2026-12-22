@@ -1,14 +1,19 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.config.ChickenConfig;
 import fr.noltox.livestockcraft.config.LivestockCraftConfig;
 import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
+import fr.noltox.livestockcraft.entity.chicken.ChickenEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -26,6 +31,17 @@ public final class ModEntities {
 			.build(LivestockCraft.id("bovine").toString())
 	);
 
+	/** Same size and tracking range as the vanilla chicken, so chicken farms fit it. */
+	public static final Supplier<EntityType<ChickenEntity>> CHICKEN = LivestockCraft.xplat().register(
+		BuiltInRegistries.ENTITY_TYPE, "chicken",
+		() -> EntityType.Builder.of(ChickenEntity::new, MobCategory.CREATURE)
+			.sized(0.4F, 0.7F)
+			.eyeHeight(0.644F)
+			.passengerAttachments(new Vec3(0.0, 0.7, -0.1))
+			.clientTrackingRange(10)
+			.build(LivestockCraft.id("chicken").toString())
+	);
+
 	/** Weight and group size of the vanilla cow in its biomes. */
 	private static final int VANILLA_COW_WEIGHT = 8;
 	private static final int VANILLA_COW_GROUP_SIZE = 4;
@@ -34,6 +50,11 @@ public final class ModEntities {
 	}
 
 	public static void init() {
+		initBovines();
+		initChickens();
+	}
+
+	private static void initBovines() {
 		LivestockCraft.xplat().registerAttributes(BOVINE, BovineEntity::createAttributes);
 
 		// Natural spawning needs two things, both set up here:
@@ -44,7 +65,7 @@ public final class ModEntities {
 		// 2. Biome spawn list: HOW OFTEN the game picks a bovine. Each biome holds a weighted list of
 		//    creatures; we add the bovine next to the cow in every biome that spawns cows, so modded
 		//    biomes are covered too. Used both when chunks are generated and by the periodic spawner.
-		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.COW, ModEntities::cowAndBovineSpawns);
+		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.COW, List.of(), ModEntities::cowAndBovineSpawns);
 		// 3. Cold and warm biomes without cows get bovines too, as the cow would have.
 		int extraWeight = LivestockCraft.config().bovineSpawnWeight(VANILLA_COW_WEIGHT);
 		if (extraWeight > 0) {
@@ -55,26 +76,42 @@ public final class ModEntities {
 		}
 	}
 
+	/** The Red Junglefowl is temperate, like the plain Aurochs: next to vanilla chickens, except in cold and warm biomes. */
+	private static void initChickens() {
+		LivestockCraft.xplat().registerAttributes(CHICKEN, Chicken::createAttributes);
+		LivestockCraft.xplat().registerSpawnPlacement(CHICKEN, SpawnPlacementTypes.ON_GROUND,
+			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules);
+		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.CHICKEN,
+			List.of(ModTags.SPAWNS_COLD_BOVINES, ModTags.SPAWNS_WARM_BOVINES), chicken -> {
+				ChickenConfig config = LivestockCraft.config().chickens();
+				int weight = chicken.getWeight().asInt();
+				return besideVanilla(chicken, config.vanillaSpawnWeight(weight), CHICKEN.get(), config.spawnWeight(weight));
+			});
+	}
+
 	/**
 	 * Turns one vanilla cow spawn entry into the cow + bovine pair, using the {@code [spawning]} config.
-	 * Called once per biome when the world loads, not on every spawn attempt.
 	 * <p>
 	 * Example with the vanilla cow weight 8 and the defaults (multiplier 1.0, no reduction): cow 8, bovine 8,
 	 * same group size as the cow. With {@code reduceVanillaCowWeight = true}: cow 4, bovine 8.
 	 */
 	private static List<SpawnerData> cowAndBovineSpawns(SpawnerData cow) {
 		LivestockCraftConfig config = LivestockCraft.config();
-		int cowWeight = cow.getWeight().asInt();
-		int bovineWeight = config.bovineSpawnWeight(cowWeight);
-		if (bovineWeight == 0) {
-			// Multiplier 0 disables natural bovine spawns: keep the cow entry untouched.
-			return List.of(cow);
+		int weight = cow.getWeight().asInt();
+		return besideVanilla(cow, config.cowSpawnWeight(weight), BOVINE.get(), config.bovineSpawnWeight(weight));
+	}
+
+	/** The spawn entries of a vanilla animal and ours, in groups of the same size. Called once per biome when the world loads. */
+	private static List<SpawnerData> besideVanilla(SpawnerData vanilla, int vanillaWeight, EntityType<?> ours, int ourWeight) {
+		if (ourWeight == 0) {
+			// Multiplier 0 disables our natural spawns: keep the vanilla entry untouched.
+			return List.of(vanilla);
 		}
 		// The weight is relative to the other creatures of the biome (sheep, pigs...): a higher weight means
-		// the bovine is picked more often. The creature mob cap still limits the total number of animals.
+		// the animal is picked more often. The creature mob cap still limits the total number of animals.
 		return List.of(
-			new SpawnerData(EntityType.COW, config.cowSpawnWeight(cowWeight), cow.minCount, cow.maxCount),
-			new SpawnerData(BOVINE.get(), bovineWeight, cow.minCount, cow.maxCount)
+			new SpawnerData(vanilla.type, vanillaWeight, vanilla.minCount, vanilla.maxCount),
+			new SpawnerData(ours, ourWeight, vanilla.minCount, vanilla.maxCount)
 		);
 	}
 }

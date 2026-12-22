@@ -12,7 +12,7 @@ import java.util.function.Supplier;
  */
 public final class ModParticles {
 
-	/** A "Z" rising above the head of a sleeping bovine. */
+	/** A "Z" rising above the head of a sleeping animal. */
 	public static final Supplier<SimpleParticleType> SLEEP_ZZZ = LivestockCraft.xplat().register(
 		// Subclassed: the constructor is protected in vanilla, made public by NeoForge only.
 		BuiltInRegistries.PARTICLE_TYPE, "sleep_zzz", () -> new SimpleParticleType(false) { });
