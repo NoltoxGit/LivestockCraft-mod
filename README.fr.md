@@ -93,7 +93,7 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
   pour une Brahma, 5 à 10 pour une Dorking et 3 à 5 pour une Sussex. Ce sont des œufs vanilla : lancés, ils
   donnent un poulet vanilla.
 - 🌅 **Les coqs chantent à l'aube**, un seul à la fois : un coq se tait si un autre a déjà chanté à moins
-  de 16 blocs.
+  de 16 blocs. Des notes de musique s'élèvent au-dessus de celui qui chante.
 - 🌙 Les poulets picorent, planent, dorment la nuit et cherchent un abri quand il pleut. Ils donnent la
   même viande et les mêmes plumes que les poulets vanilla.
 

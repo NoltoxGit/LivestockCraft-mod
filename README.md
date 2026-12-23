@@ -89,7 +89,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
   Brahma, 5 to 10 for a Dorking and 3 to 5 for a Sussex. They are vanilla eggs: a thrown one hatches a
   vanilla chicken.
 - 🌅 **Roosters crow at dawn**, one at a time: a rooster stays silent if another one within 16 blocks
-  already crowed.
+  already crowed. Music notes rise above the one that crows.
 - 🌙 Chickens peck at the ground, glide down, sleep at night and look for shelter from the rain. They drop
   the same meat and feathers as vanilla ones.
 
