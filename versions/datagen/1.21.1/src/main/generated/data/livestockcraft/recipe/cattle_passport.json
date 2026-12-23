@@ -2,15 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:beef"
+    "M": {
+      "tag": "minecraft:meat"
     },
     "P": {
       "item": "minecraft:paper"
     }
   },
   "pattern": [
-    "B",
+    "M",
     "P"
   ],
   "result": {
