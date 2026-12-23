@@ -1,6 +1,9 @@
 package fr.noltox.livestockcraft.entity.chicken;
 
 import fr.noltox.livestockcraft.registry.ModSounds;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 
@@ -19,6 +22,11 @@ final class CrowGoal extends Goal {
 	private static final float VOLUME = 1.0F;
 	/** The sound (about 2.2 s) starts as the head goes up in misc.crow, and ends with it. */
 	private static final int SOUND_TICK = ChickenEntity.TRANSITION_TICKS + 12;
+	/** Five notes, all within the sound. */
+	private static final int NOTE_INTERVAL_TICKS = 10;
+	/** Where the notes appear, in blocks ahead of and above the rooster's position: over its raised head. */
+	private static final double NOTE_FORWARD = 0.4;
+	private static final double NOTE_UP = 1.1;
 
 	private final ChickenEntity chicken;
 	/** Last dawn this rooster dealt with, by crowing or by leaving it to another one. */
@@ -77,6 +85,17 @@ final class CrowGoal extends Goal {
 		if (ticks == SOUND_TICK) {
 			chicken.playSound(ModSounds.ROOSTER_CROW.get(), VOLUME, 1.0F);
 		}
+		if (ticks >= SOUND_TICK && (ticks - SOUND_TICK) % NOTE_INTERVAL_TICKS == 0
+			&& chicken.level() instanceof ServerLevel server) {
+			spawnNote(server);
+		}
+	}
+
+	private void spawnNote(ServerLevel server) {
+		float yaw = chicken.yBodyRot * Mth.DEG_TO_RAD;
+		// With a count of 0, the x offset is sent as the x speed, which is the note color.
+		server.sendParticles(ParticleTypes.NOTE, chicken.getX() - Mth.sin(yaw) * NOTE_FORWARD, chicken.getY() + NOTE_UP,
+			chicken.getZ() + Mth.cos(yaw) * NOTE_FORWARD, 0, chicken.getRandom().nextInt(4) / 24.0, 0.0, 0.0, 1.0);
 	}
 
 	@Override

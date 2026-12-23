@@ -129,7 +129,7 @@ Après l'apparence apprivoisée du coq doré à 25 %, il y a 3 races à débloqu
   12 pour une Brahma, 5 à 10 pour une Dorking et 3 à 5 pour une Sussex. Ce sont des œufs vanilla : lancés,
   ils donnent un poulet vanilla.
 - **Coqs** : ils chantent à l'aube, un seul à la fois (un coq se tait si un autre a déjà chanté à moins de
-  16 blocs).
+  16 blocs). Des notes de musique s'élèvent au-dessus de celui qui chante.
 - **Au quotidien** : ils picorent, planent, dorment la nuit et cherchent un abri quand il pleut. Ils donnent
   la même viande et les mêmes plumes que les poulets vanilla.
 
