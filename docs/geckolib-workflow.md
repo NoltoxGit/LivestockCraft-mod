@@ -73,7 +73,7 @@ the synced stage and breed path. `BovineDomestication` defines the thresholds at
 
 With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%. Its breed path
 is assigned at that birth, and the paths get distinct models from stage 3 onward.
-[Temperate cattle lines](../README.md#temperate-cattle-lines) describes the feeding rules.
+[Breeds](../README.md#breeds) describes the feeding rules.
 Each bovine look uses its own `_eyes_full_closed.png` texture while its eyes are closed.
 
 To add another breed, export its adult and calf geometry and textures under its breed ID, then add

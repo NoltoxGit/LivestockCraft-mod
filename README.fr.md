@@ -1,213 +1,152 @@
 <div align="center">
 
-<img src="src/main/resources/assets/icon.png" alt="Logo de LivestockCraft" width="128">
+<img src="https://raw.githubusercontent.com/NoltoxGit/LivestockCraft-mod/main/src/main/resources/assets/icon.png" alt="Logo de LivestockCraft" width="128">
 
 # LivestockCraft
 
-**Apprivoisez des ancêtres sauvages, élevez-les sur des générations et voyez-les devenir les animaux de ferme que l'on connaît.**
+**Apprivoise des animaux sauvages, élève-les sur plusieurs générations et fais-en de vrais animaux de ferme !**
 
-<a href="README.md">🇬🇧 English</a> •
-<b>🇫🇷 Français</b>
+[🇬🇧 English](https://github.com/NoltoxGit/LivestockCraft-mod/blob/main/README.md) • 🇫🇷 Français
 
-[![neoforge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg)](#neoforge)
-[![fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)](#fabric)
-[![geckolib](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/requires/geckolib_vector.svg)](https://modrinth.com/mod/geckolib)
-
-[![Minecraft 1.21.1](docs/badges/minecraft.svg)](#-installation)
-[![java21](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/built-with/java21_vector.svg)](#-compiler-depuis-les-sources)
-[![OpenSSF Best Practices](docs/badges/openssf.svg)](https://www.bestpractices.dev/projects/17433)
-
-[![changelog](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/documentation/changelog_vector.svg)](CHANGELOG.md)
-[![discord](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg)](https://discord.gg/TtQK9rnwv3)
-
-[![Release](https://img.shields.io/github/v/release/NoltoxGit/LivestockCraft-mod?include_prereleases&sort=date&style=plastic&label=release&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/releases)
-[![build](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/build.yml?branch=main&style=plastic&label=build&logo=githubactions&logoColor=white)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/codeql.yml?branch=main&style=plastic&label=CodeQL&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/NoltoxGit/LivestockCraft-mod?style=plastic&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
+[![NeoForge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg)](https://neoforged.net/)
+[![Fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)](https://fabricmc.net/use/)
+[![GeckoLib](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/requires/geckolib_vector.svg)](https://modrinth.com/mod/geckolib)
+[![Discord](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg)](https://discord.gg/TtQK9rnwv3)
 
 </div>
 
-> [!WARNING]
-> **Bêta.** Les lignées tempérées, froides et chaudes atteignent toutes 100 %.
-> Attendez-vous à des changements entre les versions et sauvegardez
-> vos mondes.
+## 🌾 Présentation
 
-## 🐂 Présentation
+LivestockCraft améliore l'élevage dans Minecraft. Les animaux spawnent d'abord à l'état **sauvage**. Tu les
+apprivoises, tu les fais se reproduire, et à chaque génération ils ressemblent un peu plus aux animaux de
+ferme d'aujourd'hui. Selon le biome où ils spawnent, ils n'ont ni la même tête, ni les mêmes races, ni les
+mêmes loots.
 
-LivestockCraft est un mod Minecraft sur l'élevage et la domestication. Des ancêtres sauvages,
-comme l'**aurochs**, parcourent le monde. Apprivoisez-les, faites-les se reproduire sur
-plusieurs générations : à chaque stade de domestication, l'animal change de modèle et de
-texture, jusqu'à devenir l'animal domestique que l'on connaît, la vache.
+Ça reste proche du vanilla : ça marche avec la redstone, les entonnoirs et les distributeurs. Il y a aussi des
+accessoires pour habiller tes animaux.
 
-Le mod reste proche du vanilla : les animaux se comportent comme leurs cousins vanilla,
-l'élevage reste simple et **compatible avec les fermes et l'automatisation**, et les valeurs
-importantes sont configurables par les joueurs et les créateurs de modpacks. Les animaux sont
-modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
-[GeckoLib](https://github.com/bernie-g/geckolib).
+## ❓ Comment ça marche
 
-## ✨ Fonctionnalités
+1. **Trouve** un animal sauvage dans ton monde. Son apparence dépend du biome.
+2. **Apprivoise-le** en lui donnant à manger. Il devient passif et passe à 5 % de domestication.
+3. **Fais se reproduire** deux animaux qui ont le **même taux** : leur petit gagne 5 % de plus qu'eux.
+4. **Recommence** : à 25 %, 50 %, 75 % et 100 %, les petits naissent avec une nouvelle race, un nouveau modèle
+   et une nouvelle texture.
 
-**L'aurochs**, l'ancêtre sauvage des bovins :
+## 🐂 Bovins
 
-- 🌍 **Apparaît à côté des vaches vanilla**, à une fréquence configurable.
-- **Lignée chaude** : les aurochs bossus apparaissent dans les savanes, jungles, marais, mangroves,
-  déserts et badlands. Les Sindhi rouges, Sahiwal et Zébus laitiers australiens adultes donnent du lait de zébu.
-- ❄️ **Lignée froide** : dans les biomes enneigés et montagneux, les bovins apparaissent en aurochs
-  laineux, marchent sur la neige poudreuse comme les chèvres et transmettent leur climat à leurs veaux.
-  Les races froides à viande ont un pelage : tondez-le avec n'importe quelles cisailles pour obtenir
-  1 à 3 laines marron. Il repousse quand elles broutent.
-- ⚔️ **Sauvage et fier** : en Normal ou Difficile, un adulte sauvage charge celui qui le frappe. En Facile
-  ou Paisible, comme les veaux et les bovins apprivoisés, il s'enfuit.
-- 🌾 **Apprivoisé avec du blé** : un blé le rend passif et lance sa domestication à 5 %.
-- 🍼 **Élevage sur plusieurs générations** : par défaut, deux bovins apprivoisés au même taux
-  donnent un veau qui gagne cinq points de pourcentage, jusqu'à 100 %. Les aurochs sauvages se
-  reproduisent avec des graines de blé, les apprivoisés avec du blé. Les veaux jouent ensemble.
-- 🥛 **Traite** : utilisez un seau vide sur une Pie noir, une Holstein ou une Prim'Holstein adulte
-  pour récolter du lait. Les vaches mixtes froides (Vosgienne, Ferrandaise, Montbéliarde) donnent du
-  lait d'alpage. Chaque vache a son propre délai de traite.
-- 🌙 **Vit au rythme du jour et de la nuit** : broute (l'herbe devient de la terre), soulève des
-  particules en courant et dort la nuit, les yeux fermés, avec des « Z » et sa respiration.
-  Les bovins cessent de se pousser dès que l'un d'eux dort. Nourrir un bovin endormi le réveille.
-- 🥩 **Butin** : cuir et viande selon la race : bœuf pour les Aurochs et les Bos taurus, bœuf d'excellence pour les races
-  à viande, bœuf coriace pour les races laitières. Les races à cornes donnent rarement une **corne de bovin**.
-- 🤠 **Rodéo** : montez un adulte domestiqué avec une corde de rodéo et appuyez sur la touche
-  affichée pour garder l'accroche. Les touches par défaut sont **D**, **F**, **J**, **K** et **Espace**.
-  Vous pouvez les modifier dans la catégorie **LivestockCraft** des réglages de touches de Minecraft.
-  Plus le taux de domestication est bas, plus le rodéo est difficile. Chaque bovin garde son meilleur temps.
-- 🏆 **Progrès** : du premier aurochs apprivoisé aux six races finales, avec des défis (tenir 30 secondes en rodéo)
-  et quelques progrès plus loufoques.
-- 🎨 **Apparence des races** : les veaux Pie noir, Holstein et Prim'Holstein disposent de nouveaux
-  modèles et textures. Les accessoires des Pie noir adultes sont remontés d'un pixel. L'œuf d'apparition
-  d'aurochs sauvage et le hachoir ont de nouvelles icônes d'inventaire.
+Tout commence avec l'**aurochs**, l'ancêtre sauvage de la vache. Il spawn aux mêmes endroits que les vaches
+vanilla, et aussi dans les biomes froids et chauds. Un seul **blé** suffit pour l'apprivoiser. Par contre, évite
+de le taper : en Normal et en Difficile, un adulte sauvage te fonce dessus !
 
-**Objets :**
+### Reproduction
 
-| Objet | Utilisation |
-| ----- | ----------- |
-| 📘 Passeport du bovin | Clic droit sur un bovin pour le voir en 3D, avec sa race, son taux de domestication, son âge et son record de rodéo |
-| 🎁 Sachet d'excellence | Réduit le temps de croissance restant de tout veau d'environ 25 %, contre environ 10 % pour le blé. Sert aussi à sélectionner la lignée à viande tempérée. Menu créatif uniquement |
-| 📯 Corne de bovin | Butin très rare des bovins adultes à cornes. À l'usage, la corne joue un son au hasard parmi deux, avec 7 secondes de recharge comme la corne de chèvre vanilla |
-| 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
-| ⚙️ Hachoir | Bloc 3D qui transforme chaque morceau de bœuf coriace en steak haché. Compatible avec les entonnoirs, les tuyaux des autres mods et les comparateurs. Menu créatif seulement pour l'instant |
-| 🥩 Viande de bœuf coriace crue | Viande lente à manger et peu nourrissante. Le hachoir transforme la viande coriace crue ou cuite en steak haché. Donnée par les races laitières |
-| 🍔 Steak haché | Viande à vitesse normale (cru ou cuit) obtenue en hachant la viande coriace |
-| ✨ Bœuf d'excellence | Viande supérieure (crue ou cuite). Cuite, elle nourrit comme un steak, se mange plus vite et donne une brève Régénération. Donnée par les races à viande |
-| 🥛 Seau de lait de zébu | Lait des races laitières chaudes dès 50 % de domestication. Compatible avec les bidons et les distributeurs |
-| 🥛 Seau de lait d'alpage | Lait des vaches mixtes froides. Se boit comme le lait vanilla et compte comme du lait pour les autres mods (tag `c:buckets/milk`) |
-| 🪣 Cruche de lait | Bloc qui stocke jusqu'à 8 seaux d'un même lait. Versez avec un seau de lait, puisez avec un seau vide. Les comparateurs lisent son remplissage. Menu créatif seulement pour l'instant |
-| 🐮 Couronne de fleurs, Licol en cuir, Licol à nez plat, Anneau nasal, Cloche à vache, Couverture pour bovin | Accessoires cosmétiques communs pour les bovins adultes apprivoisés. Vendus uniquement par le marchand ambulant, pour 5 émeraudes |
-| 🎀 Flot de concours, Écharpe tricolore, Écharpe en V | Accessoires cosmétiques rares pour les bovins adultes apprivoisés. Vendus uniquement par le marchand ambulant, pour 20 émeraudes |
+Une fois apprivoisés, les bovins se reproduisent avec du **blé**, comme les vaches. Pour avoir un veau, il faut
+deux bovins du même taux, du même climat et de la même lignée.
 
-## 🧬 Fonctionnement de la domestication
+### Races
 
-```mermaid
-flowchart LR
-    W["Aurochs sauvage<br/>0 %"] -- "Blé" --> T["Aurochs apprivoisé<br/>5 %"]
-    T -- "Élevage sur plusieurs générations" --> B["Bos taurus<br/>25 %"]
-    B --> C["Première race de la lignée<br/>50 %"]
-    C --> D["Deuxième race de la lignée<br/>75 %"]
-    D --> E["Race finale de la lignée<br/>100 %"]
-```
+À 25 %, le veau est un **Bos taurus** et sa lignée ne changera plus. C'est toi qui la choisis :
 
-1. **L'apprivoisement** rend un aurochs sauvage passif et lui donne son apparence apprivoisée.
-2. **La reproduction** de deux bovins apprivoisés au **même taux** donne par défaut un veau qui
-   gagne cinq points de pourcentage.
-3. **Les stades** : quand le taux franchit un seuil, l'animal change de modèle et de texture,
-   un peu plus proche de la race finale à chaque fois. Les stades des bovins commencent à 0 %, 5 %, 25 %, 50 %, 75 % et 100 %.
+- **À viande** : donne un **Sachet d'excellence** à **chacun** des deux parents, à la place du blé.
+- **Laitière** : donne-leur simplement du blé.
 
-### Lignées bovines tempérées
-
-Avec les réglages par défaut, deux aurochs apprivoisés à 20 % de domestication donnent un veau
-Bos taurus à 25 %. La lignée du veau est fixée à la naissance lorsqu'il atteint le stade Bos taurus.
-Seuls les deux aliments qui ont déclenché la reproduction comptent. Donnez un sachet d'excellence
-à chacun des deux parents pour obtenir la lignée à viande. Deux portions de blé, ou un sachet et une
-portion de blé, donnent la lignée laitière. Elle est aussi choisie par défaut en l'absence d'aliment
-enregistré.
-
-Le passeport du bovin affiche la lignée au stade Bos taurus, où les deux lignées ont la même
-apparence. Une fois la lignée fixée, les bovins se reproduisent avec du blé et la transmettent si
-les deux parents partagent la même. Les races à viande des anciens mondes sont conservées. Les
-anciens Bos taurus sans lignée enregistrée rejoignent la lignée laitière.
-
-### Plan des lignées bovines
-
-Bos taurus à 25 % est la base commune à toutes les lignées. Le climat et le type de production
-déterminent les races prévues pour les paliers suivants.
+Les adultes ne mangent les sachets qu'en dessous de 25 %, donc n'attends pas trop. Ensuite, il y a 18 races à
+débloquer :
 
 | Climat | Lignée | 50 % | 75 % | 100 % |
 | ------ | ------ | ---- | ---- | ----- |
-| Tempéré | À viande | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
-| Tempéré | Laitière | Pie noir | Prim'Holstein | Holstein |
-| Froid | À viande | Highland | Galloway | Shorthorn |
-| Froid | Laitière | Vosgienne (mixte) | Ferrandaise | Montbéliarde (mixte) |
-| Chaud | À viande | Watusi | Afrikaner | N’Dama |
-| Chaud | Laitière | Sindhi rouge | Sahiwal | Zébu laitier australien (AMZ) |
+| 🌿 Tempéré | À viande | Aberdeenshire Hummlies | Angus Doddie | **Black Angus** |
+| 🌿 Tempéré | Laitière | Pie noir | Holstein | **Prim'Holstein** |
+| ❄️ Froid | À viande | Highland | Galloway | **Shorthorn** |
+| ❄️ Froid | Laitière | Vosgienne | Ferrandaise | **Montbéliarde** |
+| ☀️ Chaud | À viande | Watusi | Afrikaner | **N'Dama** |
+| ☀️ Chaud | Laitière | Sindhi rouge | Sahiwal | **Zébu laitier australien** |
 
-Le schéma de progression d'origine appelle le palier à viande tempéré de 50 % « Buchan Humlie ».
-Dans le jeu, ce palier s'appelle « Aberdeenshire Hummlies ». Dans la lignée laitière actuellement
-jouable, Holstein est à 75 % et Prim'Holstein à 100 %.
+### Ce qu'on peut faire avec
 
-## 🗺️ Feuille de route
+- **Lait** : trais les races laitières au seau ou avec un distributeur. Celles du froid donnent du lait
+  d'alpage, celles du chaud du lait de zébu.
+- **Viande** : les races à viande lootent du bœuf d'excellence, les laitières de la viande coriace à passer au
+  hachoir.
+- **Laine** : les races à viande du froid ont un pelage. Tonds-les à la main ou avec un distributeur pour avoir
+  de la laine marron. Ça repousse quand elles broutent.
+- **Au quotidien** : ils broutent, dorment la nuit, se mettent à l'abri quand il pleut, et les veaux jouent
+  ensemble. Ceux du froid marchent sur la neige poudreuse.
+- **Troupeau** : monte à cheval, passe derrière tes bovins et ils avancent devant toi.
+- **Rodéo** : grimpe dessus avec une corde de rodéo et appuie sur les touches affichées pour tenir le plus
+  longtemps possible (touches modifiables dans les options). Chaque bovin garde son record.
+- **Accessoires** : couronnes de fleurs, cloches, écharpes... à acheter au marchand ambulant.
+- **Progrès** : il y en a 20, du premier aurochs aux six races finales.
 
-- [x] Aurochs sauvage et apprivoisé, avec veaux, animations et sons
-- [x] Taux de domestication hérité à chaque naissance, jusqu'à 100 %
-- [x] Passeport du bovin, apparition naturelle, écran de configuration en jeu
-- [x] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
-- [x] Lignées tempérées à viande et laitière choisies d'après les aliments qui déclenchent la reproduction
-- [x] Traite des trois races laitières tempérées
-- [x] Lignées bovines froides dans les biomes enneigés et montagneux
-- [x] Lignées bovines des climats chauds et lait de zébu
-- [ ] Lait de qualité, à traite infinie avec un temps de recharge
-- [ ] D'autres animaux
+<details>
+<summary><b>Items et blocs</b></summary>
 
-Idées et retours sont les bienvenus sur [Discord](https://discord.gg/TtQK9rnwv3).
+<br>
+
+Les outils et les blocs se craftent, les recettes sont dans le livre de recettes.
+
+| Item | À quoi ça sert |
+| ---- | -------------- |
+| **Passeport du bovin** | Clic droit sur un bovin pour voir sa race, son taux de domestication, son âge et son record de rodéo |
+| **Sachet d'excellence** | Permet d'avoir la lignée à viande. Fait aussi grandir les veaux plus vite |
+| **Corde de rodéo** | Clic droit sur un adulte apprivoisé pour lancer un rodéo |
+| **Cruche de lait** | Stocke 8 seaux d'un même lait, et le garde quand tu la casses |
+| **Hachoir** | Transforme la viande coriace en steaks hachés |
+| **Hachoir électrique** | Pareil, mais deux fois plus vite. Marche à la redstone et sort les steaks par l'avant |
+| **Bœuf d'excellence** | Cuit, il nourrit autant qu'un steak, se mange plus vite et donne un peu de Régénération |
+| **Viande de bœuf coriace** | Longue à manger et pas très nourrissante. Passe-la plutôt au hachoir |
+| **Steak haché** | Ce que devient la viande coriace dans le hachoir. Nourrit mieux et se mange plus vite |
+| **Lait d'alpage et lait de zébu** | Comme le lait vanilla. Marchent aussi pour les gâteaux et avec les autres mods |
+| **Corne de bovin** | Loot rare des races à cornes. Elle sonne, comme la corne de chèvre |
+| **Accessoires communs *(5 émeraudes)*** | Couronne de fleurs, Licol en cuir, Licol à nez plat, Anneau nasal, Cloche à vache, Couverture pour bovin |
+| **Accessoires rares *(20 émeraudes)*** | Flot de concours, Écharpe tricolore, Écharpe en V |
+
+</details>
 
 ## 📦 Installation
 
-| Minecraft | Loaders | Java |
-| --------- | ------- | ---- |
-| 1.21.1 | NeoForge, Fabric | 21 |
+Pour **Minecraft 1.21.1**. Le mod doit être installé sur le client et sur le serveur, avec ces mods :
 
-Téléchargez le jar de votre loader dans les [releases](https://github.com/NoltoxGit/LivestockCraft-mod/releases)
-et installez-le avec les mods ci-dessous. Le jeu refuse de démarrer avec une erreur claire si un
-mod requis est absent ou trop ancien.
+| Loader | Obligatoire | Optionnel |
+| ------ | ----------- | --------- |
+| **NeoForge** 21.1.150 ou plus | [GeckoLib](https://modrinth.com/mod/geckolib) 4.8 ou plus | [Jade](https://modrinth.com/mod/jade), [Advanced Loot Info](https://modrinth.com/mod/advanced-loot-info) |
+| **Fabric Loader** 0.17.0 ou plus | [GeckoLib](https://modrinth.com/mod/geckolib) 4.8 ou plus, [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.4 ou plus | [Mod Menu](https://modrinth.com/mod/modmenu) (écran de configuration), [Jade](https://modrinth.com/mod/jade), [Advanced Loot Info](https://modrinth.com/mod/advanced-loot-info) |
 
-### NeoForge
-
-| Mod | Statut | Version minimale |
-| --- | ------ | ---------------- |
-| [NeoForge](https://neoforged.net/) | Requis | 21.1.150 |
-| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Requis | 4.8 |
-
-### Fabric
-
-| Mod | Statut | Version minimale |
-| --- | ------ | ---------------- |
-| [Fabric Loader](https://fabricmc.net/use/) | Requis | 0.17.0 |
-| [Fabric API](https://modrinth.com/mod/fabric-api) | Requis | 0.116.4+1.21.1 |
-| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Requis | 4.8 |
-| [Mod Menu](https://modrinth.com/mod/modmenu) | Optionnel (liste des mods et écran de configuration) | toutes |
-
-> [!NOTE]
-> GeckoLib doit être en version **4.x** : GeckoLib 5 n'est pas pris en charge. Les versions alpha
-> jusqu'à `v26.48.1-alpha` n'en avaient pas encore besoin.
+Prends bien GeckoLib en **4.x**, la version 5 ne marche pas avec le mod.
 
 ## ⚙️ Configuration
 
-Les réglages sont dans `config/livestockcraft.toml`, écrit au premier lancement avec un
-commentaire pour chaque option. Ils se modifient aussi en jeu, depuis la liste des mods (Mod Menu
-sur Fabric). Les changements s'appliquent après un redémarrage du jeu.
+Tout se règle en jeu depuis la liste des mods (avec Mod Menu sur Fabric) ou dans
+`config/livestockcraft.toml`. Relance le jeu après.
 
-| Option | Défaut | Rôle |
-| ------ | ------ | ---- |
-| Steps gained per birth | `1` | Nombre de paliers de 5 % gagnés par un veau par rapport à ses parents |
-| Bovine spawn rate | `1.0` | Fréquence d'apparition des bovins par rapport aux vaches vanilla (`0` = jamais) |
-| Fewer vanilla cows | `false` | Divise par deux l'apparition des vaches vanilla là où apparaissent les bovins |
-| Rodeo mini-game | `true` | Permet de monter les bovins adultes domestiqués avec une corde de rodéo |
-| Rodeo difficulty | `1.0` | Multiplicateur de vitesse du rodéo et de perte d'accroche, de `0.25` (plus facile) à `4.0` (plus dur) |
-| Délai de traite | `60` s | Temps à attendre avant de traire à nouveau la même vache laitière |
+| Option | Défaut | Ce que ça change |
+| ------ | ------ | ---------------- |
+| Paliers gagnés par naissance | `1` | Nombre de paliers de 5 % qu'un veau gagne sur ses parents |
+| Fréquence des bovins | `1.0` | Spawn des bovins par rapport aux vaches vanilla (`0` = jamais) |
+| Moins de vaches vanilla | `false` | Deux fois moins de vaches vanilla là où les bovins spawnent |
+| Délai de traite | `60` s | Temps à attendre avant de retraire la même vache |
+| Mini-jeu de rodéo | `true` | Active ou désactive le rodéo |
+| Difficulté du rodéo | `1.0` | De `0.25` (plus facile) à `4.0` (plus dur) |
 
-## 🛠️ Compiler depuis les sources
+## 💬 Aide et idées
+
+Une question, une idée ? Passe sur [Discord](https://discord.gg/TtQK9rnwv3). Pour un bug, c'est sur
+[GitHub](https://github.com/NoltoxGit/LivestockCraft-mod/issues).
+
+<!-- MODRINTH : copier tout ce qui est au-dessus de cette ligne. La suite est réservée à GitHub. -->
+
+---
+
+## 🛠️ Développement
+
+[![Release](https://img.shields.io/github/v/release/NoltoxGit/LivestockCraft-mod?label=release&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/build.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/NoltoxGit/LivestockCraft-mod?label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17433/badge)](https://www.bestpractices.dev/projects/17433)
+
+### Compiler depuis les sources
 
 ```bash
 ./gradlew build                        # compile tous les loaders
@@ -228,7 +167,7 @@ Les modèles, animations et textures suivent le processus Blockbench vers GeckoL
 [docs/geckolib-workflow.fr.md](docs/geckolib-workflow.fr.md). Pour créer des cosmétiques, voir
 [docs/bovine-accessories.fr.md](docs/bovine-accessories.fr.md).
 
-## 🔖 Versions et publications
+### 🔖 Versions et publications
 
 LivestockCraft utilise le [CalVer](https://calver.org/) `YY.0W.MINOR`, basé sur la semaine ISO :
 `26.48.0` est la première version de la semaine 48 de 2026, `26.48.1` la suivante dans la même
@@ -264,7 +203,7 @@ La publication sur Modrinth et CurseForge nécessite ces paramètres du dépôt
 
 </details>
 
-## 🤝 Contribuer
+### 🤝 Contribuer
 
 Questions, idées et retours sont les bienvenus sur [Discord](https://discord.gg/TtQK9rnwv3).
 
@@ -273,7 +212,7 @@ pour l'installation, les vérifications (`./gradlew check`) et le format des com
 participant suit le [Code de conduite](CODE_OF_CONDUCT.md). Signalez les failles de sécurité
 en privé, comme décrit dans [SECURITY.md](SECURITY.md).
 
-## 📄 Licence
+### 📄 Licence
 
 [MIT](LICENSE). La configuration de compilation est basée sur
 [rotgruengelb/stonecutter-mod-template](https://github.com/rotgruengelb/stonecutter-mod-template).
