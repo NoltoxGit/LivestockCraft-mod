@@ -90,7 +90,7 @@ The `head` bone also follows the look direction in code.
 Every species has its own folder in `geo/entity/`, `animations/entity/` and `textures/entity/`, and a root bone
 with the name of that folder. Chickens use `chicken/` and follow the rules above, with these differences:
 
-- `ChickenDomestication` lists one skin per stage, at 0%, 25%, 50%, 75% and 100%.
+- `ChickenDomestication` lists one skin per stage of each climate, at 0%, 25%, 50%, 75% and 100%.
 - `<name>.png` is the hen and `<name>_rooster.png` the rooster, on the same `<name>.geo.json` model.
 - Chicks use the `_baby` suffix and look the same for both sexes.
 - `chicken_adult.animation.json` also has `misc.pecking` and `misc.crow`. The wings flap in code while falling.

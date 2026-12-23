@@ -92,7 +92,7 @@ Le bone `head` suit aussi la direction du regard, géré dans le code.
 Chaque espèce a son dossier dans `geo/entity/`, `animations/entity/` et `textures/entity/`, et un root bone du nom
 de ce dossier. Les poulets utilisent `chicken/` et suivent les règles ci-dessus, avec ces différences :
 
-- `ChickenDomestication` liste une apparence par stade, à 0 %, 25 %, 50 %, 75 % et 100 %.
+- `ChickenDomestication` liste une apparence par stade de chaque climat, à 0 %, 25 %, 50 %, 75 % et 100 %.
 - `<name>.png` est la poule et `<name>_rooster.png` le coq, sur le même modèle `<name>.geo.json`.
 - Les poussins ont le suffixe `_baby` et la même apparence pour les deux sexes.
 - `chicken_adult.animation.json` a aussi `misc.pecking` et `misc.crow`. Les ailes battent par code pendant la chute.
