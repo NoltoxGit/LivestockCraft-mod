@@ -102,29 +102,33 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 ## 🐔 Chickens
 
 It all starts with the **Red Junglefowl**, the wild ancestor of the chicken. It spawns next to vanilla chickens
-in temperate biomes. Feed it any **seed** to tame it. Hit it, and it runs away!
+in temperate biomes — and as a **Feathered Red Junglefowl** in the biomes of the cold bovines. Feed it any
+**seed** to tame it. Hit it, and it runs away!
 
 ### Breeding
 
 Tamed chickens breed with **seeds** (any vanilla chicken food). Sex is random at birth and changes the look:
-only hens lay eggs, and any two chickens at the same rate can breed.
+only hens lay eggs, and any two chickens of the same climate and rate can breed.
 
 ### Breeds
 
-After the tamed Red Junglefowl look at 25%, there are 3 breeds to unlock:
+After the tamed look at 25%, there are 3 breeds per climate to unlock:
 
-| 50% | 75% | 100% |
-| --- | --- | ---- |
-| Brahma | Dorking | **Sussex** |
+| Climate | 50% | 75% | 100% |
+| ------- | --- | --- | ---- |
+| 🌿 Temperate | Brahma | Dorking | **Sussex** |
+| ❄️ Cold | Houdan | Cochin | **Faverolles** |
 
 ### What you can do with them
 
-- **Eggs**: better layers at each stage — one egg every 10–15 minutes for a Red Junglefowl, 7–12 for a Brahma,
-  5–10 for a Dorking and 3–5 for a Sussex. They are vanilla eggs: a thrown one hatches a vanilla chicken.
+- **Eggs**: better layers at each stage — one egg every 10–15 minutes for a Red Junglefowl, 7–12 from 50%,
+  5–10 from 75% and 3–5 at 100%, whatever the climate. They are vanilla eggs: a thrown one hatches a vanilla
+  chicken.
 - **Roosters**: they crow at dawn, one at a time (a rooster stays silent if another within 16 blocks already
   crowed). Music notes rise above the one that crows.
-- **Daily life**: they peck at the ground, glide down, sleep at night and look for shelter from the rain. They
-  drop the same meat and feathers as vanilla chickens.
+- **Daily life**: they peck at the ground, glide down, sleep at night and look for shelter from the rain. Cold
+  ones walk on powder snow, never freeze in it and pass their climate on to their chicks. They drop the same
+  meat and feathers as vanilla chickens.
 
 ## 📦 Installation
 
@@ -152,7 +156,7 @@ You can change everything in game from the mod list (with Mod Menu on Fabric) or
 | Rodeo difficulty | `1.0` | From `0.25` (easier) to `4.0` (harder) |
 | Chicken spawn rate | `1.0` | Red Junglefowl spawns compared to vanilla chickens (`0` = never) |
 | Fewer vanilla chickens | `false` | Half as many vanilla chickens where Red Junglefowl spawn |
-| Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, for each chicken breed |
+| Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, at 0%, 50%, 75% and 100% domestication |
 
 ## 💬 Help and ideas
 

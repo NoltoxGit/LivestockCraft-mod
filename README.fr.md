@@ -107,31 +107,34 @@ Les outils et les blocs se craftent, les recettes sont dans le livre de recettes
 ## 🐔 Poulets
 
 Tout commence avec le **coq doré**, l'ancêtre sauvage du poulet. Il spawn à côté des poulets vanilla dans
-les biomes tempérés. Donne-lui des **graines** pour l'apprivoiser. Si tu le tapes, il s'enfuit !
+les biomes tempérés — et en **coq doré touffu** dans les biomes des bovins froids. Donne-lui des **graines**
+pour l'apprivoiser. Si tu le tapes, il s'enfuit !
 
 ### Reproduction
 
 Une fois apprivoisés, les poulets se reproduisent avec des **graines** (toute la nourriture du poulet
 vanilla). Le sexe est aléatoire à la naissance et change l'apparence : seules les poules pondent, et deux
-poulets au même taux peuvent toujours se reproduire.
+poulets du même climat et au même taux peuvent toujours se reproduire.
 
 ### Races
 
-Après l'apparence apprivoisée du coq doré à 25 %, il y a 3 races à débloquer :
+Après l'apparence apprivoisée à 25 %, il y a 3 races par climat à débloquer :
 
-| 50 % | 75 % | 100 % |
-| ---- | ---- | ----- |
-| Brahma | Dorking | **Sussex** |
+| Climat | 50 % | 75 % | 100 % |
+| ------ | ---- | ---- | ----- |
+| 🌿 Tempéré | Brahma | Dorking | **Sussex** |
+| ❄️ Froid | Houdan | Cochin | **Faverolles** |
 
 ### Ce qu'on peut faire avec
 
 - **Œufs** : une meilleure ponte à chaque stade — un œuf toutes les 10 à 15 minutes pour un coq doré, 7 à
-  12 pour une Brahma, 5 à 10 pour une Dorking et 3 à 5 pour une Sussex. Ce sont des œufs vanilla : lancés,
+  12 dès 50 %, 5 à 10 dès 75 % et 3 à 5 à 100 %, quel que soit le climat. Ce sont des œufs vanilla : lancés,
   ils donnent un poulet vanilla.
 - **Coqs** : ils chantent à l'aube, un seul à la fois (un coq se tait si un autre a déjà chanté à moins de
   16 blocs). Des notes de musique s'élèvent au-dessus de celui qui chante.
-- **Au quotidien** : ils picorent, planent, dorment la nuit et cherchent un abri quand il pleut. Ils donnent
-  la même viande et les mêmes plumes que les poulets vanilla.
+- **Au quotidien** : ils picorent, planent, dorment la nuit et cherchent un abri quand il pleut. Ceux du
+  froid marchent sur la neige poudreuse, n'y gèlent jamais et transmettent leur climat à leurs poussins. Ils
+  donnent la même viande et les mêmes plumes que les poulets vanilla.
 
 ## 📦 Installation
 
@@ -159,7 +162,7 @@ Tout se règle en jeu depuis la liste des mods (avec Mod Menu sur Fabric) ou dan
 | Difficulté du rodéo | `1.0` | De `0.25` (plus facile) à `4.0` (plus dur) |
 | Fréquence des poulets | `1.0` | Spawn des coqs dorés par rapport aux poulets vanilla (`0` = jamais) |
 | Moins de poulets vanilla | `false` | Deux fois moins de poulets vanilla là où les coqs dorés spawnent |
-| Minutes par œuf | `10-15`, `7-12`, `5-10`, `3-5` | Temps entre deux œufs, pour chaque race de poulet |
+| Minutes par œuf | `10-15`, `7-12`, `5-10`, `3-5` | Temps entre deux œufs, à 0 %, 50 %, 75 % et 100 % de domestication |
 
 ## 💬 Aide et idées
 
