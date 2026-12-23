@@ -73,6 +73,12 @@ jobs:
           MINOR=$(( ${LAST:--1} + 1 ))
           VERSION="${PREFIX}.${MINOR}"
 
+          # v26.52.0 was a deleted immutable release whose tag name cannot be reused.
+          if [[ "$VERSION" == "26.52.0" ]]; then
+            MINOR=1
+            VERSION="${PREFIX}.${MINOR}"
+          fi
+
           case "$CHANNEL" in
             release) CHANNEL_TAG="" ;;
             *) CHANNEL_TAG="-${CHANNEL}" ;;
