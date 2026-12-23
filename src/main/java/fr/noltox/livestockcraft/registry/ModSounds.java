@@ -18,7 +18,7 @@ public final class ModSounds {
 	/** The lighter breath of a sleeping chicken. */
 	public static final Supplier<SoundEvent> CHICKEN_SLEEP = register("entity.chicken.sleep");
 
-	/** One note of a rooster's crow, see {@code CrowGoal}. */
+	/** A rooster's crow at dawn, one of two recordings at random. */
 	public static final Supplier<SoundEvent> ROOSTER_CROW = register("entity.chicken.crow");
 
 	public static final Supplier<SoundEvent> BOVINE_HORN_FIRST = register("item.bovine_horn.call_1");
