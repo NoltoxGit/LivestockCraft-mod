@@ -97,7 +97,7 @@ and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
 
 | Item | Use |
 | ---- | --- |
-| 📘 Cattle Passport | Right-click a bovine or a chicken to see it in 3D with its breed, domestication rate and age, plus the rodeo record of a bovine or the sex of a chicken |
+| 📘 Livestock Passport | Right-click a bovine or a chicken to see it in 3D with its breed, domestication rate and age, plus the rodeo record of a bovine or the sex of a chicken |
 | 🎁 Excellence Pouch | Cuts any calf's remaining growth time by about 25%, compared with about 10% for wheat. Also used to select the temperate beef line. Creative menu only |
 | 📯 Bovine Horn | Very rare drop from adult horned bovines. Use it to play one of two calls at random, with a 7-second cooldown like the vanilla goat horn |
 | 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
@@ -135,7 +135,7 @@ The calf's line is set at birth when it first reaches the Bos taurus stage. Only
 parent into love mode counts. Give one Excellence Pouch to each parent for the beef line. Two wheat
 or a pouch and wheat give the dairy line. Dairy is also the default when there is no recorded feed.
 
-The Cattle Passport shows the line while both paths still look like Bos taurus. After selection,
+The Livestock Passport shows the line while both paths still look like Bos taurus. After selection,
 bovines breed with wheat and pass on their line when both parents are from the same line. Older
 saves keep their existing beef breeds. Older Bos taurus with no saved line join the dairy line.
 
@@ -161,7 +161,7 @@ and Prim'Holstein is at 100%.
 
 - [x] Wild and tamed aurochs, with calves, animations and sounds
 - [x] Domestication rate inherited at each birth, up to 100%
-- [x] Cattle Passport, natural spawns, in-game config screen
+- [x] Livestock Passport, natural spawns, in-game config screen
 - [x] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [x] Temperate beef and dairy lines selected by the parents' breeding feed
 - [x] Milking for the three temperate dairy breeds
