@@ -122,7 +122,7 @@ After the tamed Red Junglefowl look at 25%, there are 3 breeds to unlock:
 - **Eggs**: better layers at each stage — one egg every 10–15 minutes for a Red Junglefowl, 7–12 for a Brahma,
   5–10 for a Dorking and 3–5 for a Sussex. They are vanilla eggs: a thrown one hatches a vanilla chicken.
 - **Roosters**: they crow at dawn, one at a time (a rooster stays silent if another within 16 blocks already
-  crowed).
+  crowed). Music notes rise above the one that crows.
 - **Daily life**: they peck at the ground, glide down, sleep at night and look for shelter from the rain. They
   drop the same meat and feathers as vanilla chickens.
 
