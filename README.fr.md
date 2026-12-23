@@ -101,7 +101,7 @@ modélisés dans [Blockbench](https://www.blockbench.net/) et animés avec
 
 | Objet | Utilisation |
 | ----- | ----------- |
-| 📘 Passeport du bovin | Clic droit sur un bovin ou un poulet pour le voir en 3D, avec sa race, son taux de domestication et son âge, plus le record de rodéo d'un bovin ou le sexe d'un poulet |
+| 📘 Passeport du bétail | Clic droit sur un bovin ou un poulet pour le voir en 3D, avec sa race, son taux de domestication et son âge, plus le record de rodéo d'un bovin ou le sexe d'un poulet |
 | 🎁 Sachet d'excellence | Réduit le temps de croissance restant de tout veau d'environ 25 %, contre environ 10 % pour le blé. Sert aussi à sélectionner la lignée à viande tempérée. Menu créatif uniquement |
 | 📯 Corne de bovin | Butin très rare des bovins adultes à cornes. À l'usage, la corne joue un son au hasard parmi deux, avec 7 secondes de recharge comme la corne de chèvre vanilla |
 | 🪢 Corde de rodéo | Clic droit sur un bovin adulte domestiqué pour lancer un rodéo. Menu créatif seulement pour l'instant |
@@ -141,7 +141,7 @@ Seuls les deux aliments qui ont déclenché la reproduction comptent. Donnez un 
 portion de blé, donnent la lignée laitière. Elle est aussi choisie par défaut en l'absence d'aliment
 enregistré.
 
-Le passeport du bovin affiche la lignée au stade Bos taurus, où les deux lignées ont la même
+Le passeport du bétail affiche la lignée au stade Bos taurus, où les deux lignées ont la même
 apparence. Une fois la lignée fixée, les bovins se reproduisent avec du blé et la transmettent si
 les deux parents partagent la même. Les races à viande des anciens mondes sont conservées. Les
 anciens Bos taurus sans lignée enregistrée rejoignent la lignée laitière.
@@ -168,7 +168,7 @@ jouable, Holstein est à 75 % et Prim'Holstein à 100 %.
 
 - [x] Aurochs sauvage et apprivoisé, avec veaux, animations et sons
 - [x] Taux de domestication hérité à chaque naissance, jusqu'à 100 %
-- [x] Passeport du bovin, apparition naturelle, écran de configuration en jeu
+- [x] Passeport du bétail, apparition naturelle, écran de configuration en jeu
 - [x] Une nouvelle apparence à chaque stade, jusqu'à la race finale (première lignée : Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
 - [x] Lignées tempérées à viande et laitière choisies d'après les aliments qui déclenchent la reproduction
 - [x] Traite des trois races laitières tempérées
