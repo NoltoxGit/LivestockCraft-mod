@@ -17,11 +17,8 @@ final class CrowGoal extends Goal {
 	/** Distance within which one rooster crows for all the others. */
 	private static final double SILENCE_RADIUS = 16.0;
 	private static final float VOLUME = 1.0F;
-	/**
-	 * The crow: vanilla chicken clucks, as {tick, pitch in hundredths}, while the head is up in misc.crow.
-	 * shortcut: no recorded crow yet; with a real sound file, play it once instead of these notes.
-	 */
-	private static final int[][] NOTES = {{26, 130}, {31, 150}, {36, 185}, {42, 160}, {46, 120}};
+	/** The sound (about 2.2 s) starts as the head goes up in misc.crow, and ends with it. */
+	private static final int SOUND_TICK = ChickenEntity.TRANSITION_TICKS + 12;
 
 	private final ChickenEntity chicken;
 	/** Last dawn this rooster dealt with, by crowing or by leaving it to another one. */
@@ -77,10 +74,8 @@ final class CrowGoal extends Goal {
 	@Override
 	public void tick() {
 		ticks++;
-		for (int[] note : NOTES) {
-			if (note[0] == ticks) {
-				chicken.playSound(ModSounds.ROOSTER_CROW.get(), VOLUME, note[1] / 100.0F);
-			}
+		if (ticks == SOUND_TICK) {
+			chicken.playSound(ModSounds.ROOSTER_CROW.get(), VOLUME, 1.0F);
 		}
 	}
 

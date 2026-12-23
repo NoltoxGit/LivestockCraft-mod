@@ -17,7 +17,7 @@
   },
   "entity.chicken.crow": {
     "subtitle": "subtitles.livestockcraft.entity.chicken.crow",
-    "sounds": ["minecraft:mob/chicken/say1"]
+    "sounds": ["livestockcraft:entity/chicken/crow_1", "livestockcraft:entity/chicken/crow_2"]
   },
   "item.bovine_horn.call_1": {
     "subtitle": "subtitles.livestockcraft.item.bovine_horn.play",
