@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.client.render.chicken;
 
 import fr.noltox.livestockcraft.client.render.DomesticAnimalModel;
+import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.chicken.ChickenDomestication;
 import fr.noltox.livestockcraft.entity.chicken.ChickenEntity;
 import java.util.List;
@@ -10,21 +11,31 @@ import software.bernie.geckolib.cache.object.GeoBone;
 /** Models and textures for hens, roosters and chicks of every breed. A rooster is the hen model with its own texture. */
 public class ChickenModel extends DomesticAnimalModel<ChickenEntity> {
 
-	/** Looks by stage. */
-	private final List<Look> hens = ChickenDomestication.SKIN_IDS.stream().map(skin -> look(skin, skin)).toList();
-	private final List<Look> roosters = ChickenDomestication.SKIN_IDS.stream()
-		.map(skin -> look(skin, ChickenDomestication.roosterTexture(skin))).toList();
-	private final List<Look> chicks = ChickenDomestication.SKIN_IDS.stream().map(ChickenDomestication::chickSkinId)
-		.map(skin -> look(skin, skin)).toList();
+	private final Looks temperate = looks(Climate.TEMPERATE);
+	private final Looks cold = looks(Climate.COLD);
+
+	/** Looks of a climate, by stage. */
+	private record Looks(List<Look> hens, List<Look> roosters, List<Look> chicks) {
+	}
 
 	public ChickenModel() {
 		super("chicken");
 	}
 
+	private Looks looks(Climate climate) {
+		List<String> skins = ChickenDomestication.skinIds(climate);
+		return new Looks(
+			skins.stream().map(skin -> look(skin, skin)).toList(),
+			skins.stream().map(skin -> look(skin, ChickenDomestication.roosterTexture(skin))).toList(),
+			skins.stream().map(ChickenDomestication::chickSkinId).map(skin -> look(skin, skin)).toList()
+		);
+	}
+
 	@Override
 	protected Look lookOf(ChickenEntity animatable) {
-		List<Look> looks = animatable.isBaby() ? chicks : animatable.isRooster() ? roosters : hens;
-		return looks.get(animatable.getStage());
+		Looks looks = animatable.getClimate() == Climate.COLD ? cold : temperate;
+		List<Look> byStage = animatable.isBaby() ? looks.chicks() : animatable.isRooster() ? looks.roosters() : looks.hens();
+		return byStage.get(animatable.getStage());
 	}
 
 	@Override

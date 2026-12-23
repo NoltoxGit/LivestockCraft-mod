@@ -51,10 +51,10 @@ public class LivestockCraftConfigScreen extends Screen {
 	private EditBox rodeoDifficulty;
 	private EditBox chickenMultiplier;
 	private CycleButton<Boolean> reduceChickens;
-	private EditBox junglefowlLayTime;
-	private EditBox brahmaLayTime;
-	private EditBox dorkingLayTime;
-	private EditBox sussexLayTime;
+	private EditBox stage0LayTime;
+	private EditBox stage50LayTime;
+	private EditBox stage75LayTime;
+	private EditBox stage100LayTime;
 	private Button doneButton;
 
 	/** One page of settings per species. */
@@ -115,11 +115,11 @@ public class LivestockCraftConfigScreen extends Screen {
 			String.valueOf(config.spawnWeightMultiplier()), LivestockCraftConfigScreen::validMultiplier);
 		reduceChickens = addSwitch("reduceVanillaChickenWeight", Page.CHICKENS, y += ROW_HEIGHT, config.reduceVanillaChickenWeight());
 		ChickenConfig defaults = ChickenConfig.DEFAULT;
-		junglefowlLayTime = addLayTime("entity.livestockcraft.chicken", y += ROW_HEIGHT, config.junglefowlLayTime(),
-			defaults.junglefowlLayTime());
-		brahmaLayTime = addLayTime("livestockcraft.breed.brahma", y += ROW_HEIGHT, config.brahmaLayTime(), defaults.brahmaLayTime());
-		dorkingLayTime = addLayTime("livestockcraft.breed.dorking", y += ROW_HEIGHT, config.dorkingLayTime(), defaults.dorkingLayTime());
-		sussexLayTime = addLayTime("livestockcraft.breed.sussex", y + ROW_HEIGHT, config.sussexLayTime(), defaults.sussexLayTime());
+		stage0LayTime = addLayTime("0-25%", y += ROW_HEIGHT, config.stage0LayTime(),
+			defaults.stage0LayTime());
+		stage50LayTime = addLayTime("50%", y += ROW_HEIGHT, config.stage50LayTime(), defaults.stage50LayTime());
+		stage75LayTime = addLayTime("75%", y += ROW_HEIGHT, config.stage75LayTime(), defaults.stage75LayTime());
+		stage100LayTime = addLayTime("100%", y + ROW_HEIGHT, config.stage100LayTime(), defaults.stage100LayTime());
 	}
 
 	/** Shows the rows of {@code shown} and hides the others, which keep their values. */
@@ -137,8 +137,8 @@ public class LivestockCraftConfigScreen extends Screen {
 			Component.translatable("livestockcraft.config." + key + ".tooltip"), rowPage, y, value, valid);
 	}
 
-	private EditBox addLayTime(String breedKey, int y, LayTime value, LayTime defaultValue) {
-		return addField(Component.translatable("livestockcraft.config.layMinutes", Component.translatable(breedKey)),
+	private EditBox addLayTime(String stage, int y, LayTime value, LayTime defaultValue) {
+		return addField(Component.translatable("livestockcraft.config.layMinutes", stage),
 			Component.translatable("livestockcraft.config.layMinutes.tooltip", defaultValue.toString()),
 			Page.CHICKENS, y, value.toString(), LivestockCraftConfigScreen::validLayTime);
 	}
@@ -217,8 +217,8 @@ public class LivestockCraftConfigScreen extends Screen {
 				Double.parseDouble(multiplier.getValue().strip()),
 				reduceCows.getValue(),
 				new ChickenConfig(Double.parseDouble(chickenMultiplier.getValue().strip()), reduceChickens.getValue(),
-					LayTime.parse(junglefowlLayTime.getValue()), LayTime.parse(brahmaLayTime.getValue()),
-					LayTime.parse(dorkingLayTime.getValue()), LayTime.parse(sussexLayTime.getValue()))
+					LayTime.parse(stage0LayTime.getValue()), LayTime.parse(stage50LayTime.getValue()),
+					LayTime.parse(stage75LayTime.getValue()), LayTime.parse(stage100LayTime.getValue()))
 			);
 		} catch (IllegalArgumentException e) {
 			// Also covers NumberFormatException.

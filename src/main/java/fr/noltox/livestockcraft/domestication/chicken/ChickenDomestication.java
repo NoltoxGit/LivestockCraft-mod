@@ -1,16 +1,30 @@
 package fr.noltox.livestockcraft.domestication.chicken;
 
+import fr.noltox.livestockcraft.domestication.Climate;
+
 import java.util.List;
 
-/** Fixed domestication stages for chickens. They have a single line: each stage is one breed. */
+/** Fixed domestication stages for chickens. Each climate has a single line: each stage is one breed. */
 public final class ChickenDomestication {
 
 	/** A tamed junglefowl (5%) keeps its wild look until the second stage. */
 	public static final List<Integer> STAGE_THRESHOLDS = List.of(0, 25, 50, 75, 100);
-	/** Skin id (model and hen texture stem) of an adult at each stage. */
-	public static final List<String> SKIN_IDS = List.of("red_junglefowl_wild", "red_junglefowl", "brahma", "dorking", "sussex");
+	private static final List<String> TEMPERATE_SKIN_IDS =
+		List.of("red_junglefowl_wild", "red_junglefowl", "brahma", "dorking", "sussex");
+	private static final List<String> COLD_SKIN_IDS =
+		List.of("red_junglefowl_feathered_wild", "red_junglefowl_feathered", "houdan", "cochin", "faverolles");
 
 	private ChickenDomestication() {
+	}
+
+	/** Skin id (model and hen texture stem) of an adult at each stage. There is no warm line yet: it looks temperate. */
+	public static List<String> skinIds(Climate climate) {
+		return climate == Climate.COLD ? COLD_SKIN_IDS : TEMPERATE_SKIN_IDS;
+	}
+
+	/** Breed name key of an adult skin: wild and tamed Red Junglefowl are the same breed. */
+	public static String breedKey(String skinId) {
+		return "livestockcraft.breed." + skinId.replace("_wild", "");
 	}
 
 	/** Texture of the rooster of an adult skin; it shares the model of the hen. */

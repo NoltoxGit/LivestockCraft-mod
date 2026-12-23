@@ -12,6 +12,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.bovine.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.domestication.chicken.ChickenDomestication;
 import java.awt.image.BufferedImage;
@@ -125,14 +126,14 @@ class ResourceValidationTest {
 		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
 		Set<String> textures = relativeNames(ASSETS.resolve("textures/entity/chicken"), ".png");
 		Set<String> models = relativeNames(ASSETS.resolve("geo/entity/chicken"), ".geo.json");
-		List<String> skins = ChickenDomestication.SKIN_IDS;
+		List<String> skins = Stream.of(Climate.TEMPERATE, Climate.COLD).flatMap(climate -> ChickenDomestication.skinIds(climate).stream()).toList();
 		for (String skin : skins) {
 			assertTrue(models.containsAll(List.of(skin, ChickenDomestication.chickSkinId(skin))), skin);
 			assertTrue(textures.contains(ChickenDomestication.roosterTexture(skin)), skin);
 		}
-		// The wild and tamed Red Junglefowl use the entity name.
+		// The temperate Red Junglefowl, wild and tamed, uses the entity name.
 		for (String skin : skins.subList(2, skins.size())) {
-			assertTrue(english.has("livestockcraft.breed." + skin), skin);
+			assertTrue(english.has(ChickenDomestication.breedKey(skin)), skin);
 		}
 	}
 
