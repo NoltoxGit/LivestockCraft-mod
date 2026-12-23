@@ -38,7 +38,7 @@
   "item.livestockcraft.brahma_spawn_egg": "Œuf d'apparition de Brahma",
   "item.livestockcraft.dorking_spawn_egg": "Œuf d'apparition de Dorking",
   "item.livestockcraft.sussex_spawn_egg": "Œuf d'apparition de Sussex",
-  "item.livestockcraft.cattle_passport": "Passeport du bovin",
+  "item.livestockcraft.cattle_passport": "Passeport du bétail",
   "item.livestockcraft.excellence_pouch": "Sachet d'excellence",
   "item.livestockcraft.alpine_milk_bucket": "Seau de lait d'alpage",
   "item.livestockcraft.zebu_milk_bucket": "Seau de lait de zébu",
@@ -199,5 +199,5 @@
   "advancements.livestockcraft.rodeo_pro.title": "Huit secondes de gloire",
   "advancements.livestockcraft.rodeo_pro.description": "Tenir 8 secondes en rodéo, comme les pros, jusqu'à l'éjection. Descendre tout seul ne compte pas",
   "advancements.livestockcraft.rodeo_legend.title": "Ne faire qu'un avec la vache",
-  "advancements.livestockcraft.rodeo_legend.description": "Tenir 30 secondes en rodéo. À ce stade, il vous faut votre propre passeport du bovin"
+  "advancements.livestockcraft.rodeo_legend.description": "Tenir 30 secondes en rodéo. À ce stade, il vous faut votre propre passeport du bétail"
 }

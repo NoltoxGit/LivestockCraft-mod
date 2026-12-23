@@ -88,7 +88,7 @@ Les outils et les blocs se craftent, les recettes sont dans le livre de recettes
 
 | Item | À quoi ça sert |
 | ---- | -------------- |
-| **Passeport du bovin** | Clic droit sur un bovin ou un poulet pour voir sa race, son taux de domestication et son âge, plus le record de rodéo d'un bovin ou le sexe d'un poulet |
+| **Passeport du bétail** | Clic droit sur un bovin ou un poulet pour voir sa race, son taux de domestication et son âge, plus le record de rodéo d'un bovin ou le sexe d'un poulet |
 | **Sachet d'excellence** | Permet d'avoir la lignée à viande. Fait aussi grandir les veaux plus vite |
 | **Corde de rodéo** | Clic droit sur un adulte apprivoisé pour lancer un rodéo |
 | **Cruche de lait** | Stocke 8 seaux d'un même lait, et le garde quand tu la casses |
