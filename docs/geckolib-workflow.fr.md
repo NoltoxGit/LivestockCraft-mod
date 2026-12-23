@@ -74,7 +74,7 @@ Chaque stade de domestication d'un bovin apprivoisé peut avoir sa propre appare
 
 Avec l'héritage par défaut, deux parents apprivoisés à 20 % ont un veau Bos taurus à 25 %. Sa lignée
 est fixée à cette naissance. Les lignées affichent des modèles distincts à partir du stade 3.
-Les règles d'alimentation sont décrites dans les [lignées bovines tempérées](../README.fr.md#lignées-bovines-tempérées).
+Les règles d'alimentation sont décrites dans la section [Races](../README.fr.md#races).
 Chaque apparence utilise sa propre texture `_eyes_full_closed.png` quand les yeux sont fermés.
 
 Pour ajouter une race, exportez les géométries et textures de l'adulte et du veau sous l'ID de la race,

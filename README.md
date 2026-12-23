@@ -1,206 +1,145 @@
 <div align="center">
 
-<img src="src/main/resources/assets/icon.png" alt="LivestockCraft logo" width="128">
+<img src="https://raw.githubusercontent.com/NoltoxGit/LivestockCraft-mod/main/src/main/resources/assets/icon.png" alt="LivestockCraft logo" width="128">
 
 # LivestockCraft
 
-**Tame wild ancestors, breed them over generations, and watch them become the farm animals we know.**
+**Tame wild animals, breed them over generations and turn them into real farm animals!**
 
-<b>🇬🇧 English</b> •
-<a href="README.fr.md">🇫🇷 Français</a>
+🇬🇧 English • [🇫🇷 Français](https://github.com/NoltoxGit/LivestockCraft-mod/blob/main/README.fr.md)
 
-[![neoforge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg)](#neoforge)
-[![fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)](#fabric)
-[![geckolib](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/requires/geckolib_vector.svg)](https://modrinth.com/mod/geckolib)
-
-[![Minecraft 1.21.1](docs/badges/minecraft.svg)](#-installation)
-[![java21](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/built-with/java21_vector.svg)](#-building-from-source)
-[![OpenSSF Best Practices](docs/badges/openssf.svg)](https://www.bestpractices.dev/projects/17433)
-
-[![changelog](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/documentation/changelog_vector.svg)](CHANGELOG.md)
-[![discord](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg)](https://discord.gg/TtQK9rnwv3)
-
-[![Release](https://img.shields.io/github/v/release/NoltoxGit/LivestockCraft-mod?include_prereleases&sort=date&style=plastic&label=release&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/releases)
-[![build](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/build.yml?branch=main&style=plastic&label=build&logo=githubactions&logoColor=white)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/codeql.yml?branch=main&style=plastic&label=CodeQL&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/NoltoxGit/LivestockCraft-mod?style=plastic&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
+[![NeoForge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg)](https://neoforged.net/)
+[![Fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)](https://fabricmc.net/use/)
+[![GeckoLib](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/requires/geckolib_vector.svg)](https://modrinth.com/mod/geckolib)
+[![Discord](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg)](https://discord.gg/TtQK9rnwv3)
 
 </div>
 
-> [!WARNING]
-> **Beta.** Temperate, cold and warm lines all reach 100%.
-> Expect changes between versions and keep backups of your worlds.
+## 🌾 About
 
-## 🐂 About
+LivestockCraft improves animal breeding in Minecraft. Animals first spawn **wild**. You tame them, breed them,
+and with each generation they look a bit more like the farm animals of today. Depending on the biome they spawn
+in, they don't have the same look, the same breeds or the same drops.
 
-LivestockCraft is a Minecraft mod about breeding and domestication. Wild ancestors, such as
-the **aurochs**, roam the world. Tame them, breed them over several generations, and each
-domestication stage gives the animal a new model and texture, until it becomes the domestic
-animal we know: the cow.
+It stays close to vanilla: it works with redstone, hoppers and dispensers. There are also accessories to dress
+up your animals.
 
-The mod stays close to vanilla: animals behave like their vanilla cousins, breeding stays
-simple and **farm and automation friendly**, and the values that matter are configurable for
-players and modpack makers. Animals are modelled in [Blockbench](https://www.blockbench.net/)
-and animated with [GeckoLib](https://github.com/bernie-g/geckolib).
+## ❓ How it works
 
-## ✨ Features
+1. **Find** a wild animal in your world. Its look depends on the biome.
+2. **Tame it** by feeding it. It becomes passive and goes to 5% domestication.
+3. **Breed** two animals with the **same rate**: their baby gets 5% more than them.
+4. **Do it again**: at 25%, 50%, 75% and 100%, babies are born with a new breed, model and texture.
 
-**The aurochs**, the wild ancestor of cattle:
+## 🐂 Cattle
 
-- 🌍 **Spawns next to vanilla cows**, at a configurable rate.
-- **Warm line**: humped aurochs spawn in savannas, jungles, swamps, mangrove swamps, deserts and
-  badlands. Adult Red Sindhi, Sahiwal and Australian Milking Zebu cows give Zebu Milk.
-- ❄️ **Cold line**: in snowy and mountain biomes, bovines spawn as woolly aurochs, walk on powder snow
-  like goats and pass their climate on to their calves. Cold beef breeds grow a coat: shear it with
-  any shears for 1 to 3 brown wool. It grows back when they graze.
-- ⚔️ **Wild and proud**: on Normal or Hard, a wild adult charges whoever hurts it. On Easy or Peaceful,
-  and for calves and tamed bovines, it flees instead.
-- 🌾 **Tamed with wheat**: one wheat makes it passive and starts its domestication at 5%.
-- 🍼 **Breeding across generations**: by default, two tamed bovines at the same rate have a calf
-  five percentage points above them, up to 100%.
-  Wild aurochs breed with wheat seeds, tamed ones with wheat. Calves play together.
-- 🥛 **Milking** works on adult Pie Noir, Holstein and Prim'Holstein cows, and on the mixed cold cows
-  (Vosgienne, Ferrandaise, Montbéliarde), which give Alpine Milk. Use an empty bucket to collect milk, then wait for the cow's milking cooldown to expire before milking her again.
-- 🌙 **Lives a day-night cycle**: grazes (turning grass into dirt), kicks up particles when running,
-  and sleeps at night with closed eyes, rising "Z"s and breathing sounds. Bovines stop pushing each
-  other when either is asleep. Feeding wakes a sleeping bovine.
-- 🥩 **Drops** leather and meat that depends on the breed: beef from Aurochs and Bos taurus, prime beef from beef breeds,
-  tough beef from dairy breeds. Horned breeds rarely drop a **bovine horn**.
-- 🤠 **Rodeo**: ride a domesticated adult with a bull rope and press the key shown to keep your grip.
-  The defaults are **D**, **F**, **J**, **K** and **Space**. You can rebind them in the **LivestockCraft**
-  category under **Options → Controls → Key Binds**. The lower its rate, the wilder the ride. Each
-  bovine keeps its best time.
-- 🏆 **Advancements** lead from the first tamed aurochs to the six final breeds, with challenges (hold on for 30 seconds
-  in a rodeo) and a few sillier ones.
-- 🎨 **Breed-specific visuals** include updated models and textures for Pie Noir, Holstein and
-  Prim'Holstein calves. Fitted accessories sit one pixel higher on Pie Noir adults. The wild aurochs
-  spawn egg and the meat grinder have updated inventory icons.
+It all starts with the **aurochs**, the wild ancestor of the cow. It spawns in the same places as vanilla cows,
+and also in cold and warm biomes. A single **wheat** is enough to tame it. Just don't hit it: on Normal and Hard,
+a wild adult will charge you!
 
-**Items:**
+### Breeding
 
-| Item | Use |
-| ---- | --- |
-| 📘 Cattle Passport | Right-click a bovine to see it in 3D with its breed, domestication rate, age and rodeo record |
-| 🎁 Excellence Pouch | Cuts any calf's remaining growth time by about 25%, compared with about 10% for wheat. Also used to select the temperate beef line. Creative menu only |
-| 📯 Bovine Horn | Very rare drop from adult horned bovines. Use it to play one of two calls at random, with a 7-second cooldown like the vanilla goat horn |
-| 🪢 Bull Rope | Right-click a domesticated adult bovine to start a rodeo. Creative menu only for now |
-| ⚙️ Meat Grinder | 3D block that grinds tough beef one by one into beef patties. Compatible with hoppers, item pipes from other mods and comparators. Creative menu only for now |
-| ⚡ Electric Meat Grinder | Redstone-powered meat grinder that works like a hopper: throw tough beef on top (or feed it with a hopper), and it grinds twice as fast, then pushes the patties out of its front face into a container or onto the ground. The blade turns while it is powered and hurts anything standing on it (1 heart per second). Craft it from a meat grinder, a piston, redstone and iron |
-| 🥩 Raw Tough Beef | Slow-eating, low-hunger beef. Raw or cooked tough beef can be ground into patties. Dropped by dairy breeds |
-| 🍔 Beef Patty | Standard-speed beef (raw or cooked) made by grinding tough beef |
-| ✨ Prime Beef | High-grade beef (raw or cooked). Cooked prime beef matches steak nutrition, eats faster, and grants brief Regeneration. Dropped by beef breeds |
-| 🥛 Zebu Milk Bucket | Milk of warm dairy cows from 50% domestication. Compatible with milk cans and dispensers |
-| 🥛 Alpine Milk Bucket | Milk of the mixed cold cows. Drinks like vanilla milk and counts as milk for other mods (`c:buckets/milk` tag) |
-| 🪣 Milk Can | Block that stores up to 8 buckets of one kind of milk. Pour with a milk bucket, draw with an empty bucket. Comparators read how full it is. Creative menu only for now |
-| 🐮 Flower Crown, Leather Cattle Halter, Flat Nose Cattle Halter, Bull Ring, Cowbell, Cattle Blanket | Common cosmetic accessories for tamed adult bovines. Only sold by the wandering trader, for 5 emeralds |
-| 🎀 Award Rosette, Tricolor Sash, Neck Sash | Rare cosmetic accessories for tamed adult bovines. Only sold by the wandering trader, for 20 emeralds |
+Once tamed, cattle breed with **wheat**, just like cows. To get a calf, you need two bovines with the same rate,
+climate and line.
 
-## 🧬 How domestication works
+### Breeds
 
-```mermaid
-flowchart LR
-    W["Wild aurochs<br/>0%"] -- "Wheat" --> T["Tamed aurochs<br/>5%"]
-    T -- "Breed across generations" --> B["Bos taurus<br/>25%"]
-    B --> C["First breed in the line<br/>50%"]
-    C --> D["Second breed in the line<br/>75%"]
-    D --> E["Final breed in the line<br/>100%"]
-```
+At 25%, the calf is a **Bos taurus** and its line won't change anymore. You pick it:
 
-1. **Taming** makes a wild aurochs passive and gives it its tamed look.
-2. **Breeding** two tamed bovines at the **same rate** gives a calf one step higher by default.
-3. **Stages**: when the rate crosses a stage threshold, the animal gets a new model and texture,
-   closer to the final breed each time. Bovine stages start at 0%, 5%, 25%, 50%, 75%, and 100%.
+- **Beef**: give an **Excellence Pouch** to **each** parent instead of wheat.
+- **Dairy**: just give them wheat.
 
-### Temperate cattle lines
-
-With the default settings, two tamed aurochs at 20% domestication produce a Bos taurus calf at 25%.
-The calf's line is set at birth when it first reaches the Bos taurus stage. Only the food that put each
-parent into love mode counts. Give one Excellence Pouch to each parent for the beef line. Two wheat
-or a pouch and wheat give the dairy line. Dairy is also the default when there is no recorded feed.
-
-The Cattle Passport shows the line while both paths still look like Bos taurus. After selection,
-bovines breed with wheat and pass on their line when both parents are from the same line. Older
-saves keep their existing beef breeds. Older Bos taurus with no saved line join the dairy line.
-
-### Cattle lineage plan
-
-Bos taurus at 25% is the common base of every line. The planned breeds at each later threshold
-depend on climate and the type of production.
+Adults only eat pouches below 25%, so don't wait too long. After that, there are 18 breeds to unlock:
 
 | Climate | Line | 50% | 75% | 100% |
 | ------- | ---- | --- | --- | ---- |
-| Temperate | Beef | Aberdeenshire Hummlies | Angus Doddie | Black Angus |
-| Temperate | Dairy | Pie Noir | Prim'Holstein | Holstein |
-| Cold | Beef | Highland | Galloway | Shorthorn |
-| Cold | Dairy | Vosgienne (dual-purpose) | Ferrandaise | Montbéliarde (dual-purpose) |
-| Warm | Beef | Watusi | Afrikaner | N'Dama |
-| Warm | Dairy | Red Sindhi | Sahiwal | Australian Milking Zebu (AMZ) |
+| 🌿 Temperate | Beef | Aberdeenshire Hummlies | Angus Doddie | **Black Angus** |
+| 🌿 Temperate | Dairy | Pie Noir | Holstein | **Prim'Holstein** |
+| ❄️ Cold | Beef | Highland | Galloway | **Shorthorn** |
+| ❄️ Cold | Dairy | Vosgienne | Ferrandaise | **Montbéliarde** |
+| ☀️ Warm | Beef | Watusi | Afrikaner | **N'Dama** |
+| ☀️ Warm | Dairy | Red Sindhi | Sahiwal | **Australian Milking Zebu** |
 
-The original progression diagram labels the 50% temperate beef stage Buchan Humlie. The game
-calls this stage Aberdeenshire Hummlies. In the current playable dairy line, Holstein is at 75%
-and Prim'Holstein is at 100%.
+### What you can do with them
 
-## 🗺️ Roadmap
+- **Milk**: milk dairy breeds with a bucket or a dispenser. Cold ones give Alpine Milk, warm ones Zebu Milk.
+- **Meat**: beef breeds drop prime beef, dairy breeds drop tough beef to put in the meat grinder.
+- **Wool**: cold beef breeds have a coat. Shear them by hand or with a dispenser to get brown wool. It grows
+  back when they graze.
+- **Daily life**: they graze, sleep at night, take shelter when it rains, and calves play together. Cold ones
+  walk on powder snow.
+- **Herding**: hop on a horse, get behind your cattle and they move ahead of you.
+- **Rodeo**: climb on with a bull rope and press the keys shown to hold on as long as you can (you can change
+  the keys in the options). Each bovine keeps its record.
+- **Accessories**: flower crowns, bells, sashes... bought from the wandering trader.
+- **Advancements**: there are 20, from your first aurochs to the six final breeds.
 
-- [x] Wild and tamed aurochs, with calves, animations and sounds
-- [x] Domestication rate inherited at each birth, up to 100%
-- [x] Cattle Passport, natural spawns, in-game config screen
-- [x] A new look at every stage, up to the final breed (first path: Aurochs → Bos taurus → Aberdeenshire Hummlies → Angus Doddie → Black Angus)
-- [x] Temperate beef and dairy lines selected by the parents' breeding feed
-- [x] Milking for the three temperate dairy breeds
-- [x] Cold cattle lines in snowy and mountain biomes
-- [x] Warm cattle lines and Zebu Milk
-- [ ] Quality Milk, an infinite milk with a cooldown
-- [ ] More animals
+<details>
+<summary><b>Items and blocks</b></summary>
 
-Ideas and feedback are welcome on [Discord](https://discord.gg/TtQK9rnwv3).
+<br>
+
+Tools and blocks can be crafted, the recipes are in the recipe book.
+
+| Item | What it does |
+| ---- | ------------ |
+| **Cattle Passport** | Right-click a bovine to see its breed, domestication rate, age and rodeo record |
+| **Excellence Pouch** | Gets you the beef line. Also makes calves grow faster |
+| **Bull Rope** | Right-click a tamed adult to start a rodeo |
+| **Milk Can** | Stores 8 buckets of one kind of milk, and keeps it when you break it |
+| **Meat Grinder** | Turns tough beef into beef patties |
+| **Electric Meat Grinder** | Same thing, but twice as fast. Runs on redstone and pushes patties out of its front |
+| **Prime Beef** | Cooked, it feeds as much as steak, is faster to eat and gives a bit of Regeneration |
+| **Tough Beef** | Slow to eat and not very filling. Better put it in the grinder |
+| **Beef Patty** | What tough beef becomes in the grinder. More filling and faster to eat |
+| **Alpine Milk and Zebu Milk** | Same as vanilla milk. Also work for cakes and with other mods |
+| **Bovine Horn** | Rare drop from horned breeds. You can blow it, like a goat horn |
+| **Common accessories *(5 emeralds)*** | Flower Crown, Leather Cattle Halter, Flat Nose Cattle Halter, Bull Ring, Cowbell, Cattle Blanket |
+| **Rare accessories *(20 emeralds)*** | Award Rosette, Tricolor Sash, Neck Sash |
+
+</details>
 
 ## 📦 Installation
 
-| Minecraft | Loaders | Java |
-| --------- | ------- | ---- |
-| 1.21.1 | NeoForge, Fabric | 21 |
+For **Minecraft 1.21.1**. The mod must be installed on both the client and the server, with these mods:
 
-Download the jar for your loader from the [releases](https://github.com/NoltoxGit/LivestockCraft-mod/releases),
-and install it with the mods below. The game refuses to start with a clear error if a required
-mod is missing or too old.
+| Loader | Required | Optional |
+| ------ | -------- | -------- |
+| **NeoForge** 21.1.150 or newer | [GeckoLib](https://modrinth.com/mod/geckolib) 4.8 or newer | [Jade](https://modrinth.com/mod/jade), [Advanced Loot Info](https://modrinth.com/mod/advanced-loot-info) |
+| **Fabric Loader** 0.17.0 or newer | [GeckoLib](https://modrinth.com/mod/geckolib) 4.8 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.4 or newer | [Mod Menu](https://modrinth.com/mod/modmenu) (config screen), [Jade](https://modrinth.com/mod/jade), [Advanced Loot Info](https://modrinth.com/mod/advanced-loot-info) |
 
-### NeoForge
-
-| Mod | Status | Minimum version |
-| --- | ------ | --------------- |
-| [NeoForge](https://neoforged.net/) | Required | 21.1.150 |
-| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Required | 4.8 |
-
-### Fabric
-
-| Mod | Status | Minimum version |
-| --- | ------ | --------------- |
-| [Fabric Loader](https://fabricmc.net/use/) | Required | 0.17.0 |
-| [Fabric API](https://modrinth.com/mod/fabric-api) | Required | 0.116.4+1.21.1 |
-| [GeckoLib](https://modrinth.com/mod/geckolib) 4.x | Required | 4.8 |
-| [Mod Menu](https://modrinth.com/mod/modmenu) | Optional (mod list and config screen) | any |
-
-> [!NOTE]
-> GeckoLib must be a **4.x** version: GeckoLib 5 is not supported. Alpha builds up to
-> `v26.48.1-alpha` did not need it yet.
+Make sure to get GeckoLib **4.x**, version 5 doesn't work with the mod.
 
 ## ⚙️ Configuration
 
-Settings live in `config/livestockcraft.toml`, written with a comment for each option on the
-first launch. They can also be changed in game, from the mod list (Mod Menu on Fabric).
-Changes apply after restarting the game.
+You can change everything in game from the mod list (with Mod Menu on Fabric) or in
+`config/livestockcraft.toml`. Restart the game afterwards.
 
-| Option | Default | What it does |
-| ------ | ------- | ------------ |
+| Option | Default | What it changes |
+| ------ | ------- | --------------- |
 | Steps gained per birth | `1` | How many 5% steps a calf gains over its parents |
-| Bovine spawn rate | `1.0` | How often bovines spawn compared to vanilla cows (`0` = never) |
-| Fewer vanilla cows | `false` | Halves vanilla cow spawns where bovines spawn |
-| Rodeo mini-game | `true` | Lets players ride domesticated adult bovines with a bull rope |
-| Rodeo difficulty | `1.0` | Multiplier on rodeo speed and grip loss, from `0.25` (easier) to `4.0` (harder) |
-| Milking cooldown | `60` s | Time before the same dairy cow can be milked again |
+| Bovine spawn rate | `1.0` | Bovine spawns compared to vanilla cows (`0` = never) |
+| Fewer vanilla cows | `false` | Half as many vanilla cows where bovines spawn |
+| Milking cooldown | `60`s | Time to wait before milking the same cow again |
+| Rodeo mini-game | `true` | Turns the rodeo on or off |
+| Rodeo difficulty | `1.0` | From `0.25` (easier) to `4.0` (harder) |
 
-## 🛠️ Building from source
+## 💬 Help and ideas
+
+Got a question or an idea? Come over to [Discord](https://discord.gg/TtQK9rnwv3). For bugs, it's on
+[GitHub](https://github.com/NoltoxGit/LivestockCraft-mod/issues).
+
+---
+
+## 🛠️ Development
+
+[![Release](https://img.shields.io/github/v/release/NoltoxGit/LivestockCraft-mod?label=release&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/build.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/build.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/NoltoxGit/LivestockCraft-mod/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/NoltoxGit/LivestockCraft-mod/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/NoltoxGit/LivestockCraft-mod?label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/NoltoxGit/LivestockCraft-mod)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17433/badge)](https://www.bestpractices.dev/projects/17433)
+
+### Building from source
 
 ```bash
 ./gradlew build                        # build every loader
@@ -220,7 +159,7 @@ Models, animations and textures follow the Blockbench to GeckoLib workflow descr
 [docs/geckolib-workflow.md](docs/geckolib-workflow.md). To make cosmetics, see
 [docs/bovine-accessories.md](docs/bovine-accessories.md).
 
-## 🔖 Versioning and releases
+### 🔖 Versioning and releases
 
 LivestockCraft uses [CalVer](https://calver.org/) `YY.0W.MINOR`, based on the ISO week:
 `26.48.0` is the first release of week 48 of 2026, `26.48.1` the next one in the same
@@ -255,7 +194,7 @@ Publishing to Modrinth and CurseForge needs these repository settings
 
 </details>
 
-## 🤝 Contributing
+### 🤝 Contributing
 
 Questions, ideas and feedback are welcome on [Discord](https://discord.gg/TtQK9rnwv3).
 
@@ -264,7 +203,7 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for the setup,
 [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately, as described in
 [SECURITY.md](SECURITY.md).
 
-## 📄 License
+### 📄 License
 
 [MIT](LICENSE). The build setup is based on
 [rotgruengelb/stonecutter-mod-template](https://github.com/rotgruengelb/stonecutter-mod-template).
