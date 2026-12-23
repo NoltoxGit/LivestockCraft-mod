@@ -427,11 +427,11 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.save(exporter, LivestockCraft.id("cake"));
 
 			ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CATTLE_PASSPORT.get())
-				.define('B', Items.BEEF)
+				.define('M', net.minecraft.tags.ItemTags.MEAT)
 				.define('P', Items.PAPER)
-				.pattern("B")
+				.pattern("M")
 				.pattern("P")
-				.unlockedBy(getHasName(Items.BEEF), has(Items.BEEF))
+				.unlockedBy("has_meat", has(net.minecraft.tags.ItemTags.MEAT))
 				.save(exporter);
 			ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.BULL_ROPE.get())
 				.define('L', Items.LEATHER)
