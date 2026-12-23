@@ -7,15 +7,15 @@ import fr.noltox.livestockcraft.domestication.chicken.LayTime;
  *
  * @param spawnWeightMultiplier      multiplier on the spawn weight, which equals the vanilla chicken weight at 1.0
  * @param reduceVanillaChickenWeight halve the vanilla chicken weight where ours spawn
- * @param junglefowlLayTime          time between two eggs of a Red Junglefowl hen, wild or tamed
+ * @param stage0LayTime              time between two eggs of a hen below 50%, then at each later stage; same for both climates
  */
 public record ChickenConfig(
 	double spawnWeightMultiplier,
 	boolean reduceVanillaChickenWeight,
-	LayTime junglefowlLayTime,
-	LayTime brahmaLayTime,
-	LayTime dorkingLayTime,
-	LayTime sussexLayTime
+	LayTime stage0LayTime,
+	LayTime stage50LayTime,
+	LayTime stage75LayTime,
+	LayTime stage100LayTime
 ) {
 
 	/** A vanilla chicken lays every 5 to 10 minutes. */
@@ -31,10 +31,10 @@ public record ChickenConfig(
 	/** Lay time of a hen at a stage of {@code ChickenDomestication}. */
 	public LayTime layTime(int stage) {
 		return switch (stage) {
-			case 2 -> brahmaLayTime;
-			case 3 -> dorkingLayTime;
-			case 4 -> sussexLayTime;
-			default -> junglefowlLayTime;
+			case 2 -> stage50LayTime;
+			case 3 -> stage75LayTime;
+			case 4 -> stage100LayTime;
+			default -> stage0LayTime;
 		};
 	}
 

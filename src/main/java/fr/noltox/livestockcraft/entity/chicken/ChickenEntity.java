@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.entity.chicken;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.domestication.chicken.ChickenDomestication;
 import fr.noltox.livestockcraft.entity.DomesticAnimal;
@@ -8,6 +9,7 @@ import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -35,6 +37,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -47,7 +50,7 @@ import java.util.OptionalInt;
 
 /**
  * The LivestockCraft chicken. One entity type covers every breed: the wild Red Junglefowl and its domesticated forms
- * differ only by their domestication rate. The sex is drawn at birth: hens lay eggs, roosters crow at dawn.
+ * differ only by their climate and domestication rate. The sex is drawn at birth: hens lay eggs, roosters crow at dawn.
  */
 public class ChickenEntity extends DomesticAnimal {
 
@@ -231,11 +234,11 @@ public class ChickenEntity extends DomesticAnimal {
 		return stack.is(ItemTags.CHICKEN_FOOD);
 	}
 
-	/** Any two chickens at the same rate, whatever their sex, so farms need no sorting. */
+	/** Any two chickens at the same rate and climate, whatever their sex, so farms need no sorting. */
 	@Override
 	public boolean canMate(Animal otherAnimal) {
 		return otherAnimal instanceof ChickenEntity other && other.isTamed() == isTamed() && other.getRate() == getRate()
-			&& super.canMate(otherAnimal);
+			&& other.getClimate() == getClimate() && super.canMate(otherAnimal);
 	}
 
 	/**
@@ -246,6 +249,9 @@ public class ChickenEntity extends DomesticAnimal {
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
 		ChickenEntity child = ModEntities.CHICKEN.get().create(level);
+		if (child != null) {
+			child.setClimate(getClimate());
+		}
 		if (child != null && otherParent instanceof ChickenEntity other && isTamed() && other.isTamed()) {
 			child.setTamed(true);
 			child.setRate(DomesticationMath.childRate(getRate(), other.getRate(), OptionalInt.empty(),
@@ -265,22 +271,35 @@ public class ChickenEntity extends DomesticAnimal {
 		return entityData.get(DATA_ROOSTER);
 	}
 
-	/** The Red Junglefowl, wild or tamed, has the name of the entity type. */
+	/** The temperate Red Junglefowl, wild or tamed, has the name of the entity type. */
 	@Override
 	public Component getBreedName() {
 		int stage = getStage();
-		return stage < 2 ? getType().getDescription()
-			: Component.translatable("livestockcraft.breed." + ChickenDomestication.SKIN_IDS.get(stage));
+		return stage < 2 && getClimate() != Climate.COLD ? getType().getDescription()
+			: Component.translatable(ChickenDomestication.breedKey(ChickenDomestication.skinIds(getClimate()).get(stage)));
 	}
 
 	@Override
 	public ItemStack getPickResult() {
-		return new ItemStack(ModItems.CHICKEN_SPAWN_EGGS.get(getStage()).get());
+		return ModItems.chickenSpawnEggFor(getClimate(), getStage());
+	}
+
+	/** There are no warm chickens yet: one that strays into a warm biome as it spawns is temperate. */
+	@Override
+	protected Climate climateOf(Holder<Biome> biome) {
+		return super.climateOf(biome) == Climate.COLD ? Climate.COLD : Climate.TEMPERATE;
+	}
+
+	/** Cold chickens never freeze in powder snow. They also walk on it, see {@code ColdAnimalPowderSnowMixin}. */
+	@Override
+	public boolean canFreeze() {
+		return getClimate() != Climate.COLD && super.canFreeze();
 	}
 
 	/** Initial data for a creative spawn egg. The sex stays random. */
-	public static CompoundTag createSpawnEggData(int rate) {
+	public static CompoundTag createSpawnEggData(int rate, Climate climate) {
 		CompoundTag tag = new CompoundTag();
+		tag.putString(TAG_CLIMATE, climate.id());
 		tag.putString("id", LivestockCraft.id("chicken").toString());
 		tag.putBoolean(TAG_TAMED, rate > 0);
 		tag.putInt(TAG_RATE, rate);

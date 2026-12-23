@@ -1,9 +1,12 @@
 package fr.noltox.livestockcraft.entity;
 
+import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 import fr.noltox.livestockcraft.registry.ModParticles;
+import fr.noltox.livestockcraft.registry.ModTags;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -16,10 +19,14 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
@@ -27,6 +34,9 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -55,6 +65,9 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 	/** Derived from the rate on the server and synced to clients. */
 	private static final EntityDataAccessor<Integer> DATA_STAGE =
 		SynchedEntityData.defineId(DomesticAnimal.class, EntityDataSerializers.INT);
+	/** Climate id. */
+	private static final EntityDataAccessor<String> DATA_CLIMATE =
+		SynchedEntityData.defineId(DomesticAnimal.class, EntityDataSerializers.STRING);
 	/** True while the animal moves in a hurry, so clients play the run animation instead of the walk. */
 	private static final EntityDataAccessor<Boolean> DATA_RUNNING =
 		SynchedEntityData.defineId(DomesticAnimal.class, EntityDataSerializers.BOOLEAN);
@@ -65,6 +78,7 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 
 	protected static final String TAG_TAMED = "Tamed";
 	protected static final String TAG_RATE = "DomesticationRate";
+	protected static final String TAG_CLIMATE = "Climate";
 	/** Ticks left before a woken animal may sleep again, so a reload does not put it back to bed at once. */
 	private static final String TAG_AWAKE = "AwakeTicks";
 
@@ -99,6 +113,8 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 	private static final float BREATH_VOLUME = 0.3F;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+	/** {@link #DATA_CLIMATE}, resolved once when it changes. */
+	private Climate climate = Climate.TEMPERATE;
 	/** Client only: 0 when the head follows the look direction, 1 when it follows its animation only. */
 	private float headBlend;
 	private float headBlendO;
@@ -269,6 +285,7 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 		builder.define(DATA_TAMED, false);
 		builder.define(DATA_RATE, DomesticationMath.MIN_RATE);
 		builder.define(DATA_STAGE, 0);
+		builder.define(DATA_CLIMATE, Climate.TEMPERATE.id());
 		builder.define(DATA_RUNNING, false);
 		builder.define(DATA_ASLEEP, false);
 		builder.define(DATA_RESTING_IN_RAIN, false);
@@ -334,7 +351,10 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 	@Override
 	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
 		super.onSyncedDataUpdated(key);
-		if (DATA_TAMED.equals(key) || DATA_STAGE.equals(key)) {
+		if (DATA_CLIMATE.equals(key)) {
+			climate = Climate.fromSaved(entityData.get(DATA_CLIMATE));
+		}
+		if (DATA_TAMED.equals(key) || DATA_STAGE.equals(key) || DATA_CLIMATE.equals(key)) {
 			onDomesticationChanged();
 		}
 		if (level().isClientSide && (DATA_ASLEEP.equals(key) || DATA_RESTING_IN_RAIN.equals(key))) {
@@ -566,6 +586,7 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 		super.addAdditionalSaveData(tag);
 		tag.putBoolean(TAG_TAMED, isTamed());
 		tag.putInt(TAG_RATE, getRate());
+		tag.putString(TAG_CLIMATE, climate.id());
 		long awake = awakeUntil - level().getGameTime();
 		if (awake > 0) {
 			tag.putInt(TAG_AWAKE, (int) awake);
@@ -578,7 +599,51 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 		setTamed(tag.getBoolean(TAG_TAMED));
 		// Only the rate is saved. Loading it also resolves the stage.
 		setRate(tag.getInt(TAG_RATE));
+		setClimate(Climate.fromSaved(tag.getString(TAG_CLIMATE)));
 		awakeUntil = level().getGameTime() + Math.clamp(tag.getInt(TAG_AWAKE), 0, WAKE_TICKS);
+	}
+
+	// --- Climate ---
+
+	public final Climate getClimate() {
+		return climate;
+	}
+
+	public final void setClimate(Climate climate) {
+		entityData.set(DATA_CLIMATE, climate.id());
+	}
+
+	/** Climate of an animal that spawns naturally in {@code biome}. */
+	protected Climate climateOf(Holder<Biome> biome) {
+		if (biome.is(ModTags.SPAWNS_COLD_BOVINES)) {
+			return Climate.COLD;
+		}
+		return biome.is(ModTags.SPAWNS_WARM_BOVINES) ? Climate.WARM : Climate.TEMPERATE;
+	}
+
+	/** Only natural spawns take their climate from the biome. */
+	@Override
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
+		@Nullable SpawnGroupData spawnGroupData) {
+		if (spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION) {
+			setClimate(climateOf(level.getBiome(blockPosition())));
+		}
+		return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+	}
+
+	/** Spawn rules of the vanilla farm animals, plus climate-specific ground. */
+	public static boolean checkSpawnRules(EntityType<? extends Animal> type, LevelAccessor level, MobSpawnType spawnType,
+		BlockPos pos, RandomSource random) {
+		if (Animal.checkAnimalSpawnRules(type, level, spawnType, pos, random)) {
+			return true;
+		}
+		if (!isBrightEnoughToSpawn(level, pos)) {
+			return false;
+		}
+		var ground = level.getBlockState(pos.below());
+		var biome = level.getBiome(pos);
+		return (biome.is(ModTags.SPAWNS_COLD_BOVINES) && ground.is(ModTags.COLD_BOVINES_SPAWNABLE_ON))
+			|| (biome.is(ModTags.SPAWNS_WARM_BOVINES) && ground.is(ModTags.WARM_BOVINES_SPAWNABLE_ON));
 	}
 
 	// --- GeckoLib ---

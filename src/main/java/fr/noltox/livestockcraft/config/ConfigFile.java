@@ -37,16 +37,16 @@ public final class ConfigFile {
 	static final String KEY_REDUCE_VANILLA_COW_WEIGHT = "spawning.reduceVanillaCowWeight";
 	static final String KEY_CHICKEN_SPAWN_WEIGHT_MULTIPLIER = "chickens.spawnWeightMultiplier";
 	static final String KEY_REDUCE_VANILLA_CHICKEN_WEIGHT = "chickens.reduceVanillaChickenWeight";
-	static final String KEY_JUNGLEFOWL_LAY_MINUTES = "chickens.redJunglefowlLayMinutes";
-	static final String KEY_BRAHMA_LAY_MINUTES = "chickens.brahmaLayMinutes";
-	static final String KEY_DORKING_LAY_MINUTES = "chickens.dorkingLayMinutes";
-	static final String KEY_SUSSEX_LAY_MINUTES = "chickens.sussexLayMinutes";
+	static final String KEY_STAGE_0_LAY_MINUTES = "chickens.stage0LayMinutes";
+	static final String KEY_STAGE_50_LAY_MINUTES = "chickens.stage50LayMinutes";
+	static final String KEY_STAGE_75_LAY_MINUTES = "chickens.stage75LayMinutes";
+	static final String KEY_STAGE_100_LAY_MINUTES = "chickens.stage100LayMinutes";
 
 	private static final Set<String> KNOWN_KEYS = Set.of(
 		LEGACY_STAGE_THRESHOLDS, KEY_STEPS_GAINED_PER_BIRTH, KEY_RODEO_ENABLED, KEY_RODEO_DIFFICULTY,
 		KEY_MILK_COOLDOWN_SECONDS, KEY_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_COW_WEIGHT,
-		KEY_CHICKEN_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_CHICKEN_WEIGHT, KEY_JUNGLEFOWL_LAY_MINUTES,
-		KEY_BRAHMA_LAY_MINUTES, KEY_DORKING_LAY_MINUTES, KEY_SUSSEX_LAY_MINUTES
+		KEY_CHICKEN_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_CHICKEN_WEIGHT, KEY_STAGE_0_LAY_MINUTES,
+		KEY_STAGE_50_LAY_MINUTES, KEY_STAGE_75_LAY_MINUTES, KEY_STAGE_100_LAY_MINUTES
 	);
 
 	private ConfigFile() {
@@ -111,10 +111,10 @@ public final class ConfigFile {
 			reader.decimal(KEY_CHICKEN_SPAWN_WEIGHT_MULTIPLIER, defaultChickens.spawnWeightMultiplier(),
 				0, LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER),
 			reader.bool(KEY_REDUCE_VANILLA_CHICKEN_WEIGHT, defaultChickens.reduceVanillaChickenWeight()),
-			reader.layTime(KEY_JUNGLEFOWL_LAY_MINUTES, defaultChickens.junglefowlLayTime()),
-			reader.layTime(KEY_BRAHMA_LAY_MINUTES, defaultChickens.brahmaLayTime()),
-			reader.layTime(KEY_DORKING_LAY_MINUTES, defaultChickens.dorkingLayTime()),
-			reader.layTime(KEY_SUSSEX_LAY_MINUTES, defaultChickens.sussexLayTime())
+			reader.layTime(KEY_STAGE_0_LAY_MINUTES, defaultChickens.stage0LayTime()),
+			reader.layTime(KEY_STAGE_50_LAY_MINUTES, defaultChickens.stage50LayTime()),
+			reader.layTime(KEY_STAGE_75_LAY_MINUTES, defaultChickens.stage75LayTime()),
+			reader.layTime(KEY_STAGE_100_LAY_MINUTES, defaultChickens.stage100LayTime())
 		);
 		LivestockCraftConfig config = new LivestockCraftConfig(
 			domestication,
@@ -185,7 +185,8 @@ public final class ConfigFile {
 			reduceVanillaCowWeight = %s
 
 			[chickens]
-			# Red Junglefowl spawn naturally next to vanilla chickens, except in cold and warm biomes.
+			# Red Junglefowl spawn naturally next to vanilla chickens, except in warm biomes. In cold biomes,
+			# they are feathered and also spawn where vanilla chickens do not.
 
 			# How often they spawn compared to vanilla chickens. 0 = no natural spawn.
 			# Range: 0.0 to %s. Default: 1.0
@@ -196,11 +197,15 @@ public final class ConfigFile {
 
 			# Minutes between two eggs of a hen, drawn between [shortest, longest] for each egg.
 			# Only hens lay. A vanilla chicken lays every 5 to 10 minutes. Range: 1 to %d.
-			# Defaults: Red Junglefowl [10, 15], Brahma [7, 12], Dorking [5, 10], Sussex [3, 5]
-			redJunglefowlLayMinutes = %s
-			brahmaLayMinutes = %s
-			dorkingLayMinutes = %s
-			sussexLayMinutes = %s
+			# One value per domestication stage, for temperate and cold breeds alike:
+			#   stage0   = Red Junglefowl, below 50%%. Default: [10, 15]
+			#   stage50  = Brahma, Houdan. Default: [7, 12]
+			#   stage75  = Dorking, Cochin. Default: [5, 10]
+			#   stage100 = Sussex, Faverolles. Default: [3, 5]
+			stage0LayMinutes = %s
+			stage50LayMinutes = %s
+			stage75LayMinutes = %s
+			stage100LayMinutes = %s
 			""".formatted(
 			LivestockCraft.DISCORD_URL,
 			DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH,
@@ -218,10 +223,10 @@ public final class ConfigFile {
 			chickens.spawnWeightMultiplier(),
 			chickens.reduceVanillaChickenWeight(),
 			LayTime.MAX_MINUTES,
-			list(chickens.junglefowlLayTime()),
-			list(chickens.brahmaLayTime()),
-			list(chickens.dorkingLayTime()),
-			list(chickens.sussexLayTime())
+			list(chickens.stage0LayTime()),
+			list(chickens.stage50LayTime()),
+			list(chickens.stage75LayTime()),
+			list(chickens.stage100LayTime())
 		);
 	}
 

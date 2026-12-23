@@ -33,11 +33,11 @@ public final class ModTags {
 	public static final TagKey<Item> BOVINE_BODY_ACCESSORIES =
 		TagKey.create(Registries.ITEM, LivestockCraft.id("bovine_body_accessories"));
 
-	/** Biomes where bovines spawn as the cold line, and only there. */
+	/** Biomes where bovines and chickens spawn as the cold line, and only there. */
 	public static final TagKey<Biome> SPAWNS_COLD_BOVINES =
 		TagKey.create(Registries.BIOME, LivestockCraft.id("spawns_cold_bovines"));
 
-	/** Blocks a cold bovine may also spawn on in a cold biome; grass is already allowed by the vanilla rules. */
+	/** Blocks a cold bovine or chicken may also spawn on in a cold biome; grass is already allowed by the vanilla rules. */
 	public static final TagKey<Block> COLD_BOVINES_SPAWNABLE_ON =
 		TagKey.create(Registries.BLOCK, LivestockCraft.id("cold_bovines_spawnable_on"));
 

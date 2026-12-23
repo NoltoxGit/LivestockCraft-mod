@@ -3,13 +3,13 @@ package fr.noltox.livestockcraft.registry;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.config.ChickenConfig;
 import fr.noltox.livestockcraft.config.LivestockCraftConfig;
+import fr.noltox.livestockcraft.entity.DomesticAnimal;
 import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.entity.chicken.ChickenEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -45,6 +45,9 @@ public final class ModEntities {
 	/** Weight and group size of the vanilla cow in its biomes. */
 	private static final int VANILLA_COW_WEIGHT = 8;
 	private static final int VANILLA_COW_GROUP_SIZE = 4;
+	/** Same for the vanilla chicken. */
+	private static final int VANILLA_CHICKEN_WEIGHT = 10;
+	private static final int VANILLA_CHICKEN_GROUP_SIZE = 4;
 
 	private ModEntities() {
 	}
@@ -61,7 +64,7 @@ public final class ModEntities {
 		// 1. Spawn placement: WHERE a bovine may appear once the game picked it. Same rules as the vanilla
 		//    cow: standing on the ground, on a grass block, with enough light (Animal.checkAnimalSpawnRules).
 		LivestockCraft.xplat().registerSpawnPlacement(BOVINE, SpawnPlacementTypes.ON_GROUND,
-			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BovineEntity::checkBovineSpawnRules);
+			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DomesticAnimal::checkSpawnRules);
 		// 2. Biome spawn list: HOW OFTEN the game picks a bovine. Each biome holds a weighted list of
 		//    creatures; we add the bovine next to the cow in every biome that spawns cows, so modded
 		//    biomes are covered too. Used both when chunks are generated and by the periodic spawner.
@@ -76,17 +79,22 @@ public final class ModEntities {
 		}
 	}
 
-	/** The Red Junglefowl is temperate, like the plain Aurochs: next to vanilla chickens, except in cold and warm biomes. */
+	/** Red Junglefowl spawn next to vanilla chickens, except in warm biomes, and in cold biomes without them. */
 	private static void initChickens() {
 		LivestockCraft.xplat().registerAttributes(CHICKEN, Chicken::createAttributes);
 		LivestockCraft.xplat().registerSpawnPlacement(CHICKEN, SpawnPlacementTypes.ON_GROUND,
-			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules);
+			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DomesticAnimal::checkSpawnRules);
 		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.CHICKEN,
-			List.of(ModTags.SPAWNS_COLD_BOVINES, ModTags.SPAWNS_WARM_BOVINES), chicken -> {
+			List.of(ModTags.SPAWNS_WARM_BOVINES), chicken -> {
 				ChickenConfig config = LivestockCraft.config().chickens();
 				int weight = chicken.getWeight().asInt();
 				return besideVanilla(chicken, config.vanillaSpawnWeight(weight), CHICKEN.get(), config.spawnWeight(weight));
 			});
+		int extraWeight = LivestockCraft.config().chickens().spawnWeight(VANILLA_CHICKEN_WEIGHT);
+		if (extraWeight > 0) {
+			LivestockCraft.xplat().addCreatureSpawn(ModTags.SPAWNS_COLD_BOVINES, EntityType.CHICKEN,
+				() -> new SpawnerData(CHICKEN.get(), extraWeight, VANILLA_CHICKEN_GROUP_SIZE, VANILLA_CHICKEN_GROUP_SIZE));
+		}
 	}
 
 	/**

@@ -3,6 +3,7 @@ package fr.noltox.livestockcraft.domestication.chicken;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.DomesticationMath;
 
 import java.util.List;
@@ -12,12 +13,29 @@ import org.junit.jupiter.api.Test;
 class ChickenDomesticationTest {
 
 	private static String skinAt(int rate) {
-		return ChickenDomestication.SKIN_IDS.get(DomesticationMath.stageOf(rate, ChickenDomestication.STAGE_THRESHOLDS));
+		return skinAt(Climate.TEMPERATE, rate);
+	}
+
+	private static String skinAt(Climate climate, int rate) {
+		return ChickenDomestication.skinIds(climate).get(DomesticationMath.stageOf(rate, ChickenDomestication.STAGE_THRESHOLDS));
 	}
 
 	@Test
 	void everyStageHasASkin() {
-		assertEquals(ChickenDomestication.STAGE_THRESHOLDS.size(), ChickenDomestication.SKIN_IDS.size());
+		for (Climate climate : Climate.values()) {
+			assertEquals(ChickenDomestication.STAGE_THRESHOLDS.size(), ChickenDomestication.skinIds(climate).size());
+		}
+	}
+
+	@Test
+	void coldChickensHaveTheirOwnBreeds() {
+		assertEquals("red_junglefowl_feathered_wild", skinAt(Climate.COLD, 5));
+		assertEquals("red_junglefowl_feathered", skinAt(Climate.COLD, 25));
+		assertEquals("houdan", skinAt(Climate.COLD, 50));
+		assertEquals("cochin", skinAt(Climate.COLD, 75));
+		assertEquals("faverolles", skinAt(Climate.COLD, 100));
+		assertEquals("livestockcraft.breed.red_junglefowl_feathered", ChickenDomestication.breedKey(skinAt(Climate.COLD, 0)));
+		assertEquals("red_junglefowl_feathered_baby", ChickenDomestication.chickSkinId(skinAt(Climate.COLD, 0)));
 	}
 
 	@Test

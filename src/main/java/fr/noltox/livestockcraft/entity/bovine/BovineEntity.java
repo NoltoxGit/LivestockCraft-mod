@@ -41,10 +41,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -55,9 +53,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Shearable;
-import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -80,8 +76,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
@@ -124,8 +118,6 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 	/** Family id, empty when the animal has no family yet. */
 	private static final EntityDataAccessor<String> DATA_FAMILY =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.STRING);
-	private static final EntityDataAccessor<String> DATA_CLIMATE =
-		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<OptionalInt> DATA_LOCK =
 		SynchedEntityData.defineId(BovineEntity.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT);
 	private static final EntityDataAccessor<ItemStack> DATA_HEAD_ACCESSORY =
@@ -136,7 +128,6 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 	private static final String TAG_PATH = "BreedPath";
 	private static final String TAG_FAMILY = "Family";
 	private static final String TAG_EXCELLENCE_FEED = "ExcellenceBreedingFeed";
-	private static final String TAG_CLIMATE = "Climate";
 	private static final String TAG_LOCK = "LockedStage";
 	private static final String TAG_MILK_READY_AT = "MilkReadyAt";
 	private static final String TAG_ACCESSORIES = "Accessories";
@@ -301,7 +292,6 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 		super.defineSynchedData(builder);
 		builder.define(DATA_PATH, "");
 		builder.define(DATA_FAMILY, "");
-		builder.define(DATA_CLIMATE, Climate.TEMPERATE.id());
 		builder.define(DATA_LOCK, OptionalInt.empty());
 		builder.define(DATA_GRAZING, false);
 		builder.define(DATA_RODEO, false);
@@ -451,7 +441,7 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 	@Override
 	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
 		super.onSyncedDataUpdated(key);
-		if (DATA_PATH.equals(key) || DATA_CLIMATE.equals(key)) {
+		if (DATA_PATH.equals(key)) {
 			skinId = "";
 		}
 	}
@@ -828,36 +818,6 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 		super.resetLove();
 	}
 
-	/** Spawn rules of the vanilla cow, plus climate-specific ground. */
-	public static boolean checkBovineSpawnRules(EntityType<BovineEntity> type, LevelAccessor level, MobSpawnType spawnType,
-		BlockPos pos, RandomSource random) {
-		if (Animal.checkAnimalSpawnRules(type, level, spawnType, pos, random)) {
-			return true;
-		}
-		if (!isBrightEnoughToSpawn(level, pos)) {
-			return false;
-		}
-		var ground = level.getBlockState(pos.below());
-		var biome = level.getBiome(pos);
-		return (biome.is(ModTags.SPAWNS_COLD_BOVINES) && ground.is(ModTags.COLD_BOVINES_SPAWNABLE_ON))
-			|| (biome.is(ModTags.SPAWNS_WARM_BOVINES) && ground.is(ModTags.WARM_BOVINES_SPAWNABLE_ON));
-	}
-
-	/** Only natural spawns take their climate from the biome. */
-	@Override
-	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
-		@Nullable SpawnGroupData spawnGroupData) {
-		if (spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION) {
-			var biome = level.getBiome(blockPosition());
-			if (biome.is(ModTags.SPAWNS_COLD_BOVINES)) {
-				setClimate(Climate.COLD);
-			} else if (biome.is(ModTags.SPAWNS_WARM_BOVINES)) {
-				setClimate(Climate.WARM);
-			}
-		}
-		return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
-	}
-
 	/** Two bovines breed only at the same rate, climate and line once it is assigned. */
 	@Override
 	public boolean canMate(Animal otherAnimal) {
@@ -976,14 +936,6 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 		entityData.set(DATA_FAMILY, family == null ? "" : family.id());
 	}
 
-	public Climate getClimate() {
-		return Climate.fromSaved(entityData.get(DATA_CLIMATE));
-	}
-
-	public void setClimate(Climate climate) {
-		entityData.set(DATA_CLIMATE, climate.id());
-	}
-
 	/** Stage this animal is locked at, if any. */
 	public OptionalInt getLock() {
 		return entityData.get(DATA_LOCK);
@@ -1001,7 +953,6 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 		super.addAdditionalSaveData(tag);
 		getPathId().ifPresent(id -> tag.putString(TAG_PATH, id));
 		getFamily().ifPresent(family -> tag.putString(TAG_FAMILY, family.id()));
-		tag.putString(TAG_CLIMATE, getClimate().id());
 		getLock().ifPresent(stage -> tag.putInt(TAG_LOCK, stage));
 		if (milkReadyAt > level().getGameTime()) {
 			tag.putLong(TAG_MILK_READY_AT, milkReadyAt);
@@ -1065,8 +1016,6 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 		super.readAdditionalSaveData(tag);
 		setPathId(tag.contains(TAG_PATH, Tag.TAG_STRING) ? tag.getString(TAG_PATH) : null);
 		setFamily(Family.byId(tag.getString(TAG_FAMILY)).orElse(null));
-		// Read before the path migration below, which picks the line of the climate.
-		setClimate(Climate.fromSaved(tag.getString(TAG_CLIMATE)));
 		if (needsBreedPath()) {
 			// Old saves already used the beef breeds from stage 3 onward. Bos taurus is shared.
 			boolean beef = getStage() != BovineDomestication.BOS_TAURUS_STAGE;

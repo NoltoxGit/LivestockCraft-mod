@@ -79,13 +79,18 @@ public final class ModItems {
 		spawnEgg("australian_milking_zebu", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.AMZ, Climate.WARM)
 	);
 
-	/** Every chicken spawn egg, by stage of {@link ChickenDomestication}. The sex of the chicken is random. */
+	/** Every chicken spawn egg: the temperate then the cold line, each by stage of {@link ChickenDomestication}. The sex is random. */
 	public static final List<Supplier<Item>> CHICKEN_SPAWN_EGGS = List.of(
-		chickenSpawnEgg("wild_red_junglefowl", 0),
-		chickenSpawnEgg("tamed_red_junglefowl", 1),
-		chickenSpawnEgg("brahma", 2),
-		chickenSpawnEgg("dorking", 3),
-		chickenSpawnEgg("sussex", 4)
+		chickenSpawnEgg("wild_red_junglefowl", 0, Climate.TEMPERATE),
+		chickenSpawnEgg("tamed_red_junglefowl", 1, Climate.TEMPERATE),
+		chickenSpawnEgg("brahma", 2, Climate.TEMPERATE),
+		chickenSpawnEgg("dorking", 3, Climate.TEMPERATE),
+		chickenSpawnEgg("sussex", 4, Climate.TEMPERATE),
+		chickenSpawnEgg("wild_feathered_red_junglefowl", 0, Climate.COLD),
+		chickenSpawnEgg("tamed_feathered_red_junglefowl", 1, Climate.COLD),
+		chickenSpawnEgg("houdan", 2, Climate.COLD),
+		chickenSpawnEgg("cochin", 3, Climate.COLD),
+		chickenSpawnEgg("faverolles", 4, Climate.COLD)
 	);
 
 	/** Right-click a bovine or a chicken to read its passport. */
@@ -214,6 +219,12 @@ public final class ModItems {
 		return stack;
 	}
 
+	/** Returns the spawn egg matching a chicken's climate and stage. */
+	public static ItemStack chickenSpawnEggFor(Climate climate, int stage) {
+		int firstEgg = climate == Climate.COLD ? ChickenDomestication.STAGE_THRESHOLDS.size() : 0;
+		return new ItemStack(CHICKEN_SPAWN_EGGS.get(firstEgg + stage).get());
+	}
+
 	private static Supplier<Item> register(String name, Supplier<Item> factory) {
 		return LivestockCraft.xplat().register(BuiltInRegistries.ITEM, name, factory);
 	}
@@ -237,10 +248,10 @@ public final class ModItems {
 			ModEntities.BOVINE, new Item.Properties().component(DataComponents.ENTITY_DATA, spawnEggData(stage, path, climate))));
 	}
 
-	private static Supplier<Item> chickenSpawnEgg(String breed, int stage) {
+	private static Supplier<Item> chickenSpawnEgg(String breed, int stage, Climate climate) {
 		int rate = ChickenDomestication.STAGE_THRESHOLDS.get(stage);
 		return register(breed + "_spawn_egg", () -> createSpawnEgg(ModEntities.CHICKEN, new Item.Properties()
-			.component(DataComponents.ENTITY_DATA, CustomData.of(ChickenEntity.createSpawnEggData(rate)))));
+			.component(DataComponents.ENTITY_DATA, CustomData.of(ChickenEntity.createSpawnEggData(rate, climate)))));
 	}
 
 	private static CustomData spawnEggData(int stage, @Nullable BreedPath path, Climate climate) {

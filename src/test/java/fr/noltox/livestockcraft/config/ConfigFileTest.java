@@ -143,10 +143,10 @@ class ConfigFileTest {
 			[chickens]
 			spawnWeightMultiplier = 0.5
 			reduceVanillaChickenWeight = false
-			redJunglefowlLayMinutes = [15, 10]
-			brahmaLayMinutes = 7
-			dorkingLayMinutes = [6, 8]
-			sussexLayMinutes = [0, 5]
+			stage0LayMinutes = [15, 10]
+			stage50LayMinutes = 7
+			stage75LayMinutes = [6, 8]
+			stage100LayMinutes = [0, 5]
 			""");
 
 		ConfigFile.Result result = ConfigFile.load(dir);
@@ -157,10 +157,10 @@ class ConfigFileTest {
 		assertEquals(1.5, config.bovineSpawnWeightMultiplier());
 		assertFalse(config.reduceVanillaCowWeight());
 		assertEquals(0.5, config.chickens().spawnWeightMultiplier());
-		assertEquals(new LayTime(10, 15), config.chickens().junglefowlLayTime());
-		assertEquals(new LayTime(7, 12), config.chickens().brahmaLayTime());
-		assertEquals(new LayTime(6, 8), config.chickens().dorkingLayTime());
-		assertEquals(new LayTime(3, 5), config.chickens().sussexLayTime());
+		assertEquals(new LayTime(10, 15), config.chickens().stage0LayTime());
+		assertEquals(new LayTime(7, 12), config.chickens().stage50LayTime());
+		assertEquals(new LayTime(6, 8), config.chickens().stage75LayTime());
+		assertEquals(new LayTime(3, 5), config.chickens().stage100LayTime());
 		assertEquals(6, result.warnings().size());
 		assertTrue(result.written());
 		assertEquals(config, ConfigFile.read(Files.readString(file)).config());
