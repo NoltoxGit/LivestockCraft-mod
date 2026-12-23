@@ -197,6 +197,13 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 			exclude(excluded)
 			// Placeholders that keep empty asset folders in git; never ship them.
 			exclude("**/.gitkeep")
+			// Smaller jar: drop the whitespace outside strings. The sources stay readable, and numbers and key order are untouched.
+			doLast {
+				val stringOrSpace = Regex(""""[^"\\]*+(?:\\.[^"\\]*+)*+"|\s+""")
+				(this as ProcessResources).destinationDir.walk().filter { it.extension == "json" }.forEach { file ->
+					file.writeText(file.readText().replace(stringOrSpace) { it.value.takeIf { token -> token[0] == '"' }.orEmpty() })
+				}
+			}
 		}
 	}
 
