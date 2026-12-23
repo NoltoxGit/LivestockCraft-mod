@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/NoltoxGit/LivestockCraft-mod/main/src/main/resources/assets/icon.png" alt="LivestockCraft logo" width="128">
+<img src="https://raw.githubusercontent.com/NoltoxGit/LivestockCraft-mod/main/docs/logo.gif" alt="LivestockCraft logo" width="128">
 
 # LivestockCraft
 
