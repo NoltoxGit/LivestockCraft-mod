@@ -556,6 +556,8 @@ class ResourceValidationTest {
 			JsonObject recipe = jsonObject(recipes.resolve(item + ".json"));
 			assertEquals("livestockcraft:" + item, recipe.getAsJsonObject("result").get("id").getAsString());
 		}
+		JsonObject passport = jsonObject(recipes.resolve("cattle_passport.json"));
+		assertEquals("minecraft:meat", passport.getAsJsonObject("key").getAsJsonObject("M").get("tag").getAsString());
 		JsonObject pouch = jsonObject(recipes.resolve("excellence_pouch.json"));
 		assertEquals(4, pouch.getAsJsonObject("result").get("count").getAsInt());
 		JsonObject grinder = jsonObject(recipes.resolve("meat_grinder.json"));

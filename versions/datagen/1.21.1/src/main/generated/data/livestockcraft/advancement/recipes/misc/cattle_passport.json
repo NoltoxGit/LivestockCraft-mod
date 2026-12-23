@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_beef": {
+    "has_meat": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:beef"
+            "items": "#minecraft:meat"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_beef"
+      "has_meat"
     ]
   ],
   "rewards": {
