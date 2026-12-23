@@ -54,6 +54,8 @@ class ResourceValidationTest {
 	private static final Path GENERATED_ASSETS = GENERATED.resolve("assets").resolve(NAMESPACE);
 	/** Suffix of the rooster texture of a chicken model, next to the hen's. */
 	private static final String ROOSTER = "_rooster";
+	/** Named Livestock Passport since it covers chickens. It keeps its released id: a new one would delete it from saves. */
+	private static final String PASSPORT_KEY = "item." + NAMESPACE + ".cattle_passport";
 
 	private static Path folder(String property) {
 		String value = Objects.requireNonNull(System.getProperty(property),
@@ -229,7 +231,7 @@ class ResourceValidationTest {
 			if (key.startsWith("item." + NAMESPACE + ".") || key.startsWith("block." + NAMESPACE + ".")) {
 				String expected = Normalizer.normalize(entry.getValue().getAsString(), Normalizer.Form.NFD)
 					.replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceFirst("^raw_", "");
-				if (!key.endsWith("." + expected)) {
+				if (!key.endsWith("." + expected) && !PASSPORT_KEY.equals(key)) {
 					errors.add(key + " should be named " + expected);
 				}
 			}

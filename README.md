@@ -83,7 +83,7 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 
 | Item | What it does |
 | ---- | ------------ |
-| **Cattle Passport** | Right-click a bovine or a chicken to see its breed, domestication rate and age, plus the rodeo record of a bovine or the sex of a chicken |
+| **Livestock Passport** | Right-click a bovine or a chicken to see its breed, domestication rate and age, plus the rodeo record of a bovine or the sex of a chicken |
 | **Excellence Pouch** | Gets you the beef line. Also makes calves grow faster |
 | **Bull Rope** | Right-click a tamed adult to start a rodeo |
 | **Milk Can** | Stores 8 buckets of one kind of milk, and keeps it when you break it |
