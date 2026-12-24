@@ -83,7 +83,7 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 
 | Item | What it does |
 | ---- | ------------ |
-| **Livestock Passport** | Right-click a bovine or a chicken to see its breed, domestication rate and age, plus the rodeo record of a bovine or the sex of a chicken |
+| **Livestock Passport** | Right-click a bovine or a chicken to see its breed, domestication rate, age, and its rodeo record or sex |
 | **Excellence Pouch** | Gets you the beef line. Also makes calves grow faster |
 | **Bull Rope** | Right-click a tamed adult to start a rodeo |
 | **Milk Can** | Stores 8 buckets of one kind of milk, and keeps it when you break it |
@@ -101,18 +101,19 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 
 ## 🐔 Chickens
 
-It all starts with the **Red Junglefowl**, the wild ancestor of the chicken. It spawns next to vanilla chickens
-in temperate biomes. In the biomes of the cold bovines it is a **Feathered Red Junglefowl**, and in those of the
-warm ones a **Naked Neck Red Junglefowl**. Feed it any **seed** to tame it. Hit it, and it runs away!
+It all starts with the **Red Junglefowl**, the wild ancestor of the chicken. It spawns in the same places as
+vanilla chickens, and also in cold and warm biomes. A single **seed** is enough to tame it. This one won't charge
+you: hit it and it runs away.
 
 ### Breeding
 
-Tamed chickens breed with **seeds** (any vanilla chicken food). Sex is random at birth and changes the look:
-only hens lay eggs, and any two chickens of the same climate and rate can breed.
+Once tamed, chickens breed with **seeds**, just like vanilla ones. To get a chick, you need two chickens with the
+same rate and climate. Hens and roosters both work, and the sex of the chick is random.
 
 ### Breeds
 
-After the tamed look at 25%, there are 3 breeds per climate to unlock:
+No line to pick here, there is only one per climate. At 25%, the Red Junglefowl loses its red eyes. After that,
+there are 9 breeds to unlock:
 
 | Climate | 50% | 75% | 100% |
 | ------- | --- | --- | ---- |
@@ -122,14 +123,12 @@ After the tamed look at 25%, there are 3 breeds per climate to unlock:
 
 ### What you can do with them
 
-- **Eggs**: better layers at each stage — one egg every 10–15 minutes for a Red Junglefowl, 7–12 from 50%,
-  5–10 from 75% and 3–5 at 100%, whatever the climate. They are vanilla eggs: a thrown one hatches a vanilla
-  chicken.
-- **Roosters**: they crow at dawn, one at a time (a rooster stays silent if another within 16 blocks already
-  crowed). Music notes rise above the one that crows.
-- **Daily life**: they peck at the ground, glide down, sleep at night and look for shelter from the rain. Cold
-  ones walk on powder snow and never freeze in it. Chicks inherit the climate of their parents. All drop the
-  same meat and feathers as vanilla chickens.
+- **Eggs**: hens lay faster at each stage, from one egg every 10 to 15 minutes down to 3 to 5 at 100%. When
+  thrown, they hatch vanilla chickens.
+- **Meat**: they drop the same meat and feathers as vanilla chickens.
+- **Crowing**: at dawn, one rooster crows for all the others around.
+- **Daily life**: they peck at the ground, sleep at night and take shelter when it rains. Cold ones walk on
+  powder snow and never freeze in it.
 
 ## 📦 Installation
 
@@ -157,7 +156,7 @@ You can change everything in game from the mod list (with Mod Menu on Fabric) or
 | Rodeo difficulty | `1.0` | From `0.25` (easier) to `4.0` (harder) |
 | Chicken spawn rate | `1.0` | Red Junglefowl spawns compared to vanilla chickens (`0` = never) |
 | Fewer vanilla chickens | `false` | Half as many vanilla chickens where Red Junglefowl spawn |
-| Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, at 0%, 50%, 75% and 100% domestication |
+| Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, at 0%, 50%, 75% and 100% |
 
 ## 💬 Help and ideas
 
