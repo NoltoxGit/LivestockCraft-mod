@@ -86,13 +86,11 @@ public class FabricPlatform implements Platform {
 	// Entity types and resource keys are registry singletons: identity is the intended comparison.
 	@Override
 	@SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
-	public void replaceCreatureSpawns(EntityType<?> anchor, List<TagKey<Biome>> excludedBiomes,
-		Function<SpawnerData, List<SpawnerData>> replacement) {
+	public void replaceCreatureSpawns(EntityType<?> anchor, Function<SpawnerData, List<SpawnerData>> replacement) {
 		// Fabric API applies this to every biome when the world loads. REPLACEMENTS runs after the ADDITIONS and
 		// REMOVALS phases, so a mod that removes cows from a biome also keeps bovines out of it.
 		BiomeModifications.create(LivestockCraft.id(BuiltInRegistries.ENTITY_TYPE.getKey(anchor).getPath() + "_spawns"))
-			.add(ModificationPhase.REPLACEMENTS, BiomeSelectors.spawnsOneOf(anchor).and(
-				biome -> excludedBiomes.stream().noneMatch(biome::hasTag)), (selection, context) -> {
+			.add(ModificationPhase.REPLACEMENTS, BiomeSelectors.spawnsOneOf(anchor), (selection, context) -> {
 				// Read the anchor's entries (weight and group size) before removing them...
 				List<SpawnerData> anchors = selection.getBiome().getMobSettings().getMobs(MobCategory.CREATURE).unwrap()
 					.stream().filter(entry -> entry.type == anchor).toList();

@@ -13,6 +13,7 @@ public class ChickenModel extends DomesticAnimalModel<ChickenEntity> {
 
 	private final Looks temperate = looks(Climate.TEMPERATE);
 	private final Looks cold = looks(Climate.COLD);
+	private final Looks warm = looks(Climate.WARM);
 
 	/** Looks of a climate, by stage. */
 	private record Looks(List<Look> hens, List<Look> roosters, List<Look> chicks) {
@@ -33,7 +34,11 @@ public class ChickenModel extends DomesticAnimalModel<ChickenEntity> {
 
 	@Override
 	protected Look lookOf(ChickenEntity animatable) {
-		Looks looks = animatable.getClimate() == Climate.COLD ? cold : temperate;
+		Looks looks = switch (animatable.getClimate()) {
+			case TEMPERATE -> temperate;
+			case COLD -> cold;
+			case WARM -> warm;
+		};
 		List<Look> byStage = animatable.isBaby() ? looks.chicks() : animatable.isRooster() ? looks.roosters() : looks.hens();
 		return byStage.get(animatable.getStage());
 	}

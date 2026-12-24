@@ -52,6 +52,15 @@ class ChickenDomesticationTest {
 	}
 
 	@Test
+	void warmChickensHaveTheirOwnBreeds() {
+		assertEquals("red_junglefowl_naked_neck_wild", skinAt(Climate.WARM, 5));
+		assertEquals("red_junglefowl_naked_neck", skinAt(Climate.WARM, 25));
+		assertEquals("naked_neck", skinAt(Climate.WARM, 50));
+		assertEquals("malay_game", skinAt(Climate.WARM, 75));
+		assertEquals("leghorn", skinAt(Climate.WARM, 100));
+	}
+
+	@Test
 	void wildAndTamedJunglefowlShareTheirChick() {
 		assertEquals("red_junglefowl_baby", ChickenDomestication.chickSkinId("red_junglefowl_wild"));
 		assertEquals("red_junglefowl_baby", ChickenDomestication.chickSkinId("red_junglefowl"));

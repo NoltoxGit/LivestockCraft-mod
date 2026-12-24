@@ -79,7 +79,7 @@ public final class ModItems {
 		spawnEgg("australian_milking_zebu", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.AMZ, Climate.WARM)
 	);
 
-	/** Every chicken spawn egg: the temperate then the cold line, each by stage of {@link ChickenDomestication}. The sex is random. */
+	/** Every chicken spawn egg: the temperate, cold then warm line, each by stage of {@link ChickenDomestication}. The sex is random. */
 	public static final List<Supplier<Item>> CHICKEN_SPAWN_EGGS = List.of(
 		chickenSpawnEgg("wild_red_junglefowl", 0, Climate.TEMPERATE),
 		chickenSpawnEgg("tamed_red_junglefowl", 1, Climate.TEMPERATE),
@@ -90,7 +90,12 @@ public final class ModItems {
 		chickenSpawnEgg("tamed_feathered_red_junglefowl", 1, Climate.COLD),
 		chickenSpawnEgg("houdan", 2, Climate.COLD),
 		chickenSpawnEgg("cochin", 3, Climate.COLD),
-		chickenSpawnEgg("faverolles", 4, Climate.COLD)
+		chickenSpawnEgg("faverolles", 4, Climate.COLD),
+		chickenSpawnEgg("wild_naked_neck_red_junglefowl", 0, Climate.WARM),
+		chickenSpawnEgg("tamed_naked_neck_red_junglefowl", 1, Climate.WARM),
+		chickenSpawnEgg("transylvanian_naked_neck", 2, Climate.WARM),
+		chickenSpawnEgg("malay_game", 3, Climate.WARM),
+		chickenSpawnEgg("leghorn", 4, Climate.WARM)
 	);
 
 	/** Right-click a bovine or a chicken to read its passport. */
@@ -221,8 +226,12 @@ public final class ModItems {
 
 	/** Returns the spawn egg matching a chicken's climate and stage. */
 	public static ItemStack chickenSpawnEggFor(Climate climate, int stage) {
-		int firstEgg = climate == Climate.COLD ? ChickenDomestication.STAGE_THRESHOLDS.size() : 0;
-		return new ItemStack(CHICKEN_SPAWN_EGGS.get(firstEgg + stage).get());
+		int line = switch (climate) {
+			case TEMPERATE -> 0;
+			case COLD -> 1;
+			case WARM -> 2;
+		};
+		return new ItemStack(CHICKEN_SPAWN_EGGS.get(line * ChickenDomestication.STAGE_THRESHOLDS.size() + stage).get());
 	}
 
 	private static Supplier<Item> register(String name, Supplier<Item> factory) {
