@@ -14,10 +14,10 @@ All paths are under `src/main/resources/assets/livestockcraft/`:
 | ------ | ------- | --------- |
 | `geo/entity/bovine/` | Models | `<name>.geo.json`, `<name>_baby.geo.json` for a calf |
 | `animations/entity/bovine/` | Shared animations | `bovine_adult.animation.json` (adults), `bovine_baby.animation.json` (calves) |
-| `textures/entity/bovine/` | Textures | `<name>.png`, `<name>_eyes_full_closed.png` |
+| `textures/entity/bovine/` | Textures | `<name>.png`, and the eyelids of each one in `eyelids.json` |
 
-Use the same lowercase `snake_case` name for the model and its textures, e.g. `aurochs.geo.json`,
-`aurochs.png` and `aurochs_eyes_full_closed.png`.
+Use the same lowercase `snake_case` name for the model and its texture, e.g. `aurochs.geo.json` and
+`aurochs.png`. No closed-eye PNG is needed: `eyelids.json` lists the pixels to repaint and their color.
 
 The two animation files are the single source of truth for bovine animations: every adult model
 uses `bovine_adult.animation.json`, every calf model `bovine_baby.animation.json`. Edit them only to add
@@ -74,7 +74,7 @@ the synced stage and breed path. `BovineDomestication` defines the thresholds at
 With the default inheritance, two tamed parents at 20% have a Bos taurus calf at 25%. Its breed path
 is assigned at that birth, and the paths get distinct models from stage 3 onward.
 [Breeds](../README.md#breeds) describes the feeding rules.
-Each bovine look uses its own `_eyes_full_closed.png` texture while its eyes are closed.
+While its eyes are closed, each look is repainted with its entry of `eyelids.json`.
 
 To add another breed, export its adult and calf geometry and textures under its breed ID, then add
 each look to the stage lists for its path in `BovineModel`. The animations need no change.
@@ -84,6 +84,16 @@ each look to the stage lists for its path in `BovineModel`. The animations need 
 charge). `bovine_baby.animation.json` has the same animations except `misc.rodeo` and `attack.strike`: calves are
 never ridden and never charge.
 The `head` bone also follows the look direction in code.
+
+## Chickens
+
+Every species has its own folder in `geo/entity/`, `animations/entity/` and `textures/entity/`, and a root bone
+with the name of that folder. Chickens use `chicken/` and follow the rules above, with these differences:
+
+- `ChickenDomestication` lists one skin per stage of each climate, at 0%, 25%, 50%, 75% and 100%.
+- `<name>.png` is the hen and `<name>_rooster.png` the rooster, on the same `<name>.geo.json` model.
+- Chicks use the `_baby` suffix and look the same for both sexes.
+- `chicken_adult.animation.json` also has `misc.pecking` and `misc.crow`. The wings flap in code while falling.
 
 ## Bovine accessories
 

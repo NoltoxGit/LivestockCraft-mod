@@ -10,19 +10,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /**
- * Closed-eye texture of a bovine: its open-eye texture with the eyelid pixels of {@code eyelids.json} painted on, so
- * no second PNG is needed per skin. Reloaded with the resources, so resource packs can change both files.
+ * Closed-eye texture of an animal: its open-eye texture with the eyelid pixels of its species' {@code eyelids.json}
+ * painted on, so no second PNG is needed per skin. Reloaded with the resources, so resource packs can change both files.
  */
 public class EyelidTexture extends SimpleTexture {
 
 	/** Eyelids by texture name: {@code {"aurochs": {"#46342F": [[57, 8], [62, 8]]}}}. */
-	static final ResourceLocation EYELIDS = LivestockCraft.id("textures/entity/bovine/eyelids.json");
-
+	private final ResourceLocation eyelids;
 	private final String name;
 
-	/** @param name texture name in {@code textures/entity/bovine/}, without extension, e.g. {@code aurochs_baby} */
-	public EyelidTexture(ResourceLocation openEyes, String name) {
+	/**
+	 * @param species folder in {@code textures/entity/}, e.g. {@code bovine}
+	 * @param name    texture name in that folder, without extension, e.g. {@code aurochs_baby}
+	 */
+	public EyelidTexture(ResourceLocation openEyes, String species, String name) {
 		super(openEyes);
+		this.eyelids = LivestockCraft.id("textures/entity/" + species + "/eyelids.json");
 		this.name = name;
 	}
 
@@ -31,7 +34,7 @@ public class EyelidTexture extends SimpleTexture {
 	@SuppressWarnings({"PMD.CloseResource", "PMD.AvoidCatchingGenericException"})
 	protected TextureImage getTextureImage(ResourceManager resourceManager) {
 		TextureImage texture = super.getTextureImage(resourceManager);
-		try (Reader reader = resourceManager.openAsReader(EYELIDS)) {
+		try (Reader reader = resourceManager.openAsReader(eyelids)) {
 			NativeImage image = texture.getImage();
 			for (int[] pixel : Eyelids.pixels(JsonParser.parseReader(reader).getAsJsonObject(), name)) {
 				if (pixel[0] < image.getWidth() && pixel[1] < image.getHeight()) {
@@ -40,7 +43,7 @@ public class EyelidTexture extends SimpleTexture {
 			}
 		} catch (IOException | RuntimeException e) {
 			// The open eyes stay: better than the missing texture.
-			LivestockCraft.LOGGER.warn("Could not paint the eyelids of {} from {}", name, EYELIDS, e);
+			LivestockCraft.LOGGER.warn("Could not paint the eyelids of {} from {}", name, eyelids, e);
 		}
 		return texture;
 	}

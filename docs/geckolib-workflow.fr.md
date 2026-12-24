@@ -14,10 +14,10 @@ Tous les chemins partent de `src/main/resources/assets/livestockcraft/` :
 | ------- | ------- | -------------- |
 | `geo/entity/bovine/` | Modèles | `<name>.geo.json`, `<name>_baby.geo.json` pour un veau |
 | `animations/entity/bovine/` | Animations partagées | `bovine_adult.animation.json` (adultes), `bovine_baby.animation.json` (veaux) |
-| `textures/entity/bovine/` | Textures | `<name>.png`, `<name>_eyes_full_closed.png` |
+| `textures/entity/bovine/` | Textures | `<name>.png`, et les paupières de chacune dans `eyelids.json` |
 
-Utilisez le même nom en `snake_case` minuscule pour le modèle et ses textures, par ex.
-`aurochs.geo.json`, `aurochs.png` et `aurochs_eyes_full_closed.png`.
+Utilisez le même nom en `snake_case` minuscule pour le modèle et sa texture, par ex.
+`aurochs.geo.json` et `aurochs.png`. Pas de PNG aux yeux fermés : `eyelids.json` liste les pixels à repeindre et leur couleur.
 
 Les deux fichiers d'animation sont la seule source de vérité pour les animations des bovins : chaque
 modèle adulte utilise `bovine_adult.animation.json`, chaque modèle de veau `bovine_baby.animation.json`.
@@ -75,7 +75,7 @@ Chaque stade de domestication d'un bovin apprivoisé peut avoir sa propre appare
 Avec l'héritage par défaut, deux parents apprivoisés à 20 % ont un veau Bos taurus à 25 %. Sa lignée
 est fixée à cette naissance. Les lignées affichent des modèles distincts à partir du stade 3.
 Les règles d'alimentation sont décrites dans la section [Races](../README.fr.md#races).
-Chaque apparence utilise sa propre texture `_eyes_full_closed.png` quand les yeux sont fermés.
+Quand les yeux sont fermés, chaque apparence est repeinte avec son entrée de `eyelids.json`.
 
 Pour ajouter une race, exportez les géométries et textures de l'adulte et du veau sous l'ID de la race,
 puis ajoutez les apparences aux listes de stades de la lignée dans `BovineModel`. Les animations ne
@@ -86,6 +86,16 @@ changent pas.
 `attack.strike` (seuls les adultes sauvages chargent). `bovine_baby.animation.json` contient les mêmes
 animations sauf `misc.rodeo` et `attack.strike` : les veaux ne sont jamais montés et ne chargent jamais.
 Le bone `head` suit aussi la direction du regard, géré dans le code.
+
+## Poulets
+
+Chaque espèce a son dossier dans `geo/entity/`, `animations/entity/` et `textures/entity/`, et un root bone du nom
+de ce dossier. Les poulets utilisent `chicken/` et suivent les règles ci-dessus, avec ces différences :
+
+- `ChickenDomestication` liste une apparence par stade de chaque climat, à 0 %, 25 %, 50 %, 75 % et 100 %.
+- `<name>.png` est la poule et `<name>_rooster.png` le coq, sur le même modèle `<name>.geo.json`.
+- Les poussins ont le suffixe `_baby` et la même apparence pour les deux sexes.
+- `chicken_adult.animation.json` a aussi `misc.pecking` et `misc.crow`. Les ailes battent par code pendant la chute.
 
 ## Accessoires pour bovins
 

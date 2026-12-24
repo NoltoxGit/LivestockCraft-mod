@@ -8,13 +8,13 @@ import fr.noltox.livestockcraft.block.ElectricMeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MilkCanBlock;
 import fr.noltox.livestockcraft.block.MilkCanContents;
 import fr.noltox.livestockcraft.block.MilkType;
-import fr.noltox.livestockcraft.domestication.BovineDomestication;
-import fr.noltox.livestockcraft.domestication.BreedPath;
-import fr.noltox.livestockcraft.domestication.BuiltinPathRegistry;
+import fr.noltox.livestockcraft.domestication.bovine.BovineDomestication;
+import fr.noltox.livestockcraft.domestication.bovine.BreedPath;
+import fr.noltox.livestockcraft.domestication.bovine.BuiltinPathRegistry;
 import fr.noltox.livestockcraft.domestication.Climate;
-import fr.noltox.livestockcraft.domestication.Family;
-import fr.noltox.livestockcraft.entity.BovineBreedCondition;
-import fr.noltox.livestockcraft.entity.RodeoRideTrigger;
+import fr.noltox.livestockcraft.domestication.bovine.Family;
+import fr.noltox.livestockcraft.entity.bovine.BovineBreedCondition;
+import fr.noltox.livestockcraft.entity.bovine.RodeoRideTrigger;
 import fr.noltox.livestockcraft.recipe.GrindingRecipe;
 import fr.noltox.livestockcraft.registry.ModBlocks;
 import fr.noltox.livestockcraft.registry.ModCriteria;
@@ -130,6 +130,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		pack.addProvider(ItemTags::new);
 		pack.addProvider(BlockTags::new);
 		pack.addProvider(BiomeTags::new);
+		pack.addProvider(EntityTypeTags::new);
 		pack.addProvider(EntityLoot::new);
 		pack.addProvider(ShearingLoot::new);
 		pack.addProvider(BlockLoot::new);
@@ -191,6 +192,19 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			getOrCreateTagBuilder(ModTags.WARM_BOVINES_SPAWNABLE_ON)
 				.add(Blocks.SAND, Blocks.RED_SAND, Blocks.MUD)
 				.forceAddTag(net.minecraft.tags.BlockTags.TERRACOTTA);
+		}
+	}
+
+	private static class EntityTypeTags extends FabricTagProvider.EntityTypeTagProvider {
+
+		EntityTypeTags(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+			super(output, registries);
+		}
+
+		/** Like the vanilla chicken, ours glides down. */
+		@Override
+		protected void addTags(HolderLookup.Provider registries) {
+			getOrCreateTagBuilder(net.minecraft.tags.EntityTypeTags.FALL_DAMAGE_IMMUNE).add(ModEntities.CHICKEN.get());
 		}
 	}
 
@@ -291,6 +305,11 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 					.when(BovineBreedCondition.breeds(horned))
 					.when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
 						lookup, HORN_CHANCE, HORN_LOOTING_BONUS)))));
+			// Same as the vanilla chicken, for every breed.
+			output.accept(ModEntities.CHICKEN.get().getDefaultLootTable(), LootTable.lootTable()
+				.withPool(pool(drop(lookup, Items.FEATHER, 0, 2)))
+				.withPool(pool(drop(lookup, Items.CHICKEN, 1, 1)
+					.apply(SmeltItemFunction.smelted().when(shouldSmeltLoot(lookup))))));
 		}
 
 		/** {@code item} for the bovines showing one of {@code skins}, cooked like vanilla beef. */
@@ -408,11 +427,11 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.save(exporter, LivestockCraft.id("cake"));
 
 			ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CATTLE_PASSPORT.get())
-				.define('B', Items.BEEF)
+				.define('M', net.minecraft.tags.ItemTags.MEAT)
 				.define('P', Items.PAPER)
-				.pattern("B")
+				.pattern("M")
 				.pattern("P")
-				.unlockedBy(getHasName(Items.BEEF), has(Items.BEEF))
+				.unlockedBy("has_meat", has(net.minecraft.tags.ItemTags.MEAT))
 				.save(exporter);
 			ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.BULL_ROPE.get())
 				.define('L', Items.LEATHER)
@@ -522,6 +541,9 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		@Override
 		public void generateItemModels(ItemModelGenerators generator) {
 			for (Supplier<Item> egg : ModItems.BOVINE_SPAWN_EGGS) {
+				flatItem(generator, egg.get(), "spawn_egg/" + BuiltInRegistries.ITEM.getKey(egg.get()).getPath());
+			}
+			for (Supplier<Item> egg : ModItems.CHICKEN_SPAWN_EGGS) {
 				flatItem(generator, egg.get(), "spawn_egg/" + BuiltInRegistries.ITEM.getKey(egg.get()).getPath());
 			}
 			flatItem(generator, ModItems.CATTLE_PASSPORT.get(), "bovine/cattle_passport");

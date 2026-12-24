@@ -52,12 +52,14 @@ The project is based on the *Stonecutter Mod Template*. Key facts:
 - **CI:** `build.yml` and `release.yml` (GitHub Actions). Keep them loader/version agnostic.
 - **Datagen:** infrastructure kept for 1.21.1 (loot tables, tags, spawns...). Prefer datagen over hand-written JSON.
 
-Planned packages (create them only when needed):
+Packages. `domestication/`, `entity/` and `client/render/` hold what every species shares, with one subpackage per
+species (`bovine/`, `chicken/`). A new species gets its own subpackages and extends `DomesticAnimal` and
+`DomesticAnimalModel`; move code up only once two species need it.
 
 ```text
 domestication/   rates, tiers, inheritance logic (pure logic, loader-agnostic)
-entity/          entity types, attributes, goals
-client/render/   GeckoLib renderers and models
+entity/          DomesticAnimal and shared goals; <species>/ entity type, goals
+client/render/   shared GeckoLib model and eyelids; <species>/ and block/ renderers and models
 config/          configuration
 registry/        registration helpers
 ```

@@ -88,7 +88,7 @@ Les outils et les blocs se craftent, les recettes sont dans le livre de recettes
 
 | Item | À quoi ça sert |
 | ---- | -------------- |
-| **Passeport du bovin** | Clic droit sur un bovin pour voir sa race, son taux de domestication, son âge et son record de rodéo |
+| **Passeport du bétail** | Clic droit sur un bovin ou un poulet pour voir sa race, son taux de domestication, son âge, et son record de rodéo ou son sexe |
 | **Sachet d'excellence** | Permet d'avoir la lignée à viande. Fait aussi grandir les veaux plus vite |
 | **Corde de rodéo** | Clic droit sur un adulte apprivoisé pour lancer un rodéo |
 | **Cruche de lait** | Stocke 8 seaux d'un même lait, et le garde quand tu la casses |
@@ -103,6 +103,38 @@ Les outils et les blocs se craftent, les recettes sont dans le livre de recettes
 | **Accessoires rares *(20 émeraudes)*** | Flot de concours, Écharpe tricolore, Écharpe en V |
 
 </details>
+
+## 🐔 Poulets
+
+Tout commence avec le **coq doré**, l'ancêtre sauvage du poulet. Il spawn aux mêmes endroits que les poulets
+vanilla, et aussi dans les biomes froids et chauds. Une seule **graine** suffit pour l'apprivoiser. Lui ne te
+fonce pas dessus : si tu le tapes, il s'enfuit.
+
+### Reproduction
+
+Une fois apprivoisés, les poulets se reproduisent avec des **graines**, comme les poulets vanilla. Pour avoir un
+poussin, il faut deux poulets du même taux et du même climat. Poules et coqs, peu importe, et le sexe du poussin
+est aléatoire.
+
+### Races
+
+Pas de lignée à choisir ici, il n'y en a qu'une par climat. À 25 %, le coq doré perd ses yeux rouges. Ensuite, il
+y a 9 races à débloquer :
+
+| Climat | 50 % | 75 % | 100 % |
+| ------ | ---- | ---- | ----- |
+| 🌿 Tempéré | Brahma | Dorking | **Sussex** |
+| ❄️ Froid | Houdan | Cochin | **Faverolles** |
+| ☀️ Chaud | Cou nu de Transylvanie | Combattant malais | **Leghorn** |
+
+### Ce qu'on peut faire avec
+
+- **Œufs** : les poules pondent plus vite à chaque stade, d'un œuf toutes les 10 à 15 minutes jusqu'à 3 à 5
+  minutes à 100 %. Lancés, ils donnent des poulets vanilla.
+- **Viande** : ils lootent la même viande et les mêmes plumes que les poulets vanilla.
+- **Chant** : à l'aube, un coq chante pour tous les autres autour de lui.
+- **Au quotidien** : ils picorent, dorment la nuit et se mettent à l'abri quand il pleut. Ceux du froid marchent
+  sur la neige poudreuse et n'y gèlent jamais.
 
 ## 📦 Installation
 
@@ -122,12 +154,15 @@ Tout se règle en jeu depuis la liste des mods (avec Mod Menu sur Fabric) ou dan
 
 | Option | Défaut | Ce que ça change |
 | ------ | ------ | ---------------- |
-| Paliers gagnés par naissance | `1` | Nombre de paliers de 5 % qu'un veau gagne sur ses parents |
+| Paliers gagnés par naissance | `1` | Nombre de paliers de 5 % qu'un veau ou un poussin gagne sur ses parents |
 | Fréquence des bovins | `1.0` | Spawn des bovins par rapport aux vaches vanilla (`0` = jamais) |
 | Moins de vaches vanilla | `false` | Deux fois moins de vaches vanilla là où les bovins spawnent |
 | Délai de traite | `60` s | Temps à attendre avant de retraire la même vache |
 | Mini-jeu de rodéo | `true` | Active ou désactive le rodéo |
 | Difficulté du rodéo | `1.0` | De `0.25` (plus facile) à `4.0` (plus dur) |
+| Fréquence des poulets | `1.0` | Spawn des coqs dorés par rapport aux poulets vanilla (`0` = jamais) |
+| Moins de poulets vanilla | `false` | Deux fois moins de poulets vanilla là où les coqs dorés spawnent |
+| Minutes par œuf | `10-15`, `7-12`, `5-10`, `3-5` | Temps entre deux œufs, à 0 %, 50 %, 75 % et 100 % |
 
 ## 💬 Aide et idées
 

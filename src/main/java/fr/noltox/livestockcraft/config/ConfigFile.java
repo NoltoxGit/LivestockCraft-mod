@@ -2,6 +2,7 @@ package fr.noltox.livestockcraft.config;
 
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.domestication.DomesticationConfig;
+import fr.noltox.livestockcraft.domestication.chicken.LayTime;
 import fr.noltox.livestockcraft.rodeo.RodeoConfig;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,10 +35,18 @@ public final class ConfigFile {
 	static final String KEY_MILK_COOLDOWN_SECONDS = "milking.cooldownSeconds";
 	static final String KEY_SPAWN_WEIGHT_MULTIPLIER = "spawning.bovineSpawnWeightMultiplier";
 	static final String KEY_REDUCE_VANILLA_COW_WEIGHT = "spawning.reduceVanillaCowWeight";
+	static final String KEY_CHICKEN_SPAWN_WEIGHT_MULTIPLIER = "chickens.spawnWeightMultiplier";
+	static final String KEY_REDUCE_VANILLA_CHICKEN_WEIGHT = "chickens.reduceVanillaChickenWeight";
+	static final String KEY_STAGE_0_LAY_MINUTES = "chickens.stage0LayMinutes";
+	static final String KEY_STAGE_50_LAY_MINUTES = "chickens.stage50LayMinutes";
+	static final String KEY_STAGE_75_LAY_MINUTES = "chickens.stage75LayMinutes";
+	static final String KEY_STAGE_100_LAY_MINUTES = "chickens.stage100LayMinutes";
 
 	private static final Set<String> KNOWN_KEYS = Set.of(
 		LEGACY_STAGE_THRESHOLDS, KEY_STEPS_GAINED_PER_BIRTH, KEY_RODEO_ENABLED, KEY_RODEO_DIFFICULTY,
-		KEY_MILK_COOLDOWN_SECONDS, KEY_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_COW_WEIGHT
+		KEY_MILK_COOLDOWN_SECONDS, KEY_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_COW_WEIGHT,
+		KEY_CHICKEN_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_CHICKEN_WEIGHT, KEY_STAGE_0_LAY_MINUTES,
+		KEY_STAGE_50_LAY_MINUTES, KEY_STAGE_75_LAY_MINUTES, KEY_STAGE_100_LAY_MINUTES
 	);
 
 	private ConfigFile() {
@@ -97,6 +106,16 @@ public final class ConfigFile {
 			reader.decimal(KEY_RODEO_DIFFICULTY, defaults.rodeo().difficultyMultiplier(),
 				RodeoConfig.MIN_DIFFICULTY, RodeoConfig.MAX_DIFFICULTY)
 		);
+		ChickenConfig defaultChickens = defaults.chickens();
+		ChickenConfig chickens = new ChickenConfig(
+			reader.decimal(KEY_CHICKEN_SPAWN_WEIGHT_MULTIPLIER, defaultChickens.spawnWeightMultiplier(),
+				0, LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER),
+			reader.bool(KEY_REDUCE_VANILLA_CHICKEN_WEIGHT, defaultChickens.reduceVanillaChickenWeight()),
+			reader.layTime(KEY_STAGE_0_LAY_MINUTES, defaultChickens.stage0LayTime()),
+			reader.layTime(KEY_STAGE_50_LAY_MINUTES, defaultChickens.stage50LayTime()),
+			reader.layTime(KEY_STAGE_75_LAY_MINUTES, defaultChickens.stage75LayTime()),
+			reader.layTime(KEY_STAGE_100_LAY_MINUTES, defaultChickens.stage100LayTime())
+		);
 		LivestockCraftConfig config = new LivestockCraftConfig(
 			domestication,
 			rodeo,
@@ -104,7 +123,8 @@ public final class ConfigFile {
 				0, LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS),
 			reader.decimal(KEY_SPAWN_WEIGHT_MULTIPLIER, defaults.bovineSpawnWeightMultiplier(),
 				0, LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER),
-			reader.bool(KEY_REDUCE_VANILLA_COW_WEIGHT, defaults.reduceVanillaCowWeight())
+			reader.bool(KEY_REDUCE_VANILLA_COW_WEIGHT, defaults.reduceVanillaCowWeight()),
+			chickens
 		);
 		reader.warnUnknownKeys();
 		boolean needsRewrite = reader.needsRewrite || values.containsKey(LEGACY_STAGE_THRESHOLDS);
@@ -114,6 +134,7 @@ public final class ConfigFile {
 	static String render(LivestockCraftConfig config) {
 		DomesticationConfig domestication = config.domestication();
 		RodeoConfig rodeo = config.rodeo();
+		ChickenConfig chickens = config.chickens();
 		return """
 			# LivestockCraft configuration
 			# Questions and help on Discord: %s
@@ -127,12 +148,12 @@ public final class ConfigFile {
 			# - Delete this file to get it back with all the default values.
 
 			[domestication]
-			# Every bovine has a domestication rate, from 0%% (wild Aurochs) to 100%% (fully domesticated breed).
-			# The rate always moves by steps of 5%%. As it rises, the bovine goes through 5 stages: each stage
+			# Every bovine and chicken has a domestication rate, from 0%% (wild) to 100%% (fully domesticated breed).
+			# The rate always moves by steps of 5%%. As it rises, the animal goes through stages: each stage
 			# changes its look and its yields.
 
-			# How much a calf gains at birth, in steps of 5%%, over the average rate of its two parents.
-			# With 1 step, two parents at 25%% give a calf at 30%%.
+			# How much a calf or a chick gains at birth, in steps of 5%%, over the average rate of its two parents.
+			# With 1 step, two parents at 25%% give a baby at 30%%.
 			# 0 means breeding never raises the rate. Range: 0 to %d. Default: 1
 			stepsGainedPerBirth = %d
 
@@ -162,6 +183,29 @@ public final class ConfigFile {
 			# true = halve the vanilla cow spawn weight where bovines spawn.
 			# false = vanilla cows spawn as usual, next to the bovines. Default: false
 			reduceVanillaCowWeight = %s
+
+			[chickens]
+			# Red Junglefowl spawn naturally next to vanilla chickens. In cold and warm biomes, they have their
+			# own look and also spawn where vanilla chickens do not.
+
+			# How often they spawn compared to vanilla chickens. 0 = no natural spawn.
+			# Range: 0.0 to %s. Default: 1.0
+			spawnWeightMultiplier = %s
+
+			# true = halve the vanilla chicken spawn weight where Red Junglefowl spawn. Default: false
+			reduceVanillaChickenWeight = %s
+
+			# Minutes between two eggs of a hen, drawn between [shortest, longest] for each egg.
+			# Only hens lay. A vanilla chicken lays every 5 to 10 minutes. Range: 1 to %d.
+			# One value per domestication stage, for the breeds of every climate alike:
+			#   stage0   = Red Junglefowl, below 50%%. Default: [10, 15]
+			#   stage50  = Brahma, Houdan, Transylvanian Naked Neck. Default: [7, 12]
+			#   stage75  = Dorking, Cochin, Malay Game. Default: [5, 10]
+			#   stage100 = Sussex, Faverolles, Leghorn. Default: [3, 5]
+			stage0LayMinutes = %s
+			stage50LayMinutes = %s
+			stage75LayMinutes = %s
+			stage100LayMinutes = %s
 			""".formatted(
 			LivestockCraft.DISCORD_URL,
 			DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH,
@@ -174,8 +218,20 @@ public final class ConfigFile {
 			config.milkCooldownSeconds(),
 			LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER,
 			config.bovineSpawnWeightMultiplier(),
-			config.reduceVanillaCowWeight()
+			config.reduceVanillaCowWeight(),
+			LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER,
+			chickens.spawnWeightMultiplier(),
+			chickens.reduceVanillaChickenWeight(),
+			LayTime.MAX_MINUTES,
+			list(chickens.stage0LayTime()),
+			list(chickens.stage50LayTime()),
+			list(chickens.stage75LayTime()),
+			list(chickens.stage100LayTime())
 		);
+	}
+
+	private static List<Integer> list(LayTime time) {
+		return List.of(time.minMinutes(), time.maxMinutes());
 	}
 
 	/** Writes {@code config} to {@code livestockcraft.toml} in {@code configDir}, with the comments. */
@@ -253,6 +309,20 @@ public final class ConfigFile {
 				return bool;
 			}
 			invalid(key, value, "true or false", fallback);
+			return fallback;
+		}
+
+		LayTime layTime(String key, LayTime fallback) {
+			Object value = raw(key);
+			if (value == null) {
+				return fallback;
+			}
+			if (value instanceof List<?> bounds && bounds.size() == 2
+				&& bounds.get(0) instanceof Long min && bounds.get(1) instanceof Long max
+				&& min >= 1 && min <= max && max <= LayTime.MAX_MINUTES) {
+				return new LayTime(min.intValue(), max.intValue());
+			}
+			invalid(key, value, "[shortest, longest] in minutes from 1 to " + LayTime.MAX_MINUTES, list(fallback));
 			return fallback;
 		}
 

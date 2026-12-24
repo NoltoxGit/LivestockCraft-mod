@@ -1,7 +1,7 @@
 package fr.noltox.livestockcraft.mixin;
 
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
-import fr.noltox.livestockcraft.entity.BovineEntity;
+import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Mixin;

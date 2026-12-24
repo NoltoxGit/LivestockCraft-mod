@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.noltox.livestockcraft.domestication.DomesticationConfig;
+import fr.noltox.livestockcraft.domestication.chicken.LayTime;
 import fr.noltox.livestockcraft.rodeo.RodeoConfig;
 
 import java.io.IOException;
@@ -21,7 +22,8 @@ import org.junit.jupiter.api.io.TempDir;
 class ConfigFileTest {
 
 	private static final LivestockCraftConfig CUSTOM = new LivestockCraftConfig(
-		new DomesticationConfig(3), new RodeoConfig(false, 1.5), 120, 0.5, true);
+		new DomesticationConfig(3), new RodeoConfig(false, 1.5), 120, 0.5, true,
+		new ChickenConfig(2.0, true, new LayTime(1, 1), new LayTime(2, 4), new LayTime(3, 1440), new LayTime(1, 2)));
 
 	@TempDir
 	Path dir;
@@ -39,7 +41,7 @@ class ConfigFileTest {
 		assertTrue(result.written());
 		assertTrue(result.warnings().isEmpty());
 		String text = Files.readString(dir.resolve(ConfigFile.FILE_NAME));
-		assertTrue(text.contains("# How much a calf gains at birth"));
+		assertTrue(text.contains("# How much a calf or a chick gains at birth"));
 		assertFalse(text.contains("stageThresholds"));
 		assertTrue(text.contains("cooldownSeconds = 60"));
 		assertTrue(text.contains("enabled = true"));
@@ -138,6 +140,13 @@ class ConfigFileTest {
 			[spawning]
 			bovineSpawnWeightMultiplier = 1.5
 			reduceVanillaCowWeight = 1
+			[chickens]
+			spawnWeightMultiplier = 0.5
+			reduceVanillaChickenWeight = false
+			stage0LayMinutes = [15, 10]
+			stage50LayMinutes = 7
+			stage75LayMinutes = [6, 8]
+			stage100LayMinutes = [0, 5]
 			""");
 
 		ConfigFile.Result result = ConfigFile.load(dir);
@@ -147,7 +156,12 @@ class ConfigFileTest {
 		assertEquals(60, config.milkCooldownSeconds());
 		assertEquals(1.5, config.bovineSpawnWeightMultiplier());
 		assertFalse(config.reduceVanillaCowWeight());
-		assertEquals(3, result.warnings().size());
+		assertEquals(0.5, config.chickens().spawnWeightMultiplier());
+		assertEquals(new LayTime(10, 15), config.chickens().stage0LayTime());
+		assertEquals(new LayTime(7, 12), config.chickens().stage50LayTime());
+		assertEquals(new LayTime(6, 8), config.chickens().stage75LayTime());
+		assertEquals(new LayTime(3, 5), config.chickens().stage100LayTime());
+		assertEquals(6, result.warnings().size());
 		assertTrue(result.written());
 		assertEquals(config, ConfigFile.read(Files.readString(file)).config());
 	}
@@ -163,7 +177,7 @@ class ConfigFileTest {
 		assertEquals(LivestockCraftConfig.DEFAULT.domestication(), read.config().domestication());
 		assertEquals(LivestockCraftConfig.DEFAULT.rodeo(), read.config().rodeo());
 		assertTrue(read.needsRewrite());
-		assertEquals(6, read.warnings().size());
+		assertEquals(12, read.warnings().size());
 		assertTrue(read.warnings().getLast().contains("milking.legacyOption"));
 	}
 

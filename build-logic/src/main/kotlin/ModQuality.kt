@@ -156,7 +156,7 @@ private fun Project.configureJacoco(ctx: Context, version: (String) -> String) {
 		violationRules {
 			rule {
 				element = "PACKAGE"
-				includes = listOf("fr.noltox.livestockcraft.domestication")
+				includes = listOf("fr.noltox.livestockcraft.domestication", "fr.noltox.livestockcraft.domestication.*")
 				limit {
 					counter = "LINE"
 					minimum = "0.90".toBigDecimal()

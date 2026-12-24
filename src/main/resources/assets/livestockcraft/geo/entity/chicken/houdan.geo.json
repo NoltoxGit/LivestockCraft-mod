@@ -1,0 +1,103 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.livestockcraft.houdan",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "chicken",
+					"pivot": [0, 9, -4]
+				},
+				{
+					"name": "body",
+					"parent": "chicken",
+					"pivot": [0, 8, 0],
+					"rotation": [90, 0, 0],
+					"cubes": [
+						{"origin": [-3, 3, -3], "size": [6, 9, 6], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "tail",
+					"parent": "body",
+					"pivot": [0, 3.83333, 1.66667],
+					"cubes": [
+						{"origin": [0, -3, -1], "size": [0, 9, 6], "uv": [0, 15]}
+					]
+				},
+				{
+					"name": "1",
+					"parent": "tail",
+					"pivot": [-1, 3.5, 1],
+					"cubes": [
+						{"origin": [-1, -2, -1], "size": [0, 8, 5], "uv": [26, 10]}
+					]
+				},
+				{
+					"name": "2",
+					"parent": "tail",
+					"pivot": [1, 3.5, 1],
+					"cubes": [
+						{"origin": [1, -2, -1], "size": [0, 8, 5], "uv": [26, 23]}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "chicken",
+					"pivot": [0, 9, -4],
+					"cubes": [
+						{"origin": [-2, 9, -6], "size": [4, 6, 3], "uv": [12, 25]},
+						{"origin": [-2, 12, -6], "size": [4, 3, 3], "inflate": 0.36, "uv": [0, 34]},
+						{"origin": [-1, 11, -8], "size": [2, 2, 2], "uv": [36, 20]},
+						{"origin": [0, 13, -5], "size": [0, 4, 4], "uv": [14, 34]},
+						{"origin": [2, 13, -5], "size": [0, 4, 4], "pivot": [2, 15, -3], "rotation": [0, 17.5, 0], "uv": [14, 34]},
+						{"origin": [-2, 13, -5], "size": [0, 4, 4], "pivot": [-2, 15, -3], "rotation": [0, -17.5, 0], "uv": [14, 34], "mirror": true}
+					]
+				},
+				{
+					"name": "left_wing",
+					"parent": "chicken",
+					"pivot": [4, 11, 0],
+					"cubes": [
+						{"origin": [3, 7, -3], "size": [1, 4, 6], "uv": [12, 15]},
+						{"origin": [3.5, 7, 1], "size": [0, 3, 4], "uv": [36, 10]}
+					]
+				},
+				{
+					"name": "right_wing",
+					"parent": "chicken",
+					"pivot": [-4, 11, 0],
+					"cubes": [
+						{"origin": [-4, 7, -3], "size": [1, 4, 6], "uv": [24, 0]},
+						{"origin": [-3.5, 7, 3], "size": [0, 3, 2], "uv": [26, 36]}
+					]
+				},
+				{
+					"name": "left_leg",
+					"parent": "chicken",
+					"pivot": [1, 5, 1],
+					"cubes": [
+						{"origin": [0, 0, 1], "size": [2, 6, 0], "uv": [22, 34]},
+						{"origin": [0, 0, -2], "size": [3, 0, 3], "uv": [0, 30]}
+					]
+				},
+				{
+					"name": "right_leg",
+					"parent": "chicken",
+					"pivot": [-2, 5, 1],
+					"cubes": [
+						{"origin": [-2, 0, 1], "size": [2, 6, 0], "uv": [36, 24]},
+						{"origin": [-3, 0, -2], "size": [3, 0, 3], "uv": [36, 17]}
+					]
+				}
+			]
+		}
+	]
+}

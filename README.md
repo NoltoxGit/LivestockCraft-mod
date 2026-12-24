@@ -83,7 +83,7 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 
 | Item | What it does |
 | ---- | ------------ |
-| **Cattle Passport** | Right-click a bovine to see its breed, domestication rate, age and rodeo record |
+| **Livestock Passport** | Right-click a bovine or a chicken to see its breed, domestication rate, age, and its rodeo record or sex |
 | **Excellence Pouch** | Gets you the beef line. Also makes calves grow faster |
 | **Bull Rope** | Right-click a tamed adult to start a rodeo |
 | **Milk Can** | Stores 8 buckets of one kind of milk, and keeps it when you break it |
@@ -98,6 +98,37 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 | **Rare accessories *(20 emeralds)*** | Award Rosette, Tricolor Sash, Neck Sash |
 
 </details>
+
+## 🐔 Chickens
+
+It all starts with the **Red Junglefowl**, the wild ancestor of the chicken. It spawns in the same places as
+vanilla chickens, and also in cold and warm biomes. A single **seed** is enough to tame it. This one won't charge
+you: hit it and it runs away.
+
+### Breeding
+
+Once tamed, chickens breed with **seeds**, just like vanilla ones. To get a chick, you need two chickens with the
+same rate and climate. Hens and roosters both work, and the sex of the chick is random.
+
+### Breeds
+
+No line to pick here, there is only one per climate. At 25%, the Red Junglefowl loses its red eyes. After that,
+there are 9 breeds to unlock:
+
+| Climate | 50% | 75% | 100% |
+| ------- | --- | --- | ---- |
+| 🌿 Temperate | Brahma | Dorking | **Sussex** |
+| ❄️ Cold | Houdan | Cochin | **Faverolles** |
+| ☀️ Warm | Transylvanian Naked Neck | Malay Game | **Leghorn** |
+
+### What you can do with them
+
+- **Eggs**: hens lay faster at each stage, from one egg every 10 to 15 minutes down to 3 to 5 at 100%. When
+  thrown, they hatch vanilla chickens.
+- **Meat**: they drop the same meat and feathers as vanilla chickens.
+- **Crowing**: at dawn, one rooster crows for all the others around.
+- **Daily life**: they peck at the ground, sleep at night and take shelter when it rains. Cold ones walk on
+  powder snow and never freeze in it.
 
 ## 📦 Installation
 
@@ -117,12 +148,15 @@ You can change everything in game from the mod list (with Mod Menu on Fabric) or
 
 | Option | Default | What it changes |
 | ------ | ------- | --------------- |
-| Steps gained per birth | `1` | How many 5% steps a calf gains over its parents |
+| Steps gained per birth | `1` | How many 5% steps a calf or a chick gains over its parents |
 | Bovine spawn rate | `1.0` | Bovine spawns compared to vanilla cows (`0` = never) |
 | Fewer vanilla cows | `false` | Half as many vanilla cows where bovines spawn |
 | Milking cooldown | `60`s | Time to wait before milking the same cow again |
 | Rodeo mini-game | `true` | Turns the rodeo on or off |
 | Rodeo difficulty | `1.0` | From `0.25` (easier) to `4.0` (harder) |
+| Chicken spawn rate | `1.0` | Red Junglefowl spawns compared to vanilla chickens (`0` = never) |
+| Fewer vanilla chickens | `false` | Half as many vanilla chickens where Red Junglefowl spawn |
+| Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, at 0%, 50%, 75% and 100% |
 
 ## 💬 Help and ideas
 

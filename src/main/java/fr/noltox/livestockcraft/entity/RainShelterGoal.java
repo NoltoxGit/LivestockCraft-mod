@@ -23,11 +23,11 @@ public final class RainShelterGoal extends Goal {
 	private static final int SEARCH_HEIGHT = 2;
 	private static final int START_CHANCE = 20;
 	private static final int RETRY_TICKS = 30;
-	/** A lying bovine does not move: its next shelter search would scan the same blocks, so it waits longer. */
+	/** A lying animal does not move: its next shelter search would scan the same blocks, so it waits longer. */
 	private static final int RESTING_RETRY_TICKS = 200;
 	private static final double SPEED = 1.15;
 
-	private final BovineEntity bovine;
+	private final DomesticAnimal animal;
 	private final int standUpTicks;
 	private final BlockPos.MutableBlockPos candidate = new BlockPos.MutableBlockPos();
 	private final BlockPos.MutableBlockPos floor = new BlockPos.MutableBlockPos();
@@ -36,18 +36,18 @@ public final class RainShelterGoal extends Goal {
 	private boolean resting;
 	private int standingUp;
 
-	public RainShelterGoal(BovineEntity bovine, int standUpTicks) {
-		this.bovine = bovine;
+	public RainShelterGoal(DomesticAnimal animal, int standUpTicks) {
+		this.animal = animal;
 		this.standUpTicks = standUpTicks;
 		setFlags(EnumSet.of(Flag.MOVE));
 	}
 
 	@Override
 	public boolean canUse() {
-		Level level = bovine.level();
+		Level level = animal.level();
 		long now = level.getGameTime();
-		if (now < nextSearch || !level.isRaining() || !bovine.onGround() || !canWait()
-			|| bovine.getRandom().nextInt(reducedTickDelay(START_CHANCE)) != 0) {
+		if (now < nextSearch || !level.isRaining() || !animal.onGround() || !canWait()
+			|| animal.getRandom().nextInt(reducedTickDelay(START_CHANCE)) != 0) {
 			return false;
 		}
 		// Stagger the searches so a whole herd does not scan and pathfind on the same tick.
@@ -59,7 +59,7 @@ public final class RainShelterGoal extends Goal {
 			return true;
 		}
 		route = findRoute(level);
-		resting = route.isEmpty() && !bovine.isWakeCooldownActive();
+		resting = route.isEmpty() && !animal.isWakeCooldownActive();
 		return route.isPresent() || resting;
 	}
 
@@ -69,22 +69,22 @@ public final class RainShelterGoal extends Goal {
 			return false;
 		}
 		if (resting) {
-			return bovine.isRestingInRain();
+			return animal.isRestingInRain();
 		}
 		return standingUp > 0
-			|| (bovine.level().isRaining() && (!bovine.getNavigation().isDone() || isUnderCover()));
+			|| (animal.level().isRaining() && (!animal.getNavigation().isDone() || isUnderCover()));
 	}
 
 	@Override
 	public void start() {
 		startRoute();
 		if (resting) {
-			bovine.setRestingInRain(true);
+			animal.setRestingInRain(true);
 		}
 	}
 
 	private void startRoute() {
-		PathNavigation navigation = bovine.getNavigation();
+		PathNavigation navigation = animal.getNavigation();
 		if (route.isPresent()) {
 			navigation.moveTo(route.get(), SPEED);
 			route = Optional.empty();
@@ -100,9 +100,9 @@ public final class RainShelterGoal extends Goal {
 
 	@Override
 	public void tick() {
-		Level level = bovine.level();
+		Level level = animal.level();
 		if (resting || standingUp > 0) {
-			bovine.stopActiveNavigation();
+			animal.stopActiveNavigation();
 		}
 		if (resting) {
 			if (!level.isRaining()) {
@@ -124,33 +124,33 @@ public final class RainShelterGoal extends Goal {
 	}
 
 	private void beginStandingUp() {
-		bovine.setRestingInRain(false);
+		animal.setRestingInRain(false);
 		resting = false;
 		standingUp = standUpTicks;
 	}
 
 	@Override
 	public void stop() {
-		if (resting && bovine.isRestingInRain()) {
-			bovine.setRestingInRain(false);
+		if (resting && animal.isRestingInRain()) {
+			animal.setRestingInRain(false);
 		}
 		resting = false;
 		standingUp = 0;
 		route = Optional.empty();
-		bovine.getNavigation().stop();
+		animal.getNavigation().stop();
 	}
 
 	private boolean canWait() {
-		return !bovine.isInRodeo() && !bovine.isInWater() && !bovine.isPassenger() && !bovine.isLeashed() && !bovine.isInLove();
+		return !animal.isControlled() && !animal.isInWater() && !animal.isPassenger() && !animal.isLeashed() && !animal.isInLove();
 	}
 
 	private boolean canRainHere(Level level) {
-		BlockPos head = bovine.headBlockPosition(candidate);
+		BlockPos head = animal.headBlockPosition(candidate);
 		return level.getBiome(head).value().getPrecipitationAt(head) == Biome.Precipitation.RAIN;
 	}
 
 	private boolean isUnderCover() {
-		return rainHeight(bovine.level(), bovine.getBlockX(), bovine.getBlockZ()) >= bovine.getBoundingBox().maxY;
+		return rainHeight(animal.level(), animal.getBlockX(), animal.getBlockZ()) >= animal.getBoundingBox().maxY;
 	}
 
 	private static int rainHeight(Level level, int x, int z) {
@@ -158,7 +158,7 @@ public final class RainShelterGoal extends Goal {
 	}
 
 	private Optional<Path> findRoute(Level level) {
-		BlockPos origin = bovine.blockPosition();
+		BlockPos origin = animal.blockPosition();
 		Set<BlockPos> targets = new HashSet<>();
 		int minY = Math.max(origin.getY() - SEARCH_HEIGHT, level.getMinBuildHeight() + 1);
 		int maxY = Math.min(origin.getY() + SEARCH_HEIGHT, level.getMaxBuildHeight() - 1);
@@ -182,7 +182,7 @@ public final class RainShelterGoal extends Goal {
 			return Optional.empty();
 		}
 		// One search for all candidate spots. A partial path can end outside, e.g. at the fence of a closed pen.
-		Path path = bovine.getNavigation().createPath(targets, 0);
+		Path path = animal.getNavigation().createPath(targets, 0);
 		return Optional.ofNullable(path).filter(Path::canReach);
 	}
 
@@ -195,10 +195,10 @@ public final class RainShelterGoal extends Goal {
 		if (y <= floor.getY()) {
 			return false;
 		}
-		AABB bounds = bovine.getBoundingBox();
-		double dy = y - bovine.getY();
+		AABB bounds = animal.getBoundingBox();
+		double dy = y - animal.getY();
 		// Reject low roofs before allocating a translated box for the collision check.
 		return bounds.maxY + dy <= roofHeight
-			&& level.noCollision(bovine, bounds.move(pos.getX() + 0.5 - bovine.getX(), dy, pos.getZ() + 0.5 - bovine.getZ()));
+			&& level.noCollision(animal, bounds.move(pos.getX() + 0.5 - animal.getX(), dy, pos.getZ() + 0.5 - animal.getZ()));
 	}
 }
