@@ -107,8 +107,8 @@ Les outils et les blocs se craftent, les recettes sont dans le livre de recettes
 ## 🐔 Poulets
 
 Tout commence avec le **coq doré**, l'ancêtre sauvage du poulet. Il spawn à côté des poulets vanilla dans
-les biomes tempérés — et en **coq doré touffu** dans les biomes des bovins froids. Donne-lui des **graines**
-pour l'apprivoiser. Si tu le tapes, il s'enfuit !
+les biomes tempérés. Dans les biomes des bovins froids, c'est un **coq doré touffu**, et dans ceux des bovins
+chauds, un **coq doré cou nu**. Donne-lui des **graines** pour l'apprivoiser. Si tu le tapes, il s'enfuit !
 
 ### Reproduction
 
@@ -124,6 +124,7 @@ Après l'apparence apprivoisée à 25 %, il y a 3 races par climat à débloquer
 | ------ | ---- | ---- | ----- |
 | 🌿 Tempéré | Brahma | Dorking | **Sussex** |
 | ❄️ Froid | Houdan | Cochin | **Faverolles** |
+| ☀️ Chaud | Cou nu de Transylvanie | Combattant malais | **Leghorn** |
 
 ### Ce qu'on peut faire avec
 
@@ -133,8 +134,8 @@ Après l'apparence apprivoisée à 25 %, il y a 3 races par climat à débloquer
 - **Coqs** : ils chantent à l'aube, un seul à la fois (un coq se tait si un autre a déjà chanté à moins de
   16 blocs). Des notes de musique s'élèvent au-dessus de celui qui chante.
 - **Au quotidien** : ils picorent, planent, dorment la nuit et cherchent un abri quand il pleut. Ceux du
-  froid marchent sur la neige poudreuse, n'y gèlent jamais et transmettent leur climat à leurs poussins. Ils
-  donnent la même viande et les mêmes plumes que les poulets vanilla.
+  froid marchent sur la neige poudreuse et n'y gèlent jamais. Les poussins héritent du climat de leurs
+  parents. Tous donnent la même viande et les mêmes plumes que les poulets vanilla.
 
 ## 📦 Installation
 
