@@ -9,7 +9,6 @@ import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
 import fr.noltox.livestockcraft.registry.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -37,7 +36,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -275,19 +273,13 @@ public class ChickenEntity extends DomesticAnimal {
 	@Override
 	public Component getBreedName() {
 		int stage = getStage();
-		return stage < 2 && getClimate() != Climate.COLD ? getType().getDescription()
+		return stage < 2 && getClimate() == Climate.TEMPERATE ? getType().getDescription()
 			: Component.translatable(ChickenDomestication.breedKey(ChickenDomestication.skinIds(getClimate()).get(stage)));
 	}
 
 	@Override
 	public ItemStack getPickResult() {
 		return ModItems.chickenSpawnEggFor(getClimate(), getStage());
-	}
-
-	/** There are no warm chickens yet: one that strays into a warm biome as it spawns is temperate. */
-	@Override
-	protected Climate climateOf(Holder<Biome> biome) {
-		return super.climateOf(biome) == Climate.COLD ? Climate.COLD : Climate.TEMPERATE;
 	}
 
 	/** Cold chickens never freeze in powder snow. They also walk on it, see {@code ColdAnimalPowderSnowMixin}. */

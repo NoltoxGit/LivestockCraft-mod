@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "livestockcraft:item/spawn_egg/transylvanian_naked_neck_spawn_egg"
+  }
+}

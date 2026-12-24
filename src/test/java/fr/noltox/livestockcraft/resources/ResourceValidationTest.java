@@ -126,7 +126,7 @@ class ResourceValidationTest {
 		JsonObject english = jsonObject(ASSETS.resolve("lang/en_us.json"));
 		Set<String> textures = relativeNames(ASSETS.resolve("textures/entity/chicken"), ".png");
 		Set<String> models = relativeNames(ASSETS.resolve("geo/entity/chicken"), ".geo.json");
-		List<String> skins = Stream.of(Climate.TEMPERATE, Climate.COLD).flatMap(climate -> ChickenDomestication.skinIds(climate).stream()).toList();
+		List<String> skins = Stream.of(Climate.values()).flatMap(climate -> ChickenDomestication.skinIds(climate).stream()).toList();
 		for (String skin : skins) {
 			assertTrue(models.containsAll(List.of(skin, ChickenDomestication.chickSkinId(skin))), skin);
 			assertTrue(textures.contains(ChickenDomestication.roosterTexture(skin)), skin);

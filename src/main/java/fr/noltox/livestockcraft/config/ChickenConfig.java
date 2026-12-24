@@ -7,7 +7,7 @@ import fr.noltox.livestockcraft.domestication.chicken.LayTime;
  *
  * @param spawnWeightMultiplier      multiplier on the spawn weight, which equals the vanilla chicken weight at 1.0
  * @param reduceVanillaChickenWeight halve the vanilla chicken weight where ours spawn
- * @param stage0LayTime              time between two eggs of a hen below 50%, then at each later stage; same for both climates
+ * @param stage0LayTime              time between two eggs of a hen below 50%, then at each later stage; same for every climate
  */
 public record ChickenConfig(
 	double spawnWeightMultiplier,

@@ -13,13 +13,19 @@ public final class ChickenDomestication {
 		List.of("red_junglefowl_wild", "red_junglefowl", "brahma", "dorking", "sussex");
 	private static final List<String> COLD_SKIN_IDS =
 		List.of("red_junglefowl_feathered_wild", "red_junglefowl_feathered", "houdan", "cochin", "faverolles");
+	private static final List<String> WARM_SKIN_IDS =
+		List.of("red_junglefowl_naked_neck_wild", "red_junglefowl_naked_neck", "naked_neck", "malay_game", "leghorn");
 
 	private ChickenDomestication() {
 	}
 
-	/** Skin id (model and hen texture stem) of an adult at each stage. There is no warm line yet: it looks temperate. */
+	/** Skin id (model and hen texture stem) of an adult at each stage. */
 	public static List<String> skinIds(Climate climate) {
-		return climate == Climate.COLD ? COLD_SKIN_IDS : TEMPERATE_SKIN_IDS;
+		return switch (climate) {
+			case TEMPERATE -> TEMPERATE_SKIN_IDS;
+			case COLD -> COLD_SKIN_IDS;
+			case WARM -> WARM_SKIN_IDS;
+		};
 	}
 
 	/** Breed name key of an adult skin: wild and tamed Red Junglefowl are the same breed. */

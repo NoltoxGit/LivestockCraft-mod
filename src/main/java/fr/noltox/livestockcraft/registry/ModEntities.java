@@ -68,7 +68,7 @@ public final class ModEntities {
 		// 2. Biome spawn list: HOW OFTEN the game picks a bovine. Each biome holds a weighted list of
 		//    creatures; we add the bovine next to the cow in every biome that spawns cows, so modded
 		//    biomes are covered too. Used both when chunks are generated and by the periodic spawner.
-		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.COW, List.of(), ModEntities::cowAndBovineSpawns);
+		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.COW, ModEntities::cowAndBovineSpawns);
 		// 3. Cold and warm biomes without cows get bovines too, as the cow would have.
 		int extraWeight = LivestockCraft.config().bovineSpawnWeight(VANILLA_COW_WEIGHT);
 		if (extraWeight > 0) {
@@ -79,21 +79,22 @@ public final class ModEntities {
 		}
 	}
 
-	/** Red Junglefowl spawn next to vanilla chickens, except in warm biomes, and in cold biomes without them. */
+	/** Red Junglefowl spawn next to vanilla chickens, and in cold and warm biomes without them. */
 	private static void initChickens() {
 		LivestockCraft.xplat().registerAttributes(CHICKEN, Chicken::createAttributes);
 		LivestockCraft.xplat().registerSpawnPlacement(CHICKEN, SpawnPlacementTypes.ON_GROUND,
 			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DomesticAnimal::checkSpawnRules);
-		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.CHICKEN,
-			List.of(ModTags.SPAWNS_WARM_BOVINES), chicken -> {
-				ChickenConfig config = LivestockCraft.config().chickens();
-				int weight = chicken.getWeight().asInt();
-				return besideVanilla(chicken, config.vanillaSpawnWeight(weight), CHICKEN.get(), config.spawnWeight(weight));
-			});
+		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.CHICKEN, chicken -> {
+			ChickenConfig config = LivestockCraft.config().chickens();
+			int weight = chicken.getWeight().asInt();
+			return besideVanilla(chicken, config.vanillaSpawnWeight(weight), CHICKEN.get(), config.spawnWeight(weight));
+		});
 		int extraWeight = LivestockCraft.config().chickens().spawnWeight(VANILLA_CHICKEN_WEIGHT);
 		if (extraWeight > 0) {
-			LivestockCraft.xplat().addCreatureSpawn(ModTags.SPAWNS_COLD_BOVINES, EntityType.CHICKEN,
-				() -> new SpawnerData(CHICKEN.get(), extraWeight, VANILLA_CHICKEN_GROUP_SIZE, VANILLA_CHICKEN_GROUP_SIZE));
+			for (var biomes : List.of(ModTags.SPAWNS_COLD_BOVINES, ModTags.SPAWNS_WARM_BOVINES)) {
+				LivestockCraft.xplat().addCreatureSpawn(biomes, EntityType.CHICKEN,
+					() -> new SpawnerData(CHICKEN.get(), extraWeight, VANILLA_CHICKEN_GROUP_SIZE, VANILLA_CHICKEN_GROUP_SIZE));
+			}
 		}
 	}
 

@@ -614,7 +614,7 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 	}
 
 	/** Climate of an animal that spawns naturally in {@code biome}. */
-	protected Climate climateOf(Holder<Biome> biome) {
+	private static Climate climateOf(Holder<Biome> biome) {
 		if (biome.is(ModTags.SPAWNS_COLD_BOVINES)) {
 			return Climate.COLD;
 		}

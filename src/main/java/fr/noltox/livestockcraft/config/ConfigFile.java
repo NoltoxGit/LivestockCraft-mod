@@ -185,8 +185,8 @@ public final class ConfigFile {
 			reduceVanillaCowWeight = %s
 
 			[chickens]
-			# Red Junglefowl spawn naturally next to vanilla chickens, except in warm biomes. In cold biomes,
-			# they are feathered and also spawn where vanilla chickens do not.
+			# Red Junglefowl spawn naturally next to vanilla chickens. In cold and warm biomes, they have their
+			# own look and also spawn where vanilla chickens do not.
 
 			# How often they spawn compared to vanilla chickens. 0 = no natural spawn.
 			# Range: 0.0 to %s. Default: 1.0
@@ -197,11 +197,11 @@ public final class ConfigFile {
 
 			# Minutes between two eggs of a hen, drawn between [shortest, longest] for each egg.
 			# Only hens lay. A vanilla chicken lays every 5 to 10 minutes. Range: 1 to %d.
-			# One value per domestication stage, for temperate and cold breeds alike:
+			# One value per domestication stage, for the breeds of every climate alike:
 			#   stage0   = Red Junglefowl, below 50%%. Default: [10, 15]
-			#   stage50  = Brahma, Houdan. Default: [7, 12]
-			#   stage75  = Dorking, Cochin. Default: [5, 10]
-			#   stage100 = Sussex, Faverolles. Default: [3, 5]
+			#   stage50  = Brahma, Houdan, Transylvanian Naked Neck. Default: [7, 12]
+			#   stage75  = Dorking, Cochin, Malay Game. Default: [5, 10]
+			#   stage100 = Sussex, Faverolles, Leghorn. Default: [3, 5]
 			stage0LayMinutes = %s
 			stage50LayMinutes = %s
 			stage75LayMinutes = %s

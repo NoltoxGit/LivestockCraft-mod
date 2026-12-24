@@ -41,7 +41,7 @@ public final class ModTags {
 	public static final TagKey<Block> COLD_BOVINES_SPAWNABLE_ON =
 		TagKey.create(Registries.BLOCK, LivestockCraft.id("cold_bovines_spawnable_on"));
 
-	/** Biomes where wild humped aurochs spawn. */
+	/** Biomes where bovines and chickens spawn as the warm line, and only there. */
 	public static final TagKey<Biome> SPAWNS_WARM_BOVINES =
 		TagKey.create(Registries.BIOME, LivestockCraft.id("spawns_warm_bovines"));
 

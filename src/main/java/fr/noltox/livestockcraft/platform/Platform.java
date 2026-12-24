@@ -52,11 +52,10 @@ public interface Platform {
 		Heightmap.Types heightmap, SpawnPlacements.SpawnPredicate<T> predicate);
 
 	/**
-	 * In every biome where {@code anchor} spawns as a creature, except those of {@code excludedBiomes}, replaces each of
-	 * its spawn entries by the entries {@code replacement} returns. Applied once per biome when the world loads, after other mods removed spawns.
+	 * In every biome where {@code anchor} spawns as a creature, replaces each of its spawn entries by the entries
+	 * {@code replacement} returns. Applied once per biome when the world loads, after other mods removed spawns.
 	 */
-	void replaceCreatureSpawns(EntityType<?> anchor, List<TagKey<Biome>> excludedBiomes,
-		Function<SpawnerData, List<SpawnerData>> replacement);
+	void replaceCreatureSpawns(EntityType<?> anchor, Function<SpawnerData, List<SpawnerData>> replacement);
 
 	/**
 	 * In every biome of {@code biomes} where {@code unlessPresent} does not spawn as a creature, adds {@code entry}.
