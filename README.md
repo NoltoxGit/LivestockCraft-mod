@@ -102,8 +102,8 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 ## 🐔 Chickens
 
 It all starts with the **Red Junglefowl**, the wild ancestor of the chicken. It spawns next to vanilla chickens
-in temperate biomes — and as a **Feathered Red Junglefowl** in the biomes of the cold bovines. Feed it any
-**seed** to tame it. Hit it, and it runs away!
+in temperate biomes. In the biomes of the cold bovines it is a **Feathered Red Junglefowl**, and in those of the
+warm ones a **Naked Neck Red Junglefowl**. Feed it any **seed** to tame it. Hit it, and it runs away!
 
 ### Breeding
 
@@ -118,6 +118,7 @@ After the tamed look at 25%, there are 3 breeds per climate to unlock:
 | ------- | --- | --- | ---- |
 | 🌿 Temperate | Brahma | Dorking | **Sussex** |
 | ❄️ Cold | Houdan | Cochin | **Faverolles** |
+| ☀️ Warm | Transylvanian Naked Neck | Malay Game | **Leghorn** |
 
 ### What you can do with them
 
@@ -127,8 +128,8 @@ After the tamed look at 25%, there are 3 breeds per climate to unlock:
 - **Roosters**: they crow at dawn, one at a time (a rooster stays silent if another within 16 blocks already
   crowed). Music notes rise above the one that crows.
 - **Daily life**: they peck at the ground, glide down, sleep at night and look for shelter from the rain. Cold
-  ones walk on powder snow, never freeze in it and pass their climate on to their chicks. They drop the same
-  meat and feathers as vanilla chickens.
+  ones walk on powder snow and never freeze in it. Chicks inherit the climate of their parents. All drop the
+  same meat and feathers as vanilla chickens.
 
 ## 📦 Installation
 
