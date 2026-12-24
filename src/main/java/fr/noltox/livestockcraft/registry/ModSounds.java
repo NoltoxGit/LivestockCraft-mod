@@ -15,7 +15,7 @@ public final class ModSounds {
 	/** The deep breath of a sleeping bovine, played on the client as it breathes out. */
 	public static final Supplier<SoundEvent> BOVINE_SLEEP = register("entity.bovine.sleep");
 
-	/** The lighter breath of a sleeping chicken. */
+	/** The soft purr of a sleeping chicken. */
 	public static final Supplier<SoundEvent> CHICKEN_SLEEP = register("entity.chicken.sleep");
 
 	/** A rooster's crow at dawn, one of two recordings at random. */

@@ -10,9 +10,9 @@
   "entity.chicken.sleep": {
     "subtitle": "subtitles.livestockcraft.entity.chicken.sleep",
     "sounds": [
-      { "name": "minecraft:mob/horse/breathe1", "volume": 0.5, "pitch": 1.6 },
-      { "name": "minecraft:mob/horse/breathe2", "volume": 0.5, "pitch": 1.6 },
-      { "name": "minecraft:mob/horse/breathe3", "volume": 0.5, "pitch": 1.6 }
+      { "name": "minecraft:mob/cat/purr1", "volume": 0.35, "pitch": 1.5 },
+      { "name": "minecraft:mob/cat/purr2", "volume": 0.35, "pitch": 1.5 },
+      { "name": "minecraft:mob/cat/purr3", "volume": 0.35, "pitch": 1.5 }
     ]
   },
   "entity.chicken.crow": {
