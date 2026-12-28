@@ -23,6 +23,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.EggItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -98,6 +99,9 @@ public final class ModItems {
 		chickenSpawnEgg("leghorn", 4, Climate.WARM)
 	);
 
+	public static final Supplier<Item> COLD_EGG = register("cold_egg", () -> new EggItem(new Item.Properties().stacksTo(16)));
+	public static final Supplier<Item> WARM_EGG = register("warm_egg", () -> new EggItem(new Item.Properties().stacksTo(16)));
+
 	/** Right-click a bovine or a chicken to read its passport. */
 	public static final Supplier<Item> CATTLE_PASSPORT = register("cattle_passport",
 		() -> new PassportItem(new Item.Properties().stacksTo(1))
@@ -168,6 +172,8 @@ public final class ModItems {
 			.displayItems((parameters, output) -> {
 				BOVINE_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
 				CHICKEN_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
+				output.accept(COLD_EGG.get());
+				output.accept(WARM_EGG.get());
 				output.accept(CATTLE_PASSPORT.get());
 				output.accept(EXCELLENCE_POUCH.get());
 				output.accept(ALPINE_MILK_BUCKET.get());

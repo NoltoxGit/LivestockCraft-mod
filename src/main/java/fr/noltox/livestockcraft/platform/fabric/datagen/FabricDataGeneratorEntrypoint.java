@@ -546,6 +546,8 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			for (Supplier<Item> egg : ModItems.CHICKEN_SPAWN_EGGS) {
 				flatItem(generator, egg.get(), "spawn_egg/" + BuiltInRegistries.ITEM.getKey(egg.get()).getPath());
 			}
+			flatItem(generator, ModItems.COLD_EGG.get(), "chicken/cold_egg");
+			flatItem(generator, ModItems.WARM_EGG.get(), "chicken/warm_egg");
 			flatItem(generator, ModItems.CATTLE_PASSPORT.get(), "bovine/cattle_passport");
 			flatItem(generator, ModItems.EXCELLENCE_POUCH.get(), "bovine/excellence_pouch");
 			flatItem(generator, ModItems.ALPINE_MILK_BUCKET.get(), "milk/alpine_milk_bucket");
