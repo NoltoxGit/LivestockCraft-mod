@@ -12,7 +12,7 @@
       "item": "minecraft:wheat"
     },
     "E": {
-      "item": "minecraft:egg"
+      "tag": "c:eggs"
     }
   },
   "pattern": [

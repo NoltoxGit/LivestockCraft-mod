@@ -129,7 +129,12 @@ sealed class Loader(val id: String) {
 
 	object NeoForge : ForgeLike("neoforge") {
 		override val modManifestPath = "META-INF/neoforge.mods.toml"
-		override val excludedResources = (super.excludedResources + "META-INF/mods.toml") + "pack.mcmeta"
+		override val excludedResources = super.excludedResources + listOf(
+			"META-INF/mods.toml", "pack.mcmeta",
+			// NeoForge 1.21.1 already uses c:eggs for pumpkin pie. Cake still needs our milk bucket tag.
+			"data/livestockcraft/recipe/pumpkin_pie.json",
+			"data/livestockcraft/advancement/recipes/food/pumpkin_pie.json"
+		)
 	}
 
 	companion object {
