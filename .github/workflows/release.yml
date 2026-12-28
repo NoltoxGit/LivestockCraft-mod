@@ -112,8 +112,8 @@ jobs:
       # gradle and the security scanners. Update the version and the checksum together.
       - name: Install git-cliff
         env:
-          GIT_CLIFF_VERSION: 2.13.1
-          GIT_CLIFF_SHA256: 9a1263f24e59a2f508c7b3d3283c9dea94a8bf697f96dbc18cc783cac6284546
+          GIT_CLIFF_VERSION: 2.14.2
+          GIT_CLIFF_SHA256: 24f397c733add5390fdceee3a2088588ab0d5f944ce00d34cb7029b888cf2db4
         run: |
           archive="$RUNNER_TEMP/git-cliff.tar.gz"
           curl -fsSL --retry 3 -o "$archive" \

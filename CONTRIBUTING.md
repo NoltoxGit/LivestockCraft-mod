@@ -64,6 +64,19 @@ the `quality-reports` artifact.
 Pull requests are squash-merged: the pull request title becomes the commit message
 and its emoji decides the changelog section. A check enforces the format of the title.
 
+### Modpack compatibility
+
+Keep the loader, Fabric API and GeckoLib versions in `stonecutter.properties.toml` at the oldest supported
+versions. Raising them also raises the requirements in the published jars. Only raise a minimum when a
+change needs a newer API, and document which older packs it affects.
+
+When checking a dependency update, build once with `./gradlew buildAndCollect`. Run
+`python3 scripts/check-jar-metadata.py build/libs/<build-directory>/*.jar` on that build, then test the
+same mod jars in separate Minecraft 1.21.1 instances with the minimum and recent dependencies for each
+loader. Use disposable worlds. Check server startup, spawning, breeding, egg laying and datapack reloads.
+Join with a matching client to check rendering and animations. Record the exact versions and any optional
+mods tested so that a server-only check is distinguishable from a full modpack test.
+
 ### Recipe compatibility
 
 Prefer existing vanilla or common `c:` tags for interchangeable ingredients. Check what Fabric and NeoForge

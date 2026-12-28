@@ -1,9 +1,9 @@
 [versions]
-stonecutter = "0.10.1"
+stonecutter = "0.10.2"
 stonecutter-postprocess = "2.1-beta.8"
 mod-publish = "2.2.1"
-loomx = "0.4.3"
-neoforge-moddev = "2.0.151"
+loomx = "0.4.4"
+neoforge-moddev = "2.0.152"
 foojay = "1.0.0"
 devtools-ksp = "2.3.16"
 kotlin-jvm = "2.5.0"
@@ -25,7 +25,7 @@ nullaway = "0.14.4"
 spotbugs-plugin = "6.5.15"
 spotbugs = "4.10.5"
 findsecbugs = "1.14.0"
-pmd = "7.30.0"
+pmd = "7.31.0"
 jacoco = "0.8.16"
 
 [libraries]
