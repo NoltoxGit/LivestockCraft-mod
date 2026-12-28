@@ -550,6 +550,21 @@ class ResourceValidationTest {
 		}
 	}
 
+	@Test
+	void cakeAndFabricPumpkinPieUseTheCommonEggTag() throws IOException {
+		Path recipes = GENERATED.resolve("data/livestockcraft/recipe");
+		JsonObject cake = jsonObject(recipes.resolve("cake.json"));
+		assertEquals("c:eggs", cake.getAsJsonObject("key").getAsJsonObject("E").get("tag").getAsString());
+		JsonObject pie = jsonObject(recipes.resolve("pumpkin_pie.json"));
+		assertTrue(pie.getAsJsonArray("ingredients").asList().stream().map(JsonElement::getAsJsonObject)
+			.anyMatch(entry -> entry.has("tag") && "c:eggs".equals(entry.get("tag").getAsString())));
+		JsonObject eggs = jsonObject(GENERATED.resolve("data/c/tags/item/eggs.json"));
+		assertFalse(eggs.has("replace") && eggs.get("replace").getAsBoolean());
+		List<String> values = eggs.getAsJsonArray("values").asList().stream().map(JsonElement::getAsString).toList();
+		assertTrue(values.containsAll(List.of("livestockcraft:cold_egg", "livestockcraft:warm_egg")));
+		assertFalse(values.contains("minecraft:egg"), "Both loaders already provide the vanilla egg");
+	}
+
 	/** The crafting recipes of the mod items are generated, the pouch gives 4 and the grinder takes any wooden slab. */
 	@Test
 	void craftingRecipesAreGenerated() throws IOException {

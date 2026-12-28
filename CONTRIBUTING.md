@@ -64,6 +64,12 @@ the `quality-reports` artifact.
 Pull requests are squash-merged: the pull request title becomes the commit message
 and its emoji decides the changelog section. A check enforces the format of the title.
 
+### Recipe compatibility
+
+Prefer existing vanilla or common `c:` tags for interchangeable ingredients. Check what Fabric and NeoForge
+already provide before adding a tag or recipe. If only one loader needs a fallback, ship the recipe and its
+unlock advancement only on that loader. Leave vanilla recipe IDs available to datapacks.
+
 ### Translations
 
 Add `src/main/resources/assets/livestockcraft/lang/<locale>.json` with **every** key of

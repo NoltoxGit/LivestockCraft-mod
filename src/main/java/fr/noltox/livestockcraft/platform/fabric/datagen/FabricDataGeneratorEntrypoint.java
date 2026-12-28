@@ -75,6 +75,7 @@ import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -162,6 +163,8 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				ModItems.NECK_SASH.get(),
 				ModItems.CATTLE_BLANKET.get()
 			);
+			// Both loaders already contribute minecraft:egg to c:eggs.
+			getOrCreateTagBuilder(ModTags.EGGS).add(ModItems.COLD_EGG.get(), ModItems.WARM_EGG.get());
 			// The common milk tag of Fabric and NeoForge, so other mods accept our milk. Vanilla milk is listed too, so the
 			// cake keeps working even if a pack empties the loader's own entries.
 			getOrCreateTagBuilder(ModTags.MILK_BUCKETS)
@@ -419,12 +422,20 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.define('A', ModTags.MILK_BUCKETS)
 				.define('B', Items.SUGAR)
 				.define('C', Items.WHEAT)
-				.define('E', Items.EGG)
+				.define('E', ModTags.EGGS)
 				.pattern("AAA")
 				.pattern("BEB")
 				.pattern("CCC")
-				.unlockedBy(getHasName(Items.EGG), has(Items.EGG))
+				.unlockedBy(getHasName(Items.EGG), has(ModTags.EGGS))
 				.save(exporter, LivestockCraft.id("cake"));
+
+			// Fabric needs this fallback. NeoForge excludes it and its advancement from the shared output.
+			ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, Items.PUMPKIN_PIE)
+				.requires(Items.PUMPKIN)
+				.requires(Items.SUGAR)
+				.requires(ModTags.EGGS)
+				.unlockedBy(getHasName(Items.EGG), has(ModTags.EGGS))
+				.save(exporter, LivestockCraft.id("pumpkin_pie"));
 
 			ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CATTLE_PASSPORT.get())
 				.define('M', net.minecraft.tags.ItemTags.MEAT)
