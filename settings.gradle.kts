@@ -31,8 +31,8 @@ pluginManagement {
 plugins {
 	id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 	// Keep in sync with the `stonecutter` version in gradle/libs.versions.toml!
-	id("dev.kikugie.stonecutter") version "0.10.1"
-	id("dev.kikugie.loom-back-compat") version "0.4.3" // Keep in sync with `loomx` in gradle/libs.versions.toml!
+	id("dev.kikugie.stonecutter") version "0.10.2"
+	id("dev.kikugie.loom-back-compat") version "0.4.4" // Keep in sync with `loomx` in gradle/libs.versions.toml!
 }
 
 stonecutter {

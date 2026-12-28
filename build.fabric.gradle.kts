@@ -66,6 +66,8 @@ repositories {
 configurations.configureEach {
 	resolutionStrategy {
 		force("net.fabricmc:fabric-loader:${prop("deps.fabric-loader")}")
+		// GeckoLib's Maven dependency otherwise raises the dev runtime above our advertised minimum.
+		force("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric-api")}")
 	}
 }
 
