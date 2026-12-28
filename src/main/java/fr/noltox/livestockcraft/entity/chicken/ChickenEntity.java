@@ -156,7 +156,11 @@ public class ChickenEntity extends DomesticAnimal {
 			eggTime = nextEggTime();
 		} else if (--eggTime <= 0) {
 			playSound(SoundEvents.CHICKEN_EGG, 1.0F, (float) random.triangle(1.0, 0.2));
-			spawnAtLocation(Items.EGG);
+			spawnAtLocation(switch (getClimate()) {
+				case TEMPERATE -> Items.EGG;
+				case COLD -> ModItems.COLD_EGG.get();
+				case WARM -> ModItems.WARM_EGG.get();
+			});
 			gameEvent(GameEvent.ENTITY_PLACE);
 			eggTime = nextEggTime();
 		}

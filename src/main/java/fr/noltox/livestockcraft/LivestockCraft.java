@@ -65,9 +65,13 @@ public class LivestockCraft {
 		ModSounds.init();
 		ModParticles.init();
 		ModNetworking.init();
-		LivestockCraft.xplat().onCommonSetup(() -> DispenserBlock.registerBehavior(Items.BUCKET,
-			new MilkingDispenseBehavior(Objects.requireNonNullElseGet(DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET),
-				DefaultDispenseItemBehavior::new))));
+		LivestockCraft.xplat().onCommonSetup(() -> {
+			DispenserBlock.registerProjectileBehavior(ModItems.COLD_EGG.get());
+			DispenserBlock.registerProjectileBehavior(ModItems.WARM_EGG.get());
+			DispenserBlock.registerBehavior(Items.BUCKET,
+				new MilkingDispenseBehavior(Objects.requireNonNullElseGet(DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET),
+					DefaultDispenseItemBehavior::new)));
+		});
 	}
 
 	/** Values from {@code livestockcraft.toml}, loaded once at startup. */
