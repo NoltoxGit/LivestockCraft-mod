@@ -7,6 +7,67 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.53.0](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.4-beta...v26.53.0) - 2026-12-28
+
+### ✨ Features
+
+- Add crafting recipes for the mod's tools and blocks ([334dc88](https://github.com/NoltoxGit/LivestockCraft-mod/commit/334dc88e6e4e068be424d1f6da3b3cad936d053c))
+- Add breed-specific bovine meat and horn drops ([72237f3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/72237f37917e640bc66647b553f5a1e84fbf9d64))
+- Add redstone-powered electric meat grinder ([6873ad0](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6873ad0d0a2d1079baf10e0df8b83f919c408d0a))
+- Add 14 humorous cattle advancements and rodeo challenges ([e7589e9](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e7589e99e6adb6d343d117e0e3ae713458bf45ab))
+- Sell bovine accessories through the wandering trader ([68d7214](https://github.com/NoltoxGit/LivestockCraft-mod/commit/68d7214c4136929d5ee3d00f0a77c70bf4fb1635))
+- Describe breed drops in Advanced Loot Info ([ca98474](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ca98474e1d934da416610b4fc2d630f815256463))
+- Add temperate chickens from Red Junglefowl to Sussex ([b416145](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b4161450db4068c366e09da27d23e34f40e576b8))
+- Play recorded rooster crows at dawn ([12f01d2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/12f01d27668880880d90c9aa97e7035fd8a0075c))
+- Craft the passport with any meat ([2294112](https://github.com/NoltoxGit/LivestockCraft-mod/commit/2294112a55ac0db12bca9517876aa68017be552f))
+- Show music notes while a rooster crows ([003e269](https://github.com/NoltoxGit/LivestockCraft-mod/commit/003e26928351323c7c27ef0746eca60239c9c907))
+- Add cold chickens from Feathered Red Junglefowl to Faverolles ([20444ae](https://github.com/NoltoxGit/LivestockCraft-mod/commit/20444aedcf7b06add063e7768f21d1d26232f635))
+- Add warm chickens from Naked Neck Red Junglefowl to Leghorn ([a057051](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a05705102b4d0861e860316c3957e753ff0455e1))
+- Add cold and warm eggs for chicken lines ([04e70e8](https://github.com/NoltoxGit/LivestockCraft-mod/commit/04e70e8d6806ae58b8f69255f690f86ba7fc2298))
+- Support the common egg tag in cake and pumpkin pie recipes ([0a81e46](https://github.com/NoltoxGit/LivestockCraft-mod/commit/0a81e468b46f9ce5cede873cc36b46ee6b03f28e))
+
+### 🐛 Bug fixes
+
+- Fix sleeping bovine heads sinking into the ground ([e955b2b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e955b2b46ede944ecbb5feaca5e3cebfb4a28526))
+- Fix client crash on the oldest supported NeoForge builds ([83839e3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/83839e3262d1b38bf8909c18c6132a27c1ab760d))
+
+### 🎨 Models, textures and assets
+
+- Update textures for Australian Milking Zebu and N'Dama spawn eggs ([38194ad](https://github.com/NoltoxGit/LivestockCraft-mod/commit/38194adcbf1f71be4b1f21994a2aa333b3581eca))
+- Compress every texture without quality loss ([b316183](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b3161837335d0071922312f72860f170d183823d))
+- Update logo references in README files ([479fb9c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/479fb9cbe9ae9fa5707750721605888e784e3c2e))
+- Speed up the chicken walk and run animations ([ce81d78](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ce81d786ae7241b28b59f1c57f3f6a6923dbacda))
+- Update spawn egg textures for Faverolles, Leghorn, and Sussex ([4cfa9b6](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4cfa9b6551d6d86ecfd0a7ff1432fc706cb5e087))
+- Give sleeping chickens a soft purr instead of the bovine breath ([4fe02a3](https://github.com/NoltoxGit/LivestockCraft-mod/commit/4fe02a3ead3ab8fe9fa2804949c13113600d5ccb))
+
+### 🌍 Translations
+
+- Rename the French passport to "Passeport du bétail" ([e445918](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e44591892b390933baa6661eed34e89bfbb4c7e9))
+- Rename the Cattle Passport to Livestock Passport ([b1489cc](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b1489cc32bd95867a3d82c2792f557c659a36db5))
+
+### ♻️ Refactoring
+
+- Generate closed-eye bovine textures from an eyelids JSON ([25638e2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/25638e2b63f07de1cdb9dc968ba0faa7e16ebb47))
+- Gate bovine drops by breed in one loot table for loot viewers ([a11cdc6](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a11cdc64f84ae4e02ba67d451ac8f4c7e2262660))
+- Split bovine code by species behind a shared domestic animal ([e4c40bb](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e4c40bb21c5d2e0bee3a4959d289c201aa154d9a))
+
+### 🪛 Build and dependencies
+
+- Compact the JSON files packed in the jar ([3df7c39](https://github.com/NoltoxGit/LivestockCraft-mod/commit/3df7c39aed2da07fbee886ad0cf0587dbf15bed0))
+- Update dependencies and improve modpack compatibility ([97a4928](https://github.com/NoltoxGit/LivestockCraft-mod/commit/97a49280f2e9678b1f621e69ff8369657c591958))
+
+### 👷 CI
+
+- Restrict secret-scan to commits reachable from HEAD ([3127370](https://github.com/NoltoxGit/LivestockCraft-mod/commit/3127370b4fbb09a935485b38c419eb09b70b0c6e))
+- Allow the egg time option name in the secret scan ([7d109c6](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7d109c660b04d2206a881f11da0d21d34f38f28a))
+
+### 📝 Documentation
+
+- Simplify the README files and update doc links ([81f5ef4](https://github.com/NoltoxGit/LivestockCraft-mod/commit/81f5ef42b5b1eb7f40bbd71a916866781f1d99e1))
+- Document chickens and the species packages ([a9dcd59](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a9dcd59de7c60106cf868a149e461ad885c8a2bc))
+- Document cold chickens ([a6c1415](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a6c141520072b1997fcec351438ac7ea30f1e7cc))
+- Document warm chickens ([d4d468e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d4d468e742eadf8ef0c32080e1dd90f5613f4b00))
+- Shorten the chicken section of both READMEs ([8ba3b53](https://github.com/NoltoxGit/LivestockCraft-mod/commit/8ba3b539b57da8c7ed50f591fb58d22fe947253a))
 ## [26.51.4-beta](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.3-alpha...v26.51.4-beta) - 2026-12-19
 
 ### ✨ Features
