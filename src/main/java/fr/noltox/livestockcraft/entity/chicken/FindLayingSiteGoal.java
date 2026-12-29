@@ -29,6 +29,7 @@ final class FindLayingSiteGoal extends Goal {
 
 	private final ChickenEntity chicken;
 	private Optional<LayingRoute> route = Optional.empty();
+	private Optional<NestVisit> nestVisit = Optional.empty();
 	private long nextCheck;
 
 	FindLayingSiteGoal(ChickenEntity chicken) {
@@ -55,6 +56,8 @@ final class FindLayingSiteGoal extends Goal {
 
 	@Override
 	public void stop() {
+		nestVisit.ifPresent(visit -> visit.site().cancelNestVisit(visit.readyAt()));
+		nestVisit = Optional.empty();
 		route = Optional.empty();
 		chicken.getNavigation().stop();
 	}
@@ -69,6 +72,10 @@ final class FindLayingSiteGoal extends Goal {
 		BlockPos approachPos = current.approach();
 		boolean arrived = isAtEntrance(approachPos);
 		long now = level.getGameTime();
+		if (nestVisit.isPresent()) {
+			tickNestVisit(level, arrived);
+			return;
+		}
 		if (!arrived && !chicken.getNavigation().isDone() && now < nextCheck) {
 			return;
 		}
@@ -76,8 +83,7 @@ final class FindLayingSiteGoal extends Goal {
 		ItemStack egg = new ItemStack(chicken.eggItem());
 		if (level.hasChunkAt(sitePos) && level.getBlockEntity(sitePos) instanceof EggLayingBlockEntity site
 			&& getApproach(site).equals(approachPos) && isAvailable(level, site, egg)) {
-			if (arrived && site.tryEnter(chicken, egg)) {
-				stop();
+			if (arrived && enterSite(site, egg, now)) {
 				return;
 			}
 			if (!arrived && !chicken.getNavigation().isDone()) {
@@ -87,6 +93,38 @@ final class FindLayingSiteGoal extends Goal {
 		if (canNavigate()) {
 			findRoute(level, sitePos);
 		} else {
+			stop();
+		}
+	}
+
+	private boolean enterSite(EggLayingBlockEntity site, ItemStack egg, long now) {
+		if (EggLayingBlock.isCoop(site.getBlockState())) {
+			if (!site.tryEnter(chicken, egg)) {
+				return false;
+			}
+			stop();
+			return true;
+		}
+		long readyAt = now + EggLayingBlockEntity.LAY_INTERVAL;
+		if (!site.reserveNest(chicken, egg, readyAt)) {
+			return false;
+		}
+		chicken.getNavigation().stop();
+		chicken.extendEggSearchDeadline(readyAt + RECHECK_TICKS);
+		nestVisit = Optional.of(new NestVisit(site, readyAt));
+		return true;
+	}
+
+	private void tickNestVisit(ServerLevel level, boolean arrived) {
+		NestVisit visit = nestVisit.orElseThrow();
+		EggLayingBlockEntity site = visit.site();
+		if (!arrived || site.isRemoved()) {
+			stop();
+		} else if (level.getGameTime() >= visit.readyAt()) {
+			if (EggLayingBlock.canAccess(level, site.getBlockPos(), site.getBlockState(), chicken)
+				&& site.finishNestVisit(level, new ItemStack(chicken.eggItem()), visit.readyAt())) {
+				chicken.resetEggTimer();
+			}
 			stop();
 		}
 	}
@@ -162,4 +200,6 @@ final class FindLayingSiteGoal extends Goal {
 	}
 
 	private record LayingRoute(BlockPos site, BlockPos approach) {}
+
+	private record NestVisit(EggLayingBlockEntity site, long readyAt) {}
 }
