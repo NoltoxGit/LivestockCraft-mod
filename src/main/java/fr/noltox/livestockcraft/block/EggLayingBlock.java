@@ -159,10 +159,17 @@ public abstract class EggLayingBlock extends BaseEntityBlock {
 	/** The coop opens toward the placer and exposes its contents to hoppers below. */
 	public static final class Coop extends EggLayingBlock {
 		private static final MapCodec<Coop> CODEC = simpleCodec(Coop::new);
+		// The horizontal faces are not sturdy, so walls and fences leave the coop free-standing.
+		private static final VoxelShape SUPPORT_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
 
 		public Coop(Properties properties) {
 			super(properties);
 			registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FULL, false));
+		}
+
+		@Override
+		protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+			return SUPPORT_SHAPE;
 		}
 
 		@Override
