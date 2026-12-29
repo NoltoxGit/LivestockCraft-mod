@@ -476,7 +476,7 @@ class ResourceValidationTest {
 
 	private static List<String> blockAssetErrors() throws IOException {
 		Set<String> models = names(ASSETS.resolve("geo/block"), ".geo.json");
-		Set<String> textures = names(ASSETS.resolve("textures/block"), ".png");
+		Set<String> textures = relativeNames(ASSETS.resolve("textures/block"), ".png");
 		Set<String> animations = names(ASSETS.resolve("animations/block"), ".animation.json");
 		List<String> errors = new ArrayList<>();
 		for (String model : models) {
@@ -510,18 +510,43 @@ class ResourceValidationTest {
 				errors.add(file + " lacks bones animated by animations/block/" + model + ".animation.json: " + missing);
 			}
 		}
-		for (String texture : textures) {
-			// A model may switch textures by block state: <model>_<variant>.png belongs to <model>.
-			if (!models.contains(texture) && models.stream().noneMatch(model -> texture.startsWith(model + "_"))) {
-				errors.add("textures/block/" + texture + ".png is not used by any geo/block model");
-			}
-		}
+		checkBlockTextures(models, textures, errors);
 		for (String animation : animations) {
 			if (!models.contains(animation)) {
 				errors.add("animations/block/" + animation + ".animation.json is not used by any geo/block model");
 			}
 		}
 		return errors;
+	}
+
+	private static void checkBlockTextures(Set<String> geoModels, Set<String> textures, List<String> errors) throws IOException {
+		Set<String> referenced = new TreeSet<>();
+		String prefix = NAMESPACE + ":block/";
+		for (Path root : List.of(ASSETS, GENERATED_ASSETS)) {
+			for (Path model : files(root.resolve("models/block"), ".json")) {
+				JsonObject bindings = jsonObject(model).getAsJsonObject("textures");
+				if (bindings == null) {
+					continue;
+				}
+				for (JsonElement value : bindings.asMap().values()) {
+					String id = value.getAsString();
+					if (id.startsWith(prefix)) {
+						String texture = id.substring(prefix.length());
+						referenced.add(texture);
+						if (!textures.contains(texture)) {
+							errors.add(relative(root, model) + " uses missing texture " + id);
+						}
+					}
+				}
+			}
+		}
+		for (String texture : textures) {
+			// GeckoLib models may select a texture variant in Java.
+			if (!referenced.contains(texture) && !geoModels.contains(texture)
+				&& geoModels.stream().noneMatch(model -> texture.startsWith(model + "_"))) {
+				errors.add("textures/block/" + texture + ".png is not used by any block model");
+			}
+		}
 	}
 
 	/** Bone name to parent name, an empty parent for a root bone. */
@@ -570,7 +595,7 @@ class ResourceValidationTest {
 	void craftingRecipesAreGenerated() throws IOException {
 		Path recipes = GENERATED.resolve("data/livestockcraft/recipe");
 		for (String item : List.of("cattle_passport", "bull_rope", "milk_can", "excellence_pouch", "meat_grinder",
-			"electric_meat_grinder")) {
+			"electric_meat_grinder", "chicken_nest", "chicken_coop")) {
 			JsonObject recipe = jsonObject(recipes.resolve(item + ".json"));
 			assertEquals("livestockcraft:" + item, recipe.getAsJsonObject("result").get("id").getAsString());
 		}
