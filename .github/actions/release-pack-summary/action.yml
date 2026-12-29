@@ -1,0 +1,7 @@
+name: Publish resource pack compression summary
+description: Append the compression report after the Gradle cache summary
+runs:
+  using: node24
+  main: main.cjs
+  post: post.cjs
+  post-if: '!cancelled()'
