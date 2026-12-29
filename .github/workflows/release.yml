@@ -2,19 +2,20 @@ name: release
 
 # Manual CalVer release (YY.0W.MINOR): Actions > release > Run workflow.
 #
-# 1. build: computes the next version (YY.0W = ISO week-based year and zero-padded
+# 1. optimize-pack: recompresses resource-pack PNGs losslessly for the release build.
+# 2. build: computes the next version (YY.0W = ISO week-based year and zero-padded
 #    ISO week of today's date (UTC), MINOR = 0 for the first release of the week,
 #    then +1 for each extra release in the same week), writes it to
 #    stonecutter.properties.toml, regenerates CHANGELOG.md (git-cliff) and builds
 #    every loader. Read-only, no secrets.
-# 2. attest: signs a SLSA build provenance attestation for the jars.
-# 3. github-release: commits "🔖 Release vX", tags it and creates the GitHub
+# 3. attest: signs a SLSA build provenance attestation for the jars.
+# 4. github-release: commits "🔖 Release vX", tags it and creates the GitHub
 #    release with the jars.
-# 4. publish: publishes to Modrinth/CurseForge when vars.PUB_MODS_ENABLE is "true".
+# 5. publish: publishes to Modrinth/CurseForge when vars.PUB_MODS_ENABLE is "true".
 #    Runs in the "publish" environment, the only place the publishing tokens live.
 #    It uploads the attested jars themselves (checked against SHA256SUMS): nothing is rebuilt.
 #
-# "dry-run" stops after the build: nothing is attested, committed, tagged or uploaded.
+# "dry-run" stops after the build and its workflow artifact upload.
 
 on:
   workflow_dispatch:
@@ -25,7 +26,7 @@ on:
         options: [ alpha, beta, release ]
         default: beta
       dry-run:
-        description: "Dry run (compute version, changelog and build only)"
+        description: "Dry run (optimize resources, generate changelog and build only)"
         type: boolean
         default: false
 
@@ -36,8 +37,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  optimize-pack:
+    name: Optimize resource pack
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Optimize PNG assets with OxiPNG
+        env:
+          OXIPNG_VERSION: 10.2.1
+          OXIPNG_SHA256: 46e3c4beb9aae57290ad809dd3374b07153579d3322a3778c53900633618b7c6
+        run: |
+          package="oxipng-${OXIPNG_VERSION}-x86_64-unknown-linux-gnu"
+          archive="$RUNNER_TEMP/$package.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/oxipng/oxipng/releases/download/v${OXIPNG_VERSION}/$package.tar.gz"
+          echo "$OXIPNG_SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          python3 scripts/release-pack.py optimize "$RUNNER_TEMP/optimized-pack" "$RUNNER_TEMP/$package/oxipng"
+
+      - name: Upload optimized pack
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: optimized-pack
+          path: ${{ runner.temp }}/optimized-pack
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
   build:
     name: Build release
+    needs: optimize-pack
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     timeout-minutes: 30
@@ -58,6 +95,11 @@ jobs:
         with:
           fetch-depth: 0 # full history and tags, needed for CalVer and git-cliff
           persist-credentials: false
+
+      # Post actions run in reverse order, so this publishes after Gradle's cache summary.
+      # The pinned actionlint 1.7.12 requires workspace-relative syntax for local actions.
+      - name: Register pack compression summary
+        uses: ./.github/actions/release-pack-summary # zizmor: ignore[self-repository]
 
       - name: Compute CalVer version
         id: version
@@ -157,6 +199,15 @@ jobs:
           key: ${{ runner.os }}-loom-build-${{ hashFiles('gradle.properties', 'stonecutter.properties.toml', 'gradle/libs.versions.toml', '**/build*.gradle.kts') }}
           restore-keys: ${{ runner.os }}-loom-build-
 
+      - name: Download optimized pack
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: optimized-pack
+          path: ${{ runner.temp }}/optimized-pack
+
+      - name: Apply optimized PNG assets
+        run: python3 scripts/release-pack.py apply "$RUNNER_TEMP/optimized-pack"
+
       - name: Build
         run: ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
 
@@ -165,6 +216,11 @@ jobs:
 
       - name: Check jar metadata
         run: python3 scripts/check-jar-metadata.py build/libs/*/*.jar
+
+      - name: Measure resource pack compression
+        run: |
+          python3 scripts/release-pack.py report "$RUNNER_TEMP/optimized-pack" \
+            "$RUNNER_TEMP/release-pack-summary.md" build/libs/*/*.jar
 
       - name: Collect release files
         run: |
