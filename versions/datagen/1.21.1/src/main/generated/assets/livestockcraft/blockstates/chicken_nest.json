@@ -1,0 +1,55 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "livestockcraft:block/chicken_nest"
+      },
+      "when": {
+        "eggs": "0|1|2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/chicken_nest_egg"
+      },
+      "when": {
+        "eggs": "1|2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/chicken_nest_egg",
+        "y": 180
+      },
+      "when": {
+        "eggs": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/chicken_nest_egg",
+        "y": 90
+      },
+      "when": {
+        "eggs": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/chicken_nest_egg",
+        "y": 270
+      },
+      "when": {
+        "eggs": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/chicken_nest_full"
+      },
+      "when": {
+        "eggs": "5"
+      }
+    }
+  ]
+}

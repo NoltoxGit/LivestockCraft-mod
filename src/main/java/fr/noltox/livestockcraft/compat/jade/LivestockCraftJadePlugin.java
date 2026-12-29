@@ -1,7 +1,10 @@
 package fr.noltox.livestockcraft.compat.jade;
 
+import fr.noltox.livestockcraft.block.EggLayingBlock;
+import fr.noltox.livestockcraft.block.EggLayingBlockEntity;
 import fr.noltox.livestockcraft.block.MilkCanBlock;
 import snownee.jade.api.IWailaClientRegistration;
+import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 
@@ -10,7 +13,13 @@ import snownee.jade.api.WailaPlugin;
 public class LivestockCraftJadePlugin implements IWailaPlugin {
 
 	@Override
+	public void register(IWailaCommonRegistration registration) {
+		registration.registerBlockDataProvider(ChickenEggsJadeProvider.INSTANCE, EggLayingBlockEntity.class);
+	}
+
+	@Override
 	public void registerClient(IWailaClientRegistration registration) {
 		registration.registerBlockComponent(MilkCanJadeProvider.INSTANCE, MilkCanBlock.class);
+		registration.registerBlockComponent(ChickenEggsJadeProvider.INSTANCE, EggLayingBlock.class);
 	}
 }

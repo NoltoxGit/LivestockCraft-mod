@@ -1,0 +1,22 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "1": "livestockcraft:block/chicken_nest_full",
+    "particle": "livestockcraft:block/chicken_nest"
+  },
+  "elements": [
+    {
+      "from": [8, 1, 5],
+      "to": [10, 3, 7],
+      "rotation": {"angle": -22.5, "axis": "y", "origin": [9, 2, 6]},
+      "faces": {
+        "north": {"uv": [3, 6, 3.5, 6.5], "texture": "#1"},
+        "east": {"uv": [3.5, 6, 4, 6.5], "texture": "#1"},
+        "south": {"uv": [2.5, 7.5, 3, 8], "texture": "#1"},
+        "west": {"uv": [0, 7.75, 0.5, 8.25], "texture": "#1"},
+        "up": {"uv": [0.5, 7.75, 1, 8.25], "texture": "#1"},
+        "down": {"uv": [1, 7.75, 1.5, 8.25], "texture": "#1"}
+      }
+    }
+  ]
+}
