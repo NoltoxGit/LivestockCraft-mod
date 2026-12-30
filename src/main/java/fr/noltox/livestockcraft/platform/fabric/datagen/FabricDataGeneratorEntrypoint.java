@@ -315,6 +315,16 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 					.when(BovineBreedCondition.breeds(horned))
 					.when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
 						lookup, HORN_CHANCE, HORN_LOOTING_BONUS)))));
+			LootTable.Builder pork = LootTable.lootTable();
+			for (int tier = 0; tier < 3; tier++) {
+				CompoundTag data = new CompoundTag();
+				data.putInt("PorkTier", tier);
+				pork.withPool(pool(drop(lookup, Items.PORKCHOP, 1 + tier, 3 + tier)
+						.apply(SmeltItemFunction.smelted().when(shouldSmeltLoot(lookup)))
+						.when(LootItemEntityPropertyCondition.hasProperties(
+							LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().nbt(new NbtPredicate(data))))));
+			}
+			output.accept(ModEntities.PIG.get().getDefaultLootTable(), pork);
 			// Same as the vanilla chicken, for every breed.
 			output.accept(ModEntities.CHICKEN.get().getDefaultLootTable(), LootTable.lootTable()
 				.withPool(pool(drop(lookup, Items.FEATHER, 0, 2)))
@@ -610,6 +620,9 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		@Override
 		public void generateItemModels(ItemModelGenerators generator) {
 			for (Supplier<Item> egg : ModItems.BOVINE_SPAWN_EGGS) {
+				flatItem(generator, egg.get(), "spawn_egg/" + BuiltInRegistries.ITEM.getKey(egg.get()).getPath());
+			}
+			for (Supplier<Item> egg : ModItems.PIG_SPAWN_EGGS) {
 				flatItem(generator, egg.get(), "spawn_egg/" + BuiltInRegistries.ITEM.getKey(egg.get()).getPath());
 			}
 			for (Supplier<Item> egg : ModItems.CHICKEN_SPAWN_EGGS) {

@@ -51,6 +51,7 @@ public final class ModTags {
 	public static final TagKey<Block> WARM_BOVINES_SPAWNABLE_ON =
 		TagKey.create(Registries.BLOCK, LivestockCraft.id("warm_bovines_spawnable_on"));
 
+	public static final TagKey<Block> PIG_DIGGABLE = TagKey.create(Registries.BLOCK, LivestockCraft.id("pig_diggable"));
 	private ModTags() {
 	}
 }

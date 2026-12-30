@@ -5,6 +5,7 @@ package fr.noltox.livestockcraft.platform.neoforge;
 /*import com.mojang.serialization.MapCodec;
 import fr.noltox.livestockcraft.LivestockCraft;
 import fr.noltox.livestockcraft.platform.Platform;
+import fr.noltox.livestockcraft.registry.ModTags;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -166,6 +167,9 @@ public final class NeoforgePlatform implements Platform {
 		checkNotBound();
 		// Same logic as on Fabric: swap each anchor entry for the entries the replacement returns.
 		creatureSpawnEdits.add((biome, creatures) -> {
+			if (anchor == EntityType.PIG && (biome.is(ModTags.SPAWNS_COLD_BOVINES) || biome.is(ModTags.SPAWNS_WARM_BOVINES))) {
+				return;
+			}
 			List<SpawnerData> anchors = creatures.stream().filter(entry -> entry.type == anchor).toList();
 			creatures.removeAll(anchors);
 			anchors.forEach(entry -> creatures.addAll(replacement.apply(entry)));
@@ -179,6 +183,9 @@ public final class NeoforgePlatform implements Platform {
 		checkNotBound();
 		// Recorded after replaceCreatureSpawns, which keeps the anchor entries, so a biome is never edited twice.
 		creatureSpawnEdits.add((biome, creatures) -> {
+			if (unlessPresent == EntityType.PIG && (biome.is(ModTags.SPAWNS_COLD_BOVINES) || biome.is(ModTags.SPAWNS_WARM_BOVINES))) {
+				return;
+			}
 			if (biome.is(biomes) && creatures.stream().noneMatch(spawn -> spawn.type == unlessPresent)) {
 				creatures.add(entry.get());
 			}

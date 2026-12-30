@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "livestockcraft:item/spawn_egg/jersey_red_spawn_egg"
+  }
+}
