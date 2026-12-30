@@ -63,7 +63,10 @@ public class PigEntity extends DomesticAnimal {
 	private static final EntityDataAccessor<Boolean> DIGGING =
 		SynchedEntityData.defineId(PigEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final RawAnimation DIG = RawAnimation.begin().thenPlay("misc.dig");
-	private static final RawAnimation SNOUT = RawAnimation.begin().thenLoop("misc.groin");
+	private static final RawAnimation SNOUT = RawAnimation.begin().thenPlay("misc.groin");
+	// Client-side only. Each rendered pig has its own clock, independent of the herd.
+	private int nextSnoutTick = -1;
+	private boolean movingSnout;
 	private int remaining = -1;
 	public PigEntity(EntityType<? extends PigEntity> type, Level level) {
 		super(type, level);
@@ -268,8 +271,26 @@ public class PigEntity extends DomesticAnimal {
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		super.registerControllers(controllers);
-		controllers.add(
-			new AnimationController<>(this, "snout", 0, state -> isHeadAnimated() ? PlayState.STOP : state.setAndContinue(SNOUT)));
+		controllers.add(new AnimationController<>(this, "snout", 0, state -> {
+			var controller = state.getController();
+			if (movingSnout && (isHeadAnimated() || controller.hasAnimationFinished())) {
+				controller.forceAnimationReset();
+				movingSnout = false;
+				nextSnoutTick = -1;
+			}
+			if (isHeadAnimated()) {
+				nextSnoutTick = -1;
+				return PlayState.STOP;
+			}
+			if (nextSnoutTick < 0) {
+				nextSnoutTick = tickCount + 100 + random.nextInt(141);
+			}
+			if (tickCount < nextSnoutTick) {
+				return PlayState.STOP;
+			}
+			movingSnout = true;
+			return state.setAndContinue(SNOUT);
+		}));
 	}
 
 	@Override

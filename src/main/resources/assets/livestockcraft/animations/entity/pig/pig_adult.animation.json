@@ -2066,7 +2066,7 @@
       }
     },
     "misc.groin": {
-      "loop": true,
+      "loop": false,
       "animation_length": 0.6667,
       "bones": {
         "groin": {
