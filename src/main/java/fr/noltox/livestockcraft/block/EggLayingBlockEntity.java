@@ -41,7 +41,7 @@ public final class EggLayingBlockEntity extends BlockEntity implements WorldlyCo
 	private static final int SLOT_COUNT = 3;
 	private static final int[] OUTPUT_SLOTS = {EGG_SLOT, COLD_EGG_SLOT, WARM_EGG_SLOT};
 	private static final int[] NO_SLOTS = {};
-	public static final int LAY_INTERVAL = 60;
+	private static final int LAY_INTERVAL = 60;
 	private static final int EXIT_RETRY_INTERVAL = 20;
 	private static final String HEN_TAG = "Hen";
 	private static final String PENDING_EGG_TAG = "PendingEgg";
@@ -53,8 +53,6 @@ public final class EggLayingBlockEntity extends BlockEntity implements WorldlyCo
 	private ItemStack pendingEgg = ItemStack.EMPTY;
 	private long layAt;
 	private long nextExitAttempt;
-	/** A visible hen owns this nest briefly while its laying goal runs. */
-	private long visibleVisit = Long.MIN_VALUE;
 	private boolean refreshModel;
 
 	public EggLayingBlockEntity(BlockPos pos, BlockState state) {
@@ -74,38 +72,12 @@ public final class EggLayingBlockEntity extends BlockEntity implements WorldlyCo
 	}
 
 	public boolean isAvailableFor(ItemStack egg) {
-		Level level = getLevel();
-		return occupant == null && !isRemoved() && eggSlot(egg) >= 0 && getEggCount() < getCapacity()
-			&& (level == null || level.getGameTime() > visibleVisit + EXIT_RETRY_INTERVAL);
-	}
-
-	public boolean reserveNest(ChickenEntity hen, ItemStack egg, long readyAt) {
-		if (!(getLevel() instanceof ServerLevel level) || EggLayingBlock.isCoop(getBlockState())
-			|| !isAvailableFor(egg) || !EggLayingBlock.canAccess(level, getBlockPos(), getBlockState(), hen)) {
-			return false;
-		}
-		visibleVisit = readyAt;
-		return true;
-	}
-
-	public void cancelNestVisit(long readyAt) {
-		if (visibleVisit == readyAt) {
-			visibleVisit = Long.MIN_VALUE;
-		}
-	}
-
-	public boolean finishNestVisit(ServerLevel level, ItemStack egg, long readyAt) {
-		if (visibleVisit != readyAt || isRemoved() || level.getGameTime() < readyAt) {
-			return false;
-		}
-		cancelNestVisit(readyAt);
-		return storeEgg(level, egg);
+		return occupant == null && !isRemoved() && eggSlot(egg) >= 0 && getEggCount() < getCapacity();
 	}
 
 	public boolean tryEnter(ChickenEntity hen, ItemStack egg) {
 		if (!(getLevel() instanceof ServerLevel level) || !level.equals(hen.level()) || !hen.isAlive() || hen.isBaby()
-			|| hen.isRooster() || !hen.isTamed() || hen.isPassenger() || hen.isVehicle()
-			|| !EggLayingBlock.isCoop(getBlockState()) || !isAvailableFor(egg)
+			|| hen.isRooster() || !hen.isTamed() || hen.isPassenger() || hen.isVehicle() || !isAvailableFor(egg)
 			|| !EggLayingBlock.canAccess(level, getBlockPos(), getBlockState(), hen)) {
 			return false;
 		}
@@ -142,26 +114,20 @@ public final class EggLayingBlockEntity extends BlockEntity implements WorldlyCo
 	}
 
 	private void layEgg(ServerLevel level) {
-		if (storeEgg(level, pendingEgg)) {
-			pendingEgg = ItemStack.EMPTY;
-		}
-	}
-
-	private boolean storeEgg(ServerLevel level, ItemStack egg) {
-		int slot = eggSlot(egg);
+		int slot = eggSlot(pendingEgg);
 		if (slot < 0 || getEggCount() >= getCapacity()) {
-			return false;
+			return;
 		}
 		ItemStack stack = eggs.get(slot);
 		if (stack.isEmpty()) {
-			eggs.set(slot, egg.copyWithCount(1));
+			eggs.set(slot, pendingEgg);
 		} else {
 			stack.grow(1);
 		}
+		pendingEgg = ItemStack.EMPTY;
 		contentsChanged();
 		level.playSound(null, getBlockPos(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		level.gameEvent(GameEvent.ENTITY_PLACE, getBlockPos(), GameEvent.Context.of(getBlockState()));
-		return true;
 	}
 
 	void releaseOnBreak(ServerLevel level, BlockState oldState) {

@@ -179,10 +179,6 @@ public class ChickenEntity extends DomesticAnimal {
 		return eggTime == 0 && isAlive() && !isBaby() && !isRooster() && canSeekLayingSite();
 	}
 
-	void extendEggSearchDeadline(long deadline) {
-		eggSearchDeadline = Math.max(eggSearchDeadline, deadline);
-	}
-
 	Item eggItem() {
 		return switch (getClimate()) {
 			case TEMPERATE -> Items.EGG;
