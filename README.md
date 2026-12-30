@@ -146,10 +146,10 @@ follow one line. Check their rate with the Livestock Passport or Jade.
 | --- | --- | --- | --- |
 | 0% | Wild Boar | 1–3 | — |
 | 5–20% | Tamed Wild Boar | 1–3 | — |
-| 25–45% | Feral Pig | 2–4 | 4–8 min |
-| 50–70% | Red Wattle | 2–4 | 3–6 min |
-| 75–95% | Jersey Red | 3–5 | 2–4 min |
-| 100% | **Duroc** | 3–5 | 1–2 min |
+| 25–45% | Feral Pig | 2–4 | 8–16 min |
+| 50–70% | Red Wattle | 2–4 | 6–12 min |
+| 75–95% | Jersey Red | 3–5 | 4–8 min |
+| 100% | **Duroc** | 3–5 | 2–4 min |
 
 Piglets drop no meat. Looting increases the yield and fire cooks the porkchops.
 
@@ -191,7 +191,7 @@ You can change everything in game from the mod list (with Mod Menu on Fabric) or
 | Fewer vanilla chickens | `false` | Half as many vanilla chickens where Red Junglefowl spawn |
 | Wild boar spawn rate | `1.0` | Relative to vanilla pigs (`0` disables natural spawning) |
 | Fewer vanilla pigs | `false` | Halve vanilla pig spawn weight where boars spawn |
-| Digging intervals | `5-10`, `1-2` | Minutes at 0% and 100%. The game interpolates between these limits starting at 25% |
+| Digging intervals | `10-20`, `2-4` | Minutes at 0% and 100%. The game interpolates between these limits starting at 25% |
 | Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, at 0%, 50%, 75% and 100% |
 
 ## 💬 Help and ideas
