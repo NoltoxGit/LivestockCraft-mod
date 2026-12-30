@@ -20,6 +20,7 @@ public class PigModel extends DomesticAnimalModel<PigEntity> {
 
 	@Override
 	protected boolean addsLookToAnimation(PigEntity pig) {
-		return true;
+		// Piglet idle has no head keyframes. Adding the look every frame would accumulate yaw and pitch.
+		return !pig.isBaby();
 	}
 }
