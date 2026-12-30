@@ -20,12 +20,12 @@ repos:
 
   # Secret scanning of the staged changes (configuration: .gitleaks.toml).
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
     hooks:
       - id: gitleaks
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
       - id: check-json
       - id: check-merge-conflict
@@ -35,7 +35,7 @@ repos:
   # Blockbench exports, IDE launch configurations) and templates whose whitespace is part of the
   # output (cliff.toml, .github/release-notes.tera).
   - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
-    rev: 3.11.1
+    rev: e8b4e28241a9ae8296ba6e4a491b5da4eda73283 # frozen: 3.11.1
     hooks:
       - id: editorconfig-checker
         alias: ec
