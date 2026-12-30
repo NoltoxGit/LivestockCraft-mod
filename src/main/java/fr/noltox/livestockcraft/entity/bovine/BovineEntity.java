@@ -1,6 +1,7 @@
 package fr.noltox.livestockcraft.entity.bovine;
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.entity.YoungPlayGoal;
 import fr.noltox.livestockcraft.accessory.AccessorySlot;
 import fr.noltox.livestockcraft.accessory.BovineAccessories;
 import fr.noltox.livestockcraft.domestication.bovine.BovineDomestication;
@@ -222,8 +223,7 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 	private final SimpleContainer accessories = createAccessoryContainer();
 	/** Server only: the food that started the current love period was an Excellence Pouch. */
 	private boolean excellenceBreedingFeed;
-	/** Server only: true while {@link CalfPlayGoal} runs. */
-	private boolean playing;
+
 	/** Server only: true while {@link HerdGoal} runs. */
 	private boolean herded;
 	/** Server only: game time when this bovine can be milked again. */
@@ -280,7 +280,7 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 		goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.COW_FOOD), false));
 		goalSelector.addGoal(4, rainShelterGoal());
 		goalSelector.addGoal(5, followParentGoal(1.25));
-		goalSelector.addGoal(5, new CalfPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
+		goalSelector.addGoal(5, new YoungPlayGoal(this, 2.0, PLAY_TICKS, PLAY_CHANCE));
 		goalSelector.addGoal(6, new GrazeGoal(this, GRAZE_TICKS, GRAZE_BITE_TICK, GRAZE_CHANCE));
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -332,7 +332,7 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 
 	@Override
 	protected boolean isInHurry() {
-		return !isInRodeo() && (super.isInHurry() || getTarget() != null || playing || herded);
+		return !isInRodeo() && (super.isInHurry() || getTarget() != null || herded);
 	}
 
 	@Override
@@ -520,11 +520,6 @@ public class BovineEntity extends DomesticAnimal implements Shearable {
 				getZ() + Mth.cos(yaw) * forward, 8, 0.1, 0.05, 0.1, 0.05);
 		}
 		super.usePlayerItem(player, hand, stack);
-	}
-
-	/** Set by {@link CalfPlayGoal} on the server. */
-	void setPlaying(boolean playing) {
-		this.playing = playing;
 	}
 
 	/** Set by {@link HerdGoal} on the server. */
