@@ -1,7 +1,0 @@
-{
-  "render_type": "minecraft:cutout",
-  "parent": "livestockcraft:block/chicken_coop",
-  "textures": {
-    "0": "livestockcraft:block/chicken_coop_full"
-  }
-}

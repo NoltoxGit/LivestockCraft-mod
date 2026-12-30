@@ -4,7 +4,6 @@ package fr.noltox.livestockcraft.platform.fabric.datagen;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.noltox.livestockcraft.LivestockCraft;
-import fr.noltox.livestockcraft.block.EggLayingBlock;
 import fr.noltox.livestockcraft.block.ElectricMeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MilkCanBlock;
 import fr.noltox.livestockcraft.block.MilkCanContents;
@@ -67,13 +66,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.ItemModelGenerators;
-import net.minecraft.data.models.blockstates.Condition;
 import net.minecraft.data.models.blockstates.MultiPartGenerator;
-import net.minecraft.data.models.blockstates.MultiVariantGenerator;
-import net.minecraft.data.models.blockstates.PropertyDispatch;
 import net.minecraft.data.models.blockstates.Variant;
 import net.minecraft.data.models.blockstates.VariantProperties;
-import net.minecraft.data.models.blockstates.VariantProperties.Rotation;
 import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.data.models.model.TextureMapping;
@@ -195,8 +190,6 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		protected void addTags(HolderLookup.Provider registries) {
 			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 				.add(ModBlocks.MEAT_GRINDER.get(), ModBlocks.ELECTRIC_MEAT_GRINDER.get(), ModBlocks.MILK_CAN.get());
-			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.CHICKEN_COOP.get());
-			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_HOE).add(ModBlocks.CHICKEN_NEST.get());
 			getOrCreateTagBuilder(ModTags.COLD_BOVINES_SPAWNABLE_ON)
 				.add(Blocks.SNOW_BLOCK, Blocks.SNOW);
 			getOrCreateTagBuilder(ModTags.WARM_BOVINES_SPAWNABLE_ON)
@@ -386,8 +379,6 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			dropSelf(ModBlocks.MEAT_GRINDER.get());
 			dropSelf(ModBlocks.ELECTRIC_MEAT_GRINDER.get());
 			add(ModBlocks.MILK_CAN.get(), milkCan(ModBlocks.MILK_CAN.get()));
-			dropSelf(ModBlocks.CHICKEN_NEST.get());
-			dropSelf(ModBlocks.CHICKEN_COOP.get());
 		}
 
 		/** The can drops with its milk, like a shulker box; its model data picks the icon band of the milk. */
@@ -468,20 +459,6 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 				.pattern("B")
 				.pattern("I")
 				.unlockedBy(getHasName(Items.BUCKET), has(Items.BUCKET))
-				.save(exporter);
-			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.CHICKEN_NEST.get())
-				.define('W', Items.WHEAT)
-				.pattern("W W")
-				.pattern("WWW")
-				.unlockedBy(getHasName(Items.WHEAT), has(Items.WHEAT))
-				.save(exporter);
-			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.CHICKEN_COOP.get())
-				.define('P', net.minecraft.tags.ItemTags.PLANKS)
-				.define('S', net.minecraft.tags.ItemTags.WOODEN_SLABS)
-				.pattern("SSS")
-				.pattern("P P")
-				.pattern("PPP")
-				.unlockedBy("has_planks", has(net.minecraft.tags.ItemTags.PLANKS))
 				.save(exporter);
 			ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.EXCELLENCE_POUCH.get(), 4)
 				.define('L', Items.LEATHER)
@@ -570,41 +547,6 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			generator.blockStateOutput.accept(MultiPartGenerator.multiPart(ModBlocks.MILK_CAN.get())
 				.with(Variant.variant().with(VariantProperties.MODEL, milkCanModel)));
 			generator.skipAutoItemBlock(ModBlocks.MILK_CAN.get());
-			chickenHousingModels(generator);
-		}
-
-		private static void chickenHousingModels(BlockModelGenerators generator) {
-			Block nest = ModBlocks.CHICKEN_NEST.get();
-			ResourceLocation eggModel = LivestockCraft.id("block/chicken_nest_egg");
-			generator.blockStateOutput.accept(MultiPartGenerator.multiPart(nest)
-				.with(Condition.condition().term(EggLayingBlock.EGGS, 0, 1, 2, 3, 4),
-					Variant.variant().with(VariantProperties.MODEL, LivestockCraft.id("block/chicken_nest")))
-				.with(Condition.condition().term(EggLayingBlock.EGGS, 1, 2, 3, 4),
-					Variant.variant().with(VariantProperties.MODEL, eggModel))
-				.with(Condition.condition().term(EggLayingBlock.EGGS, 2, 3, 4),
-					Variant.variant().with(VariantProperties.MODEL, eggModel).with(VariantProperties.Y_ROT, Rotation.R180))
-				.with(Condition.condition().term(EggLayingBlock.EGGS, 3, 4),
-					Variant.variant().with(VariantProperties.MODEL, eggModel).with(VariantProperties.Y_ROT, Rotation.R90))
-				.with(Condition.condition().term(EggLayingBlock.EGGS, 4),
-					Variant.variant().with(VariantProperties.MODEL, eggModel).with(VariantProperties.Y_ROT, Rotation.R270))
-				.with(Condition.condition().term(EggLayingBlock.EGGS, 5),
-					Variant.variant().with(VariantProperties.MODEL, LivestockCraft.id("block/chicken_nest_full"))));
-			generator.skipAutoItemBlock(nest);
-
-			Block coop = ModBlocks.CHICKEN_COOP.get();
-			generator.blockStateOutput.accept(MultiVariantGenerator.multiVariant(coop)
-				.with(PropertyDispatch.properties(EggLayingBlock.FACING, EggLayingBlock.FULL).generate((facing, full) -> {
-					Rotation rotation = switch (facing) {
-						case EAST -> Rotation.R90;
-						case SOUTH -> Rotation.R180;
-						case WEST -> Rotation.R270;
-						default -> Rotation.R0;
-					};
-					return Variant.variant()
-						.with(VariantProperties.MODEL, LivestockCraft.id(full ? "block/chicken_coop_full" : "block/chicken_coop"))
-						.with(VariantProperties.Y_ROT, rotation);
-				})));
-			generator.skipAutoItemBlock(coop);
 		}
 
 		@Override
@@ -625,8 +567,6 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			flatItem(generator, ModItems.BULL_ROPE.get(), "bovine/bull_rope");
 			flatItem(generator, ModItems.MEAT_GRINDER.get(), "block/meat_grinder");
 			flatItem(generator, ModItems.ELECTRIC_MEAT_GRINDER.get(), "block/electric_meat_grinder");
-			flatItem(generator, ModBlocks.CHICKEN_NEST.get().asItem(), "block/chicken_nest");
-			flatItem(generator, ModBlocks.CHICKEN_COOP.get().asItem(), "block/chicken_coop");
 			milkCanModels(generator);
 			flatItem(generator, ModItems.TOUGH_BEEF.get(), "food/beef/tough_beef");
 			flatItem(generator, ModItems.COOKED_TOUGH_BEEF.get(), "food/beef/cooked_tough_beef");
