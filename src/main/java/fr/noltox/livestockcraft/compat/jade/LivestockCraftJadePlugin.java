@@ -19,6 +19,7 @@ public class LivestockCraftJadePlugin implements IWailaPlugin {
 
 	@Override
 	public void registerClient(IWailaClientRegistration registration) {
+		registration.registerEntityComponent(PigJadeProvider.INSTANCE, fr.noltox.livestockcraft.entity.pig.PigEntity.class);
 		registration.registerBlockComponent(MilkCanJadeProvider.INSTANCE, MilkCanBlock.class);
 		registration.registerBlockComponent(ChickenEggsJadeProvider.INSTANCE, EggLayingBlock.class);
 	}
