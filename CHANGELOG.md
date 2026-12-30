@@ -7,6 +7,35 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.53.1](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.53.0...v26.53.1) - 2026-12-30
+
+### ✨ Features
+
+- Add chicken nest and coop mechanics ([a51481d](https://github.com/NoltoxGit/LivestockCraft-mod/commit/a51481df4acedda7c02d93bdb458f35d94ce4c43))
+
+### 🐛 Bug fixes
+
+- Prevent fences and walls from connecting to chicken coops ([b6c000a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/b6c000acb19de40524c7c079cb97bec37d637df7))
+- Remove duplicate egg counts from Jade tooltips ([5c8a915](https://github.com/NoltoxGit/LivestockCraft-mod/commit/5c8a9158bf298f7e953323d228a711b00ef13e0b))
+- Keep hens visible while laying eggs in nests ([6a468fb](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6a468fbb1eadc38a663620882ce41d56a488f520))
+
+### 🎨 Models, textures and assets
+
+- Add chicken laying site assets and Jade tooltips ([7e6119e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7e6119e70c07737ddd932d0b6312a694bdc31f1c))
+
+### 🪛 Build and dependencies
+
+- Update Advanced Loot Info and Advanced Core Info ([9b94ada](https://github.com/NoltoxGit/LivestockCraft-mod/commit/9b94ada3a850c799946ab0251aec30dd1ccd8a53))
+
+### 👷 CI
+
+- Optimize resource packs for releases ([6a5656b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6a5656bd9db09dbc1c6a1a097465b9978dc8d655))
+- Update zizmor to 1.34.0 and pin pre-commit hooks ([543232a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/543232ac7c695968a7c360b9e92eb5e452df21ab))
+
+### 📝 Documentation
+
+- Limit subagents to necessary cases to save tokens ([97c0136](https://github.com/NoltoxGit/LivestockCraft-mod/commit/97c01364e24ebf4c9b2f6b5038c2221a47576ed2))
+- Reserve subagents for tests and document model choice per tool ([91e20e9](https://github.com/NoltoxGit/LivestockCraft-mod/commit/91e20e9c1c4ea51113a06da226b7312aeb6e7c69))
 ## [26.53.0](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.51.4-beta...v26.53.0) - 2026-12-28
 
 ### ✨ Features
