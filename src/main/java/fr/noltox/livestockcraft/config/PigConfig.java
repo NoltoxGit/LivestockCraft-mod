@@ -3,7 +3,7 @@ import fr.noltox.livestockcraft.domestication.chicken.LayTime;
 import java.util.function.IntUnaryOperator;
 
 public record PigConfig(double spawnWeightMultiplier, boolean reduceVanillaPigWeight, LayTime start, LayTime end) {
-	public static final PigConfig DEFAULT = new PigConfig(1.0, false, new LayTime(5, 10), new LayTime(1, 2));
+	public static final PigConfig DEFAULT = new PigConfig(1.0, false, new LayTime(10, 20), new LayTime(2, 4));
 	public PigConfig {
 		if (!(spawnWeightMultiplier >= 0 && spawnWeightMultiplier <= LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER)
 			|| start.minMinutes() < end.minMinutes() || start.maxMinutes() < end.maxMinutes()) {
