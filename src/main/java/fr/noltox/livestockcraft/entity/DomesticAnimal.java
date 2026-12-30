@@ -101,7 +101,9 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 	/** How long an animal stays awake after being woken up at night: 60 s. */
 	private static final int WAKE_TICKS = 1200;
 	/** Length of misc.sleep_stop (0.6 s): a woken animal stays still while it gets up. */
-	private static final int STAND_UP_TICKS = 12;
+	protected int standUpDuration() {
+		return 12;
+	}
 	/** Ticks from falling asleep to the first misc.sleep_loop: the movement transition, then misc.sleep_start. */
 	private static final int SLEEP_LOOP_START_TICKS = MOVEMENT_TRANSITION_TICKS + 12;
 	/** Sleep tick at which the body touches the ground in misc.sleep_start (0.375 s, after the transition). */
@@ -198,7 +200,11 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 
 	/** Server only: whether clients should see the animal run rather than walk. */
 	protected boolean isInHurry() {
-		return isPanicking();
+		return playing || isPanicking();
+	}
+	private boolean playing;
+	final void setPlaying(boolean playing) {
+		this.playing = playing;
 	}
 
 	// --- Goals ---
@@ -208,11 +214,11 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 	}
 
 	protected final Goal sleepGoal() {
-		return new SleepGoal(this, SLEEP_CHANCE, STAND_UP_TICKS);
+		return new SleepGoal(this, SLEEP_CHANCE, standUpDuration());
 	}
 
 	protected final Goal rainShelterGoal() {
-		return new RainShelterGoal(this, STAND_UP_TICKS);
+		return new RainShelterGoal(this, standUpDuration());
 	}
 
 	/**
@@ -314,7 +320,7 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 		super.tick();
 		if (level().isClientSide) {
 			if (standUpTicks > 0) {
-				if (standUpTicks == STAND_UP_TICKS) {
+				if (standUpTicks == standUpDuration()) {
 					raiseBodyDust();
 				}
 				standUpTicks--;
@@ -375,7 +381,7 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 				}
 			} else {
 				standingUpFromSleep = clientLyingState == SLEEPING;
-				standUpTicks = STAND_UP_TICKS;
+				standUpTicks = standUpDuration();
 			}
 			clientLyingState = posture;
 		}
@@ -657,12 +663,17 @@ public abstract class DomesticAnimal extends Animal implements GeoEntity {
 		controllers.add(new AnimationController<>(this, "movement", MOVEMENT_TRANSITION_TICKS, this::animateMovement));
 	}
 
+	protected boolean instantAction() {
+		return false;
+	}
+
 	private PlayState animateMovement(AnimationState<DomesticAnimal> state) {
 		boolean standingUp = !state.isMoving() && !isLyingDown() && standUpTicks > 0;
 		// Between misc.sleep_start and misc.sleep_loop, GeckoLib transitions from the bone snapshots taken before
 		// lying down, which snaps the animal up and lies it down again: no transition once the entry one is over.
 		boolean lyingDown = isLyingDown() && lyingTicks >= MOVEMENT_TRANSITION_TICKS;
-		state.getController().transitionLength(standingUp || lyingDown ? 0 : MOVEMENT_TRANSITION_TICKS);
+		state.getController().transitionLength(
+			standingUp || lyingDown || instantAction() ? 0 : MOVEMENT_TRANSITION_TICKS);
 		// Lying first: the speed left from walking, or a push, must not switch to the walk and restart
 		// misc.sleep_start when it switches back.
 		RawAnimation overriding = overridingAnimation();
