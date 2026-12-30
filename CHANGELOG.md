@@ -7,6 +7,48 @@ To preview it locally, run: git-cliff --output CHANGELOG.md -->
 All notable changes to LivestockCraft are documented in this file.
 Versions follow [CalVer](https://calver.org/) `YY.0W.MINOR` (ISO week).
 
+## [26.53.2-beta](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.53.1...v26.53.2-beta) - 2026-12-30
+
+### ✨ Features
+
+- Add temperate pigs from wild boars to Durocs ([e7f6bda](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e7f6bda4cd554903e88117a834c8986a806e485c))
+- Show pig domestication in Jade ([bda6c70](https://github.com/NoltoxGit/LivestockCraft-mod/commit/bda6c709ddad44b5232bc57a7ab63a67ce55df38))
+- Use low-pitched vanilla fox sounds for sleeping pigs ([cffa3bf](https://github.com/NoltoxGit/LivestockCraft-mod/commit/cffa3bf2f328df7cc7061d399a3b5a1d6b9dccaf))
+
+### 🐛 Bug fixes
+
+- Fix spinning piglet heads while idle ([e1e8b95](https://github.com/NoltoxGit/LivestockCraft-mod/commit/e1e8b9525569ee847e62f0ca2195f979aee2a5bc))
+- Randomize snout movements for each pig and piglet ([9858149](https://github.com/NoltoxGit/LivestockCraft-mod/commit/985814991304d120b8f04de6ae5dfec9dde74f78))
+- Match pig walking and running speeds to vanilla ([c688f6c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/c688f6c1d8be8e2af441078e47df5f97b22e0ddf))
+
+### 🎨 Models, textures and assets
+
+- Add pig and piglet models, textures and animations ([ff70c7f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/ff70c7fff484feef0642a31b69a6c355c4a671de))
+- Speed up the adult pig walk and run animations ([8988f5c](https://github.com/NoltoxGit/LivestockCraft-mod/commit/8988f5c9ac61479b2a41d06defd27de9b50b44a6))
+
+### 🌍 Translations
+
+- Translate pig breeds, spawn eggs and settings into English and French ([6a2dc7b](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6a2dc7b5fe5fd31464f281d58a4e7d1697820fbf))
+- Translate pig sleep subtitle and update digging tooltips ([2bafe7e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/2bafe7ef82be334358973325c7e2b46417acdc2d))
+
+### ♻️ Refactoring
+
+- Share play behavior and animation timing across livestock ([7d1f61f](https://github.com/NoltoxGit/LivestockCraft-mod/commit/7d1f61fe6562128e1e0a441d24c54710a7236349))
+
+### 🔧 Configuration
+
+- Configure wild boar spawns and mushroom digging intervals ([d7ddf3e](https://github.com/NoltoxGit/LivestockCraft-mod/commit/d7ddf3e2995bec5ccb85fd9895f28b3f9dcca06f))
+- Reduce default pig mushroom digging frequency ([6a179c2](https://github.com/NoltoxGit/LivestockCraft-mod/commit/6a179c2275abece4b8dbc39e21fe8aeae4fd0d2c))
+
+### 📝 Documentation
+
+- Document pig breeding, pork yields and mushroom hunting ([283e07a](https://github.com/NoltoxGit/LivestockCraft-mod/commit/283e07a30728a57ab88b763272a46c3b0c52d4af))
+- Update pig digging intervals in README ([5ee81a6](https://github.com/NoltoxGit/LivestockCraft-mod/commit/5ee81a6e64dc1890d22a446e1405a5f20dcded05))
+
+### ✅ Tests
+
+- Test pig digging intervals, settings and wild boar textures ([5efff96](https://github.com/NoltoxGit/LivestockCraft-mod/commit/5efff9615467087e880709ecde5772d3edeb921f))
+- Update pig digging interval tests for new defaults ([1e89e66](https://github.com/NoltoxGit/LivestockCraft-mod/commit/1e89e6644c41a5e9bc77649023530f701912536f))
 ## [26.53.1](https://github.com/NoltoxGit/LivestockCraft-mod/compare/v26.53.0...v26.53.1) - 2026-12-30
 
 ### ✨ Features
