@@ -83,7 +83,7 @@ Tools and blocks can be crafted, the recipes are in the recipe book.
 
 | Item | What it does |
 | ---- | ------------ |
-| **Livestock Passport** | Right-click a bovine or a chicken to see its breed, domestication rate, age, and its rodeo record or sex |
+| **Livestock Passport** | Right-click livestock to see breed, domestication and age, plus rodeo records for cattle or sex for chickens |
 | **Excellence Pouch** | Gets you the beef line. Also makes calves grow faster |
 | **Bull Rope** | Right-click a tamed adult to start a rodeo |
 | **Milk Can** | Stores 8 buckets of one kind of milk, and keeps it when you break it |
@@ -130,6 +130,39 @@ there are 9 breeds to unlock:
 - **Daily life**: they peck at the ground, sleep at night and take shelter when it rains. Cold ones walk on
   powder snow and never freeze in it.
 
+## 🐗 Pigs
+
+Look for **wild boars** in temperate forests and temperate biomes where vanilla pigs spawn. Wild adults
+fight back if you hit them on Normal or Hard. Piglets and tamed pigs flee. Pigs sleep at night, take
+shelter from the rain and play as piglets.
+
+### Breeding
+
+Feed a wild boar one **carrot, potato or beetroot** to tame it. The same vegetables attract pigs,
+speed up piglet growth and breed two tamed adults with the same domestication rate. All temperate pigs
+follow one line. Check their rate with the Livestock Passport or Jade.
+
+| Domestication | Breed | Porkchops per adult | Digging interval at the start of the stage |
+| --- | --- | --- | --- |
+| 0% | Wild Boar | 1–3 | — |
+| 5–20% | Tamed Wild Boar | 1–3 | — |
+| 25–45% | Feral Pig | 2–4 | 4–8 min |
+| 50–70% | Red Wattle | 2–4 | 3–6 min |
+| 75–95% | Jersey Red | 3–5 | 2–4 min |
+| 100% | **Duroc** | 3–5 | 1–2 min |
+
+Piglets drop no meat. Looting increases the yield and fire cooks the porkchops.
+
+### Mushroom hunting
+
+From 25% onwards, adults dig in any forest tagged `#minecraft:is_forest`, including modded forests.
+Give them ground from `#livestockcraft:pig_diggable` (by default `#minecraft:dirt` and mycelium).
+Each generation digs more often. Only time spent in suitable conditions counts.
+
+A completed dig drops one **brown or red mushroom** in front of the snout, with equal chances.
+Hoppers can collect it. Digging leaves blocks intact and works with mob griefing disabled.
+Interrupted digs yield nothing.
+
 ## 📦 Installation
 
 For **Minecraft 1.21.1**. The mod must be installed on both the client and the server, with these mods:
@@ -148,7 +181,7 @@ You can change everything in game from the mod list (with Mod Menu on Fabric) or
 
 | Option | Default | What it changes |
 | ------ | ------- | --------------- |
-| Steps gained per birth | `1` | How many 5% steps a calf or a chick gains over its parents |
+| Steps gained per birth | `1` | How many 5% steps a calf, chick or piglet gains over its parents |
 | Bovine spawn rate | `1.0` | Bovine spawns compared to vanilla cows (`0` = never) |
 | Fewer vanilla cows | `false` | Half as many vanilla cows where bovines spawn |
 | Milking cooldown | `60`s | Time to wait before milking the same cow again |
@@ -156,6 +189,9 @@ You can change everything in game from the mod list (with Mod Menu on Fabric) or
 | Rodeo difficulty | `1.0` | From `0.25` (easier) to `4.0` (harder) |
 | Chicken spawn rate | `1.0` | Red Junglefowl spawns compared to vanilla chickens (`0` = never) |
 | Fewer vanilla chickens | `false` | Half as many vanilla chickens where Red Junglefowl spawn |
+| Wild boar spawn rate | `1.0` | Relative to vanilla pigs (`0` disables natural spawning) |
+| Fewer vanilla pigs | `false` | Halve vanilla pig spawn weight where boars spawn |
+| Digging intervals | `5-10`, `1-2` | Minutes at 0% and 100%. The game interpolates between these limits starting at 25% |
 | Minutes per egg | `10-15`, `7-12`, `5-10`, `3-5` | Time between two eggs, at 0%, 50%, 75% and 100% |
 
 ## 💬 Help and ideas
