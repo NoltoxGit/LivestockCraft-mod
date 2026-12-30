@@ -7,6 +7,7 @@ import fr.noltox.livestockcraft.entity.DomesticAnimal;
 import fr.noltox.livestockcraft.entity.YoungPlayGoal;
 import fr.noltox.livestockcraft.registry.ModEntities;
 import fr.noltox.livestockcraft.registry.ModItems;
+import fr.noltox.livestockcraft.registry.ModSounds;
 import fr.noltox.livestockcraft.registry.ModTags;
 import java.util.EnumSet;
 import java.util.List;
@@ -215,7 +216,7 @@ public class PigEntity extends DomesticAnimal {
 
 	@Override
 	protected SoundEvent getSleepSound() {
-		return SoundEvents.PIG_AMBIENT;
+		return ModSounds.PIG_SLEEP.get();
 	}
 
 	@Override
