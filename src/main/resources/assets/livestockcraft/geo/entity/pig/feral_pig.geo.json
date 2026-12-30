@@ -1,0 +1,105 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.livestockcraft.feral_pig",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "pig",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "body",
+					"parent": "pig",
+					"pivot": [0, 13, 2],
+					"rotation": [90, 0, 0],
+					"cubes": [
+						{"origin": [-5, 15, -5], "size": [10, 8, 9], "uv": [0, 0]},
+						{"origin": [-5, 7, -5], "size": [10, 8, 8], "uv": [0, 17]}
+					]
+				},
+				{
+					"name": "tail",
+					"parent": "body",
+					"pivot": [0, 7, 2.5],
+					"cubes": [
+						{"origin": [-1, 7, -2], "size": [2, 0, 5], "uv": [36, 17]}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "pig",
+					"pivot": [0, 12, -6],
+					"cubes": [
+						{"origin": [2, 9, -16], "size": [1, 1, 1], "uv": [38, 0]},
+						{"origin": [-3, 9, -16], "size": [1, 1, 1], "uv": [38, 0], "mirror": true},
+						{"origin": [-4, 8, -14], "size": [8, 8, 8], "uv": [0, 33]}
+					]
+				},
+				{
+					"name": "groin",
+					"parent": "head",
+					"pivot": [0, 10.16667, -14.33333],
+					"cubes": [
+						{"origin": [-2, 9, -16], "size": [4, 3, 2], "uv": [36, 22]}
+					]
+				},
+				{
+					"name": "left_ear",
+					"parent": "head",
+					"pivot": [4, 14, -10],
+					"cubes": [
+						{"origin": [4, 12, -10], "size": [4, 3, 0], "uv": [36, 27]}
+					]
+				},
+				{
+					"name": "right_ear",
+					"parent": "head",
+					"pivot": [-4, 14, -10],
+					"cubes": [
+						{"origin": [-8, 12, -10], "size": [4, 3, 0], "uv": [36, 30]}
+					]
+				},
+				{
+					"name": "left_leg1",
+					"parent": "pig",
+					"pivot": [-3, 6, 7],
+					"cubes": [
+						{"origin": [-5, 0, 5], "size": [4, 6, 4], "uv": [32, 33]}
+					]
+				},
+				{
+					"name": "right_leg1",
+					"parent": "pig",
+					"pivot": [3, 6, 7],
+					"cubes": [
+						{"origin": [1, 0, 5], "size": [4, 6, 4], "uv": [32, 33]}
+					]
+				},
+				{
+					"name": "left_leg",
+					"parent": "pig",
+					"pivot": [-3, 6, -5],
+					"cubes": [
+						{"origin": [-5, 0, -7], "size": [4, 6, 4], "uv": [32, 33]}
+					]
+				},
+				{
+					"name": "right_leg",
+					"parent": "pig",
+					"pivot": [3, 6, -5],
+					"cubes": [
+						{"origin": [1, 0, -7], "size": [4, 6, 4], "uv": [32, 33]}
+					]
+				}
+			]
+		}
+	]
+}
