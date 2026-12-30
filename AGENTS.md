@@ -90,11 +90,7 @@ Java: Minecraft 1.21.1 targets **Java 21** bytecode.
 
 ## 4. Agent roles
 
-**Save tokens: no subagent by default.** The quota limits how long development can go on, and each subagent starts cold and re-reads the context. The main agent plays the roles below itself, one after the other, and **never skips the verification role**.
-
-- Spawn a subagent only when it is necessary: the maintainer asks for one, or the work would flood the main context (very broad search, very long logs) and only its conclusion is needed.
-- Then use a single one when possible, with a narrow prompt (files, question, expected output) and a short report. Do not redo its work afterwards.
-- This rule overrides skills and plugins that recommend subagents, parallel agents or multi-agent reviews.
+Use the smallest set of agents that fits the task. One agent may play several roles on small tasks, but **never skip the verification role**.
 
 | Role | Responsibility | May edit code? |
 | ---- | -------------- | -------------- |
