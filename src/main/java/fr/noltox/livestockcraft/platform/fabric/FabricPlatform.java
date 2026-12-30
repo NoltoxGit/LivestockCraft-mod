@@ -3,6 +3,7 @@ package fr.noltox.livestockcraft.platform.fabric;
 //? if fabric {
 
 import fr.noltox.livestockcraft.LivestockCraft;
+import fr.noltox.livestockcraft.registry.ModTags;
 import fr.noltox.livestockcraft.platform.Platform;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -91,6 +92,11 @@ public class FabricPlatform implements Platform {
 		// REMOVALS phases, so a mod that removes cows from a biome also keeps bovines out of it.
 		BiomeModifications.create(LivestockCraft.id(BuiltInRegistries.ENTITY_TYPE.getKey(anchor).getPath() + "_spawns"))
 			.add(ModificationPhase.REPLACEMENTS, BiomeSelectors.spawnsOneOf(anchor), (selection, context) -> {
+				if (anchor == EntityType.PIG
+					&& (BiomeSelectors.tag(ModTags.SPAWNS_COLD_BOVINES).test(selection)
+						|| BiomeSelectors.tag(ModTags.SPAWNS_WARM_BOVINES).test(selection))) {
+					return;
+				}
 				// Read the anchor's entries (weight and group size) before removing them...
 				List<SpawnerData> anchors = selection.getBiome().getMobSettings().getMobs(MobCategory.CREATURE).unwrap()
 					.stream().filter(entry -> entry.type == anchor).toList();
@@ -104,7 +110,13 @@ public class FabricPlatform implements Platform {
 	@Override
 	public void addCreatureSpawn(TagKey<Biome> biomes, EntityType<?> unlessPresent, Supplier<SpawnerData> entry) {
 		BiomeModifications.create(LivestockCraft.id(biomes.location().getPath() + "_spawns"))
-			.add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(biomes).and(BiomeSelectors.spawnsOneOf(unlessPresent).negate()),
+			.add(ModificationPhase.ADDITIONS,
+				BiomeSelectors.tag(biomes)
+					.and(selection
+						-> !unlessPresent.equals(EntityType.PIG)
+							|| !(BiomeSelectors.tag(ModTags.SPAWNS_COLD_BOVINES).test(selection)
+								|| BiomeSelectors.tag(ModTags.SPAWNS_WARM_BOVINES).test(selection)))
+					.and(BiomeSelectors.spawnsOneOf(unlessPresent).negate()),
 				context -> context.getSpawnSettings().addSpawn(MobCategory.CREATURE, entry.get()));
 	}
 

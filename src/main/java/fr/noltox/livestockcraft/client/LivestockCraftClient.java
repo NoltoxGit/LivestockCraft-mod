@@ -69,6 +69,7 @@ public final class LivestockCraftClient {
 
 	public static void registerRenderers(RendererRegistrar registrar) {
 		registrar.register(ModEntities.BOVINE.get(), BovineRenderer::new);
+		registrar.register(ModEntities.PIG.get(), fr.noltox.livestockcraft.client.render.pig.PigRenderer::new);
 		registrar.register(ModEntities.CHICKEN.get(), ChickenRenderer::new);
 	}
 

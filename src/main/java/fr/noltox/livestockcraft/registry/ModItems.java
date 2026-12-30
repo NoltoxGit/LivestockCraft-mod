@@ -9,6 +9,7 @@ import fr.noltox.livestockcraft.domestication.Climate;
 import fr.noltox.livestockcraft.domestication.chicken.ChickenDomestication;
 import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.entity.chicken.ChickenEntity;
+import fr.noltox.livestockcraft.entity.pig.PigEntity;
 import fr.noltox.livestockcraft.item.BovineAccessoryItem;
 import fr.noltox.livestockcraft.item.BovineHornItem;
 import fr.noltox.livestockcraft.item.PassportItem;
@@ -80,7 +81,21 @@ public final class ModItems {
 		spawnEgg("australian_milking_zebu", BovineDomestication.BLACK_ANGUS_STAGE, BuiltinPathRegistry.AMZ, Climate.WARM)
 	);
 
-	/** Every chicken spawn egg: the temperate, cold then warm line, each by stage of {@link ChickenDomestication}. The sex is random. */
+	public static final List<Supplier<Item>> PIG_SPAWN_EGGS =
+		PigEntity.SKINS.stream()
+			.map(breed -> {
+				int rate = PigEntity.STAGES.get(PigEntity.SKINS.indexOf(breed));
+				String eggId = rate == 0 ? "wild_boar" : rate == 5 ? "tamed_wild_boar" : breed;
+				return register(eggId + "_spawn_egg",
+					()
+						-> createSpawnEgg(ModEntities.PIG,
+							new Item.Properties().component(
+								DataComponents.ENTITY_DATA, CustomData.of(PigEntity.createSpawnEggData(rate, Climate.TEMPERATE)))));
+			})
+			.toList();
+	/**
+	 * Every chicken spawn egg: the temperate, cold then warm line, each by stage of {@link ChickenDomestication}. The sex is random.
+	 */
 	public static final List<Supplier<Item>> CHICKEN_SPAWN_EGGS = List.of(
 		chickenSpawnEgg("wild_red_junglefowl", 0, Climate.TEMPERATE),
 		chickenSpawnEgg("tamed_red_junglefowl", 1, Climate.TEMPERATE),
@@ -179,6 +194,7 @@ public final class ModItems {
 			.icon(() -> new ItemStack(AUROCHS_SPAWN_EGG.get()))
 			.displayItems((parameters, output) -> {
 				BOVINE_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
+				PIG_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
 				CHICKEN_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
 				output.accept(COLD_EGG.get());
 				output.accept(WARM_EGG.get());

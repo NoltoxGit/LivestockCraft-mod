@@ -6,6 +6,7 @@ import fr.noltox.livestockcraft.config.LivestockCraftConfig;
 import fr.noltox.livestockcraft.entity.DomesticAnimal;
 import fr.noltox.livestockcraft.entity.bovine.BovineEntity;
 import fr.noltox.livestockcraft.entity.chicken.ChickenEntity;
+import fr.noltox.livestockcraft.entity.pig.PigEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -49,12 +50,35 @@ public final class ModEntities {
 	private static final int VANILLA_CHICKEN_WEIGHT = 10;
 	private static final int VANILLA_CHICKEN_GROUP_SIZE = 4;
 
+	public static final Supplier<EntityType<PigEntity>> PIG = LivestockCraft.xplat().register(BuiltInRegistries.ENTITY_TYPE, "pig",
+		()
+			-> EntityType.Builder.of(PigEntity::new, MobCategory.CREATURE)
+				.sized(0.9F, 0.9F)
+				.clientTrackingRange(10)
+				.build(LivestockCraft.id("pig").toString()));
+	private static void initPigs() {
+		LivestockCraft.xplat().registerAttributes(PIG, PigEntity::createAttributes);
+		LivestockCraft.xplat().registerSpawnPlacement(
+			PIG, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DomesticAnimal::checkSpawnRules);
+		var config = LivestockCraft.config().pigs();
+		LivestockCraft.xplat().replaceCreatureSpawns(EntityType.PIG, pig -> {
+			int weight = pig.getWeight().asInt();
+			return besideVanilla(
+				pig, config.reduceVanillaPigWeight() ? Math.max(1, weight / 2) : weight, PIG.get(), config.spawnWeight(weight));
+		});
+		int extra = config.spawnWeight(10);
+		if (extra > 0) {
+			LivestockCraft.xplat().addCreatureSpawn(
+				net.minecraft.tags.BiomeTags.IS_FOREST, EntityType.PIG, () -> new SpawnerData(PIG.get(), extra, 4, 4));
+		}
+	}
 	private ModEntities() {
 	}
 
 	public static void init() {
 		initBovines();
 		initChickens();
+		initPigs();
 	}
 
 	private static void initBovines() {
