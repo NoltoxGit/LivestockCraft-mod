@@ -274,7 +274,8 @@ class ResourceValidationTest {
 				speciesEyelids = jsonObject(ASSETS.resolve("textures/entity/" + species + "/eyelids.json"));
 				eyelids.put(species, speciesEyelids);
 			}
-			for (String texture : textures.contains(model + ROOSTER) ? List.of(textured, model + ROOSTER) : List.of(textured)) {
+			String variant = "pig/wild_boar".equals(model) ? model + "_wild" : model + ROOSTER;
+			for (String texture : textures.contains(variant) ? List.of(textured, variant) : List.of(textured)) {
 				String textureName = texture.substring(slash + 1);
 				expectedTextures.add(texture);
 				expectedEyelids.add(species + "/" + textureName);
