@@ -86,15 +86,15 @@ public class PigEntity extends DomesticAnimal {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
-		// Wild adults charge whoever hurt them; tamed pigs and piglets flee like a vanilla cow.
-		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.5, true) {
+		// Wild adults charge whoever hurt them; tamed pigs and piglets flee like a vanilla pig.
+		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25, true) {
 			@Override
 			public boolean canUse() {
 				return canFightBack() && super.canUse();
 			}
 		});
 		// A wild adult also flees when it has no one to charge: attacker in creative, player on Peaceful or Easy, fire.
-		goalSelector.addGoal(1, fleeGoal(2.0));
+		goalSelector.addGoal(1, fleeGoal(1.25));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
 			@Override
 			public boolean canUse() {
@@ -105,10 +105,10 @@ public class PigEntity extends DomesticAnimal {
 		// Above tempting, seeking shelter, following and digging. Rain wakes a pig up if it is exposed.
 
 		goalSelector.addGoal(2, sleepGoal());
-		goalSelector.addGoal(3, new TemptGoal(this, 1.25, this::isFood, false));
+		goalSelector.addGoal(3, new TemptGoal(this, 1.2, this::isFood, false));
 		goalSelector.addGoal(4, rainShelterGoal());
-		goalSelector.addGoal(5, followParentGoal(1.25));
-		goalSelector.addGoal(5, new YoungPlayGoal(this, 2.0, 100, 800));
+		goalSelector.addGoal(5, followParentGoal(1.1));
+		goalSelector.addGoal(5, new YoungPlayGoal(this, 1.25, 100, 800));
 		goalSelector.addGoal(6, new DigGoal());
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
