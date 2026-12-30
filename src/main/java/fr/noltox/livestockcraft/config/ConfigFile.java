@@ -46,7 +46,8 @@ public final class ConfigFile {
 		LEGACY_STAGE_THRESHOLDS, KEY_STEPS_GAINED_PER_BIRTH, KEY_RODEO_ENABLED, KEY_RODEO_DIFFICULTY,
 		KEY_MILK_COOLDOWN_SECONDS, KEY_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_COW_WEIGHT,
 		KEY_CHICKEN_SPAWN_WEIGHT_MULTIPLIER, KEY_REDUCE_VANILLA_CHICKEN_WEIGHT, KEY_STAGE_0_LAY_MINUTES,
-		KEY_STAGE_50_LAY_MINUTES, KEY_STAGE_75_LAY_MINUTES, KEY_STAGE_100_LAY_MINUTES
+		KEY_STAGE_50_LAY_MINUTES, KEY_STAGE_75_LAY_MINUTES, KEY_STAGE_100_LAY_MINUTES,
+		"pigs.spawnWeightMultiplier", "pigs.reduceVanillaPigWeight", "pigs.digMinutes0", "pigs.digMinutes100"
 	);
 
 	private ConfigFile() {
@@ -116,19 +117,34 @@ public final class ConfigFile {
 			reader.layTime(KEY_STAGE_75_LAY_MINUTES, defaultChickens.stage75LayTime()),
 			reader.layTime(KEY_STAGE_100_LAY_MINUTES, defaultChickens.stage100LayTime())
 		);
-		LivestockCraftConfig config = new LivestockCraftConfig(
-			domestication,
-			rodeo,
-			reader.integer(KEY_MILK_COOLDOWN_SECONDS, defaults.milkCooldownSeconds(),
-				0, LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS),
-			reader.decimal(KEY_SPAWN_WEIGHT_MULTIPLIER, defaults.bovineSpawnWeightMultiplier(),
-				0, LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER),
-			reader.bool(KEY_REDUCE_VANILLA_COW_WEIGHT, defaults.reduceVanillaCowWeight()),
-			chickens
-		);
+		PigConfig pigs = readPigs(reader);
+		LivestockCraftConfig config = new LivestockCraftConfig(domestication, rodeo,
+			reader.integer(
+				KEY_MILK_COOLDOWN_SECONDS, defaults.milkCooldownSeconds(), 0, LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS),
+			reader.decimal(KEY_SPAWN_WEIGHT_MULTIPLIER, defaults.bovineSpawnWeightMultiplier(), 0,
+				LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER),
+			reader.bool(KEY_REDUCE_VANILLA_COW_WEIGHT, defaults.reduceVanillaCowWeight()), chickens, pigs);
 		reader.warnUnknownKeys();
 		boolean needsRewrite = reader.needsRewrite || values.containsKey(LEGACY_STAGE_THRESHOLDS);
 		return new Read(config, List.copyOf(reader.warnings), needsRewrite);
+	}
+
+	private static PigConfig readPigs(Values reader) {
+		// Older files have no pig section. Add it without reporting four missing keys.
+		if (reader.values.keySet().stream().noneMatch(key -> key.startsWith("pigs."))) {
+			reader.needsRewrite = true;
+			return PigConfig.DEFAULT;
+		}
+		LayTime start = reader.layTime("pigs.digMinutes0", PigConfig.DEFAULT.start());
+		LayTime end = reader.layTime("pigs.digMinutes100", PigConfig.DEFAULT.end());
+		if (start.minMinutes() < end.minMinutes() || start.maxMinutes() < end.maxMinutes()) {
+			reader.warnings.add("Pig digging intervals must decrease with domestication. Using the default intervals.");
+			reader.needsRewrite = true;
+			start = PigConfig.DEFAULT.start();
+			end = PigConfig.DEFAULT.end();
+		}
+		return new PigConfig(reader.decimal("pigs.spawnWeightMultiplier", 1.0, 0, LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER),
+			reader.bool("pigs.reduceVanillaPigWeight", false), start, end);
 	}
 
 	static String render(LivestockCraftConfig config) {
@@ -206,28 +222,21 @@ public final class ConfigFile {
 			stage50LayMinutes = %s
 			stage75LayMinutes = %s
 			stage100LayMinutes = %s
-			""".formatted(
-			LivestockCraft.DISCORD_URL,
-			DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH,
-			domestication.stepsGainedPerBirth(),
-			rodeo.enabled(),
-			RodeoConfig.MIN_DIFFICULTY,
-			RodeoConfig.MAX_DIFFICULTY,
-			rodeo.difficultyMultiplier(),
-			LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS,
-			config.milkCooldownSeconds(),
-			LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER,
-			config.bovineSpawnWeightMultiplier(),
-			config.reduceVanillaCowWeight(),
-			LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER,
-			chickens.spawnWeightMultiplier(),
-			chickens.reduceVanillaChickenWeight(),
-			LayTime.MAX_MINUTES,
-			list(chickens.stage0LayTime()),
-			list(chickens.stage50LayTime()),
-			list(chickens.stage75LayTime()),
-			list(chickens.stage100LayTime())
-		);
+
+			[pigs]
+			spawnWeightMultiplier = %s
+			reduceVanillaPigWeight = %s
+			# Interpolate between these bounds. Only adults at 25%% and above dig.
+			digMinutes0 = %s
+			digMinutes100 = %s
+			""".formatted(LivestockCraft.DISCORD_URL, DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH,
+			domestication.stepsGainedPerBirth(), rodeo.enabled(), RodeoConfig.MIN_DIFFICULTY, RodeoConfig.MAX_DIFFICULTY,
+			rodeo.difficultyMultiplier(), LivestockCraftConfig.MAX_MILK_COOLDOWN_SECONDS, config.milkCooldownSeconds(),
+			LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER, config.bovineSpawnWeightMultiplier(), config.reduceVanillaCowWeight(),
+			LivestockCraftConfig.MAX_SPAWN_WEIGHT_MULTIPLIER, chickens.spawnWeightMultiplier(), chickens.reduceVanillaChickenWeight(),
+			LayTime.MAX_MINUTES, list(chickens.stage0LayTime()), list(chickens.stage50LayTime()), list(chickens.stage75LayTime()),
+			list(chickens.stage100LayTime()), config.pigs().spawnWeightMultiplier(), config.pigs().reduceVanillaPigWeight(),
+			list(config.pigs().start()), list(config.pigs().end()));
 	}
 
 	private static List<Integer> list(LayTime time) {

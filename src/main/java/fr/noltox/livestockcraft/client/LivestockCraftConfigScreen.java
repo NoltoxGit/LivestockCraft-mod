@@ -49,6 +49,10 @@ public class LivestockCraftConfigScreen extends Screen {
 	private CycleButton<Boolean> reduceCows;
 	private CycleButton<Boolean> rodeoEnabled;
 	private EditBox rodeoDifficulty;
+	private EditBox pigMultiplier;
+	private EditBox digStart;
+	private EditBox digEnd;
+	private CycleButton<Boolean> reducePigs;
 	private EditBox chickenMultiplier;
 	private CycleButton<Boolean> reduceChickens;
 	private EditBox stage0LayTime;
@@ -59,7 +63,9 @@ public class LivestockCraftConfigScreen extends Screen {
 
 	/** One page of settings per species. */
 	private enum Page {
-		BOVINES, CHICKENS;
+		BOVINES,
+		CHICKENS,
+		PIGS;
 
 		Component label() {
 			return Component.translatable("livestockcraft.config.page." + name().toLowerCase(Locale.ROOT));
@@ -84,6 +90,14 @@ public class LivestockCraftConfigScreen extends Screen {
 			value -> validInt(value, DomesticationConfig.MAX_STEPS_GAINED_PER_BIRTH));
 		addBovineRows(config);
 		addChickenRows(config.chickens());
+		int pigY = FIRST_ROW_Y + ROW_HEIGHT;
+		pigMultiplier = addField("pigSpawnWeightMultiplier", Page.PIGS, pigY, String.valueOf(config.pigs().spawnWeightMultiplier()),
+			LivestockCraftConfigScreen::validMultiplier);
+		reducePigs = addSwitch("reduceVanillaPigWeight", Page.PIGS, pigY += ROW_HEIGHT, config.pigs().reduceVanillaPigWeight());
+		digStart = addField(
+			"digMinutes0", Page.PIGS, pigY += ROW_HEIGHT, config.pigs().start().toString(), LivestockCraftConfigScreen::validLayTime);
+		digEnd = addField(
+			"digMinutes100", Page.PIGS, pigY + ROW_HEIGHT, config.pigs().end().toString(), LivestockCraftConfigScreen::validLayTime);
 
 		doneButton = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> saveAndClose())
 			.bounds(width / 2 - 155, height - 28, BUTTON_WIDTH, 20).build());
@@ -210,16 +224,15 @@ public class LivestockCraftConfigScreen extends Screen {
 	/** The config built from the fields, or {@code null} if a field is invalid. Ranges are checked by the records. */
 	private @Nullable LivestockCraftConfig parse() {
 		try {
-			return new LivestockCraftConfig(
-				new DomesticationConfig(Integer.parseInt(steps.getValue().strip())),
+			return new LivestockCraftConfig(new DomesticationConfig(Integer.parseInt(steps.getValue().strip())),
 				new RodeoConfig(rodeoEnabled.getValue(), Double.parseDouble(rodeoDifficulty.getValue().strip())),
-				Integer.parseInt(cooldown.getValue().strip()),
-				Double.parseDouble(multiplier.getValue().strip()),
+				Integer.parseInt(cooldown.getValue().strip()), Double.parseDouble(multiplier.getValue().strip()),
 				reduceCows.getValue(),
 				new ChickenConfig(Double.parseDouble(chickenMultiplier.getValue().strip()), reduceChickens.getValue(),
 					LayTime.parse(stage0LayTime.getValue()), LayTime.parse(stage50LayTime.getValue()),
-					LayTime.parse(stage75LayTime.getValue()), LayTime.parse(stage100LayTime.getValue()))
-			);
+					LayTime.parse(stage75LayTime.getValue()), LayTime.parse(stage100LayTime.getValue())),
+				new fr.noltox.livestockcraft.config.PigConfig(Double.parseDouble(pigMultiplier.getValue().strip()),
+					reducePigs.getValue(), LayTime.parse(digStart.getValue()), LayTime.parse(digEnd.getValue())));
 		} catch (IllegalArgumentException e) {
 			// Also covers NumberFormatException.
 			return null;
