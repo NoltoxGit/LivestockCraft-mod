@@ -137,6 +137,19 @@ class ResourceValidationTest {
 		}
 	}
 
+	@Test
+	void pigSnoutsPlayOnceAndUseTheControllerAnimationNames() throws IOException {
+		for (String age : List.of("adult", "baby")) {
+			Path file = ASSETS.resolve("animations/entity/pig/pig_" + age + ".animation.json");
+			JsonObject clips = jsonObject(file).getAsJsonObject("animations");
+			assertTrue(clips.keySet().containsAll(List.of("move.walk", "move.run", "misc.idle", "misc.groin",
+				"misc.sleep_start", "misc.sleep_loop", "misc.sleep_stop")), age);
+			JsonObject snout = clips.getAsJsonObject("misc.groin");
+			assertFalse(snout.has("loop") && snout.get("loop").getAsBoolean(), age);
+			assertEquals(Set.of("groin"), snout.getAsJsonObject("bones").keySet(), age);
+		}
+	}
+
 	/**
 	 * Each {@code geo/entity/<species>/<name>.geo.json} has {@code textures/entity/<species>/<name>.png} and a
 	 * {@code eyelids.json} entry in that folder, for its closed-eye texture. Calf models ({@code _baby} suffix) share
