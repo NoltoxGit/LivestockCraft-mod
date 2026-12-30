@@ -164,14 +164,6 @@ public final class ModItems {
 		() -> new MilkCanItem(ModBlocks.MILK_CAN.get(), new Item.Properties().stacksTo(1))
 	);
 
-	public static final Supplier<Item> CHICKEN_NEST = register("chicken_nest",
-		() -> new BlockItem(ModBlocks.CHICKEN_NEST.get(), new Item.Properties())
-	);
-
-	public static final Supplier<Item> CHICKEN_COOP = register("chicken_coop",
-		() -> new BlockItem(ModBlocks.CHICKEN_COOP.get(), new Item.Properties())
-	);
-
 	public static final Supplier<CreativeModeTab> TAB = LivestockCraft.xplat().register(
 		BuiltInRegistries.CREATIVE_MODE_TAB, "main",
 		() -> LivestockCraft.xplat().creativeTabBuilder()
@@ -182,8 +174,6 @@ public final class ModItems {
 				CHICKEN_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
 				output.accept(COLD_EGG.get());
 				output.accept(WARM_EGG.get());
-				output.accept(CHICKEN_NEST.get());
-				output.accept(CHICKEN_COOP.get());
 				output.accept(CATTLE_PASSPORT.get());
 				output.accept(EXCELLENCE_POUCH.get());
 				output.accept(ALPINE_MILK_BUCKET.get());

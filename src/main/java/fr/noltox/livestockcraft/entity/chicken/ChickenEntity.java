@@ -33,7 +33,6 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -80,7 +79,6 @@ public class ChickenEntity extends DomesticAnimal {
 	private static final int BODY_DUST_COUNT = 3;
 	/** The egg timer is drawn on the first tick of a laying hen, once its breed is known. */
 	private static final int EGG_TIME_UNSET = -1;
-	private static final int EGG_SEARCH_TICKS = 20 * 15;
 
 	/** Wing flapping of the vanilla chicken, for its slow fall. */
 	private float flap;
@@ -91,8 +89,6 @@ public class ChickenEntity extends DomesticAnimal {
 	private float nextFlap = 1.0F;
 	/** Server only: ticks before the next egg. */
 	private int eggTime = EGG_TIME_UNSET;
-	/** Server only: how long this egg can wait for an available laying site. */
-	private long eggSearchDeadline = Long.MAX_VALUE;
 	/** Server only: dawn of the last crow, see {@link CrowSchedule#dawn}. */
 	private long lastCrowDawn = Long.MIN_VALUE;
 
@@ -113,8 +109,7 @@ public class ChickenEntity extends DomesticAnimal {
 		goalSelector.addGoal(0, new FloatGoal(this));
 		goalSelector.addGoal(1, fleeGoal(1.4));
 		goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-		goalSelector.addGoal(2, new FindLayingSiteGoal(this));
-		goalSelector.addGoal(3, sleepGoal());
+		goalSelector.addGoal(2, sleepGoal());
 		goalSelector.addGoal(3, new TemptGoal(this, 1.0, stack -> stack.is(ItemTags.CHICKEN_FOOD), false));
 		goalSelector.addGoal(4, rainShelterGoal());
 		goalSelector.addGoal(5, followParentGoal(1.1));
@@ -158,46 +153,17 @@ public class ChickenEntity extends DomesticAnimal {
 
 	private void tickEgg() {
 		if (eggTime < 0) {
-			resetEggTimer();
-			return;
+			eggTime = nextEggTime();
+		} else if (--eggTime <= 0) {
+			playSound(SoundEvents.CHICKEN_EGG, 1.0F, (float) random.triangle(1.0, 0.2));
+			spawnAtLocation(switch (getClimate()) {
+				case TEMPERATE -> Items.EGG;
+				case COLD -> ModItems.COLD_EGG.get();
+				case WARM -> ModItems.WARM_EGG.get();
+			});
+			gameEvent(GameEvent.ENTITY_PLACE);
+			eggTime = nextEggTime();
 		}
-		if (eggTime > 0 && --eggTime > 0) {
-			return;
-		}
-		if (!canSeekLayingSite() || level().getGameTime() >= eggSearchDeadline) {
-			layEggOnGround();
-		} else if (eggSearchDeadline == Long.MAX_VALUE) {
-			eggSearchDeadline = level().getGameTime() + EGG_SEARCH_TICKS;
-		}
-	}
-
-	private boolean canSeekLayingSite() {
-		return isTamed() && !isNoAi() && !isPassenger() && !isVehicle() && !isLeashed();
-	}
-
-	boolean isReadyForLayingSite() {
-		return eggTime == 0 && isAlive() && !isBaby() && !isRooster() && canSeekLayingSite();
-	}
-
-	Item eggItem() {
-		return switch (getClimate()) {
-			case TEMPERATE -> Items.EGG;
-			case COLD -> ModItems.COLD_EGG.get();
-			case WARM -> ModItems.WARM_EGG.get();
-		};
-	}
-
-	void layEggOnGround() {
-		playSound(SoundEvents.CHICKEN_EGG, 1.0F, (float) random.triangle(1.0, 0.2));
-		spawnAtLocation(eggItem());
-		gameEvent(GameEvent.ENTITY_PLACE);
-		resetEggTimer();
-	}
-
-	/** Starts the next laying interval after the egg has been laid, including inside a nest or coop. */
-	public void resetEggTimer() {
-		eggTime = nextEggTime();
-		eggSearchDeadline = Long.MAX_VALUE;
 	}
 
 	private int nextEggTime() {

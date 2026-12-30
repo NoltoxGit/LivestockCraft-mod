@@ -1,7 +1,6 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
-import fr.noltox.livestockcraft.block.EggLayingBlockEntity;
 import fr.noltox.livestockcraft.block.ElectricMeatGrinderBlockEntity;
 import fr.noltox.livestockcraft.block.MeatGrinderBlockEntity;
 import fr.noltox.livestockcraft.block.MilkCanBlockEntity;
@@ -50,17 +49,6 @@ public final class ModBlockEntities {
 			.build()
 			//?} elif neoforge {
 			/*.build(Util.fetchChoiceType(References.BLOCK_ENTITY, LivestockCraft.id("milk_can").toString()))
-			*///?}
-	);
-
-	public static final Supplier<BlockEntityType<EggLayingBlockEntity>> EGG_LAYING = LivestockCraft.xplat().register(
-		BuiltInRegistries.BLOCK_ENTITY_TYPE,
-		"egg_laying",
-		() -> BlockEntityType.Builder.of(EggLayingBlockEntity::new, ModBlocks.CHICKEN_NEST.get(), ModBlocks.CHICKEN_COOP.get())
-			//? if fabric {
-			.build()
-			//?} elif neoforge {
-			/*.build(Util.fetchChoiceType(References.BLOCK_ENTITY, LivestockCraft.id("egg_laying").toString()))
 			*///?}
 	);
 

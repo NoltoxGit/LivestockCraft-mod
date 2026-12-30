@@ -1,7 +1,6 @@
 package fr.noltox.livestockcraft.registry;
 
 import fr.noltox.livestockcraft.LivestockCraft;
-import fr.noltox.livestockcraft.block.EggLayingBlock;
 import fr.noltox.livestockcraft.block.ElectricMeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MilkCanBlock;
@@ -44,26 +43,6 @@ public final class ModBlocks {
 			.mapColor(MapColor.METAL)
 			.strength(2.0F, 6.0F)
 			.sound(SoundType.METAL)
-			.noOcclusion())
-	);
-
-	public static final Supplier<Block> CHICKEN_NEST = LivestockCraft.xplat().register(
-		BuiltInRegistries.BLOCK,
-		"chicken_nest",
-		() -> new EggLayingBlock.Nest(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.COLOR_YELLOW)
-			.strength(0.5F)
-			.sound(SoundType.GRASS)
-			.noOcclusion())
-	);
-
-	public static final Supplier<Block> CHICKEN_COOP = LivestockCraft.xplat().register(
-		BuiltInRegistries.BLOCK,
-		"chicken_coop",
-		() -> new EggLayingBlock.Coop(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WOOD)
-			.strength(1.0F)
-			.sound(SoundType.WOOD)
 			.noOcclusion())
 	);
 
