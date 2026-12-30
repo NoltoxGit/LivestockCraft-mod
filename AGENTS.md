@@ -90,19 +90,11 @@ Java: Minecraft 1.21.1 targets **Java 21** bytecode.
 
 ## 4. Agent roles
 
-**Save tokens: subagents only for the test phase.** The quota limits how long development can go on, and each subagent starts cold and re-reads the context. The main agent explores, plans, implements and reviews by itself, and **never skips the verification role**.
+**Save tokens: no subagent by default.** The quota limits how long development can go on, and each subagent starts cold and re-reads the context. The main agent plays the roles below itself, one after the other, and **never skips the verification role**.
 
-- Use one subagent, on a light model, to run builds, tests and server smoke tests: their logs are long and only the result matters. Give it the commands and the expected result, ask for a short report (pass/fail and the useful error lines), and do not run the same checks again. For a single quick check, run it directly.
-- Any other subagent needs an explicit request from the maintainer. This overrides skills and plugins that recommend subagents, parallel agents or multi-agent reviews.
-- Keep the strong model for planning, hard design decisions and bugs that resist two attempts. Routine edits, tests and docs go to a lighter model.
-- If an advisor is configured, call it only for those hard cases: each call re-reads the whole conversation.
-- An agent cannot change the model of its own session. When the current one is oversized for a long routine task, say so once and name the setting below.
-
-| Tool | Strong model plans, lighter model executes | Test subagent |
-| ---- | ------------------------------------------ | ------------- |
-| [Claude Code](https://code.claude.com/docs/en/model-config#opusplan-model-setting) | `/model opusplan`: Opus in plan mode, Sonnet for execution. The [advisor](https://code.claude.com/docs/en/advisor) is deprecated and turns off on 2027-01-05. | `lc-verifier` if present, otherwise `model: haiku` |
-| [Codex](https://learn.chatgpt.com/docs/agent-configuration/subagents) | No advisor. Sol for everyday work, `gpt-6-luna` for light tasks, Astra only for complex investigations. | `gpt-6-luna`, `high` effort |
-| [Antigravity](https://antigravity.google/docs/models#orchestrator) | Orchestrator in the model selector: a planner model and a faster executor model. | `model: flash` |
+- Spawn a subagent only when it is necessary: the maintainer asks for one, or the work would flood the main context (very broad search, very long logs) and only its conclusion is needed.
+- Then use a single one when possible, with a narrow prompt (files, question, expected output) and a short report. Do not redo its work afterwards.
+- This rule overrides skills and plugins that recommend subagents, parallel agents or multi-agent reviews.
 
 | Role | Responsibility | May edit code? |
 | ---- | -------------- | -------------- |
