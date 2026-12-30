@@ -13,14 +13,13 @@ import fr.noltox.livestockcraft.rodeo.RodeoConfig;
  * @param reduceVanillaCowWeight      halve the vanilla cow weight in bovine biomes
  * @param chickens                    chicken spawns and egg laying
  */
-public record LivestockCraftConfig(
-	DomesticationConfig domestication,
-	RodeoConfig rodeo,
-	int milkCooldownSeconds,
-	double bovineSpawnWeightMultiplier,
-	boolean reduceVanillaCowWeight,
-	ChickenConfig chickens
-) {
+public record LivestockCraftConfig(DomesticationConfig domestication, RodeoConfig rodeo, int milkCooldownSeconds,
+	double bovineSpawnWeightMultiplier, boolean reduceVanillaCowWeight, ChickenConfig chickens, PigConfig pigs) {
+	public LivestockCraftConfig(DomesticationConfig domestication, RodeoConfig rodeo, int milkCooldownSeconds,
+		double bovineSpawnWeightMultiplier, boolean reduceVanillaCowWeight, ChickenConfig chickens) {
+		this(domestication, rodeo, milkCooldownSeconds, bovineSpawnWeightMultiplier, reduceVanillaCowWeight, chickens,
+			PigConfig.DEFAULT);
+	}
 
 	public static final int MAX_MILK_COOLDOWN_SECONDS = 86_400;
 	public static final double MAX_SPAWN_WEIGHT_MULTIPLIER = 10.0;
