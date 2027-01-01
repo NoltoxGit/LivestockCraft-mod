@@ -234,9 +234,11 @@ public class PigEntity extends DomesticAnimal {
 		return 5;
 	}
 
+	/** Silent while asleep: the sleeping breath is played on the client instead. */
+	@Nullable
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return SoundEvents.PIG_AMBIENT;
+		return isAsleep() ? null : SoundEvents.PIG_AMBIENT;
 	}
 
 	@Override
