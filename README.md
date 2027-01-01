@@ -151,6 +151,11 @@ follow one line. Check their rate with the Livestock Passport or Jade.
 | 75–95% | Jersey Red | 3–5 | 4–8 min |
 | 100% | **Duroc** | 3–5 | 2–4 min |
 
+**Pig troughs** breed them for you. Connected troughs share their milk: each one holds 3 milk buckets, and
+an empty hand shows the amount. Tamed pigs within 10 blocks come and drink one bucket each, with the same
+effect as feeding them by hand. A pig then waits 5 minutes before its next drink, unless a partner of the
+same breed is in love nearby. Wild boars ignore troughs.
+
 Piglets drop no meat. Looting increases the yield and fire cooks the porkchops.
 
 ### Mushroom hunting

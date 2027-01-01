@@ -69,6 +69,17 @@ public class PigEntity extends DomesticAnimal {
 	private int nextSnoutTick = -1;
 	private boolean movingSnout;
 	private int remaining = -1;
+	/** Ticks between two drinks at a trough: as long as the vanilla breeding cooldown. */
+	private static final int TROUGH_COOLDOWN = 6000;
+	/**
+	 * Ticks after which a pig may drink again to answer a partner in love. Twice as long as love lasts, so two pigs that
+	 * cannot reach each other do not take turns until the trough is empty.
+	 */
+	private static final int TROUGH_ANSWER_DELAY = 1200;
+	private static final String TAG_TROUGH_COOLDOWN = "TroughCooldown";
+	/** Server only: game time from which this pig may drink at a trough again. */
+	private long troughReadyAt;
+
 	public PigEntity(EntityType<? extends PigEntity> type, Level level) {
 		super(type, level);
 	}
@@ -107,6 +118,7 @@ public class PigEntity extends DomesticAnimal {
 		goalSelector.addGoal(2, sleepGoal());
 		goalSelector.addGoal(3, new TemptGoal(this, 1.2, this::isFood, false));
 		goalSelector.addGoal(4, rainShelterGoal());
+		goalSelector.addGoal(4, new DrinkFromTroughGoal(this, 1.1));
 		goalSelector.addGoal(5, followParentGoal(1.1));
 		goalSelector.addGoal(5, new YoungPlayGoal(this, 1.25, 100, 800));
 		goalSelector.addGoal(6, new DigGoal());
@@ -159,8 +171,42 @@ public class PigEntity extends DomesticAnimal {
 
 	@Override
 	public boolean canMate(Animal otherAnimal) {
-		return otherAnimal instanceof PigEntity other && other.isTamed() == isTamed() && other.getRate() == getRate()
-			&& other.getClimate() == getClimate() && super.canMate(otherAnimal);
+		return otherAnimal instanceof PigEntity other && isSameBreed(other) && super.canMate(otherAnimal);
+	}
+
+	private boolean isSameBreed(PigEntity other) {
+		return other.isTamed() == isTamed() && other.getRate() == getRate() && other.getClimate() == getClimate();
+	}
+
+	// --- Trough ---
+
+	/** Whether a meal would have an effect, as when a player feeds this pig. Wild pigs are only tamed by hand. */
+	boolean canBeFedByTrough() {
+		return isTamed() && getAge() <= 0 && !isInLove();
+	}
+
+	/**
+	 * Whether this pig looks for a trough. A partner in love shortens the wait: otherwise two pigs that once drank a
+	 * minute apart would keep missing each other forever.
+	 */
+	boolean wantsTrough() {
+		if (!canBeFedByTrough()) {
+			return false;
+		}
+		long wait = troughReadyAt - level().getGameTime();
+		return wait <= 0 || (!isBaby() && wait <= TROUGH_COOLDOWN - TROUGH_ANSWER_DELAY
+			&& !level().getEntitiesOfClass(PigEntity.class, getBoundingBox().inflate(8.0),
+				other -> other.isInLove() && isSameBreed(other)).isEmpty());
+	}
+
+	/** Same effect as food given by a player: growth for a piglet, love for an adult. */
+	void feedFromTrough() {
+		troughReadyAt = level().getGameTime() + TROUGH_COOLDOWN;
+		if (isBaby()) {
+			ageUp(getSpeedUpSecondsWhenFeeding(-getAge()), true);
+		} else {
+			setInLove(null);
+		}
 	}
 
 	@Nullable
@@ -300,6 +346,10 @@ public class PigEntity extends DomesticAnimal {
 	public void addAdditionalSaveData(CompoundTag tag) {
 		super.addAdditionalSaveData(tag);
 		tag.putInt("DigDelay", remaining);
+		long troughWait = troughReadyAt - level().getGameTime();
+		if (troughWait > 0) {
+			tag.putInt(TAG_TROUGH_COOLDOWN, (int) troughWait);
+		}
 		// Commands and loot viewers can evaluate the table without Animal.shouldDropLoot().
 		tag.putInt("PorkTier", isBaby() ? -1 : getRate() >= 75 ? 2 : getRate() >= 25 ? 1 : 0);
 	}
@@ -308,6 +358,7 @@ public class PigEntity extends DomesticAnimal {
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
 		remaining = tag.contains("DigDelay") ? tag.getInt("DigDelay") : -1;
+		troughReadyAt = level().getGameTime() + Math.clamp(tag.getInt(TAG_TROUGH_COOLDOWN), 0, TROUGH_COOLDOWN);
 	}
 
 	private boolean suitableGround() {
