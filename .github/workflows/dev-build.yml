@@ -1,0 +1,104 @@
+name: dev-build
+
+# Package playable jars on develop pushes and manual runs, without running the
+# full quality gates (those run in build.yml on pull requests and main).
+#
+# Only encrypted dev archives can leave the runner. See README for key setup.
+# Caches are always restored read-only so main keeps the 10 GB repository cache quota.
+# The paths-ignore list is kept in sync with build.yml and AGENTS.md (section 5).
+on:
+  workflow_dispatch:
+  push:
+    branches: [ develop ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.editorconfig'
+      - '.gitattributes'
+      - '.idea/**'
+      - '.vscode/**'
+      - '.github/dependabot.yml'
+      - '.github/CODEOWNERS'
+      - '.github/ISSUE_TEMPLATE/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  dev-build:
+    name: Development jars
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Require a recipient for manual builds
+        if: github.event_name == 'workflow_dispatch' && vars.DEV_BUILD_PUBLIC_KEY == ''
+        run: |
+          echo "::error::Set DEV_BUILD_PUBLIC_KEY to an armored OpenPGP public key. See README."
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      # Checks gradle/wrapper/gradle-wrapper.jar against the official Gradle checksums.
+      # setup-gradle does it too, but OpenSSF Scorecard only recognizes this action.
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Setup JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 25
+          distribution: 'temurin'
+
+      # setup-gradle caches ~/.gradle only, not the Loom caches inside the workspace.
+      - name: Restore Loom cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .gradle/loom-cache
+            versions/*/.gradle/loom-cache
+          key: ${{ runner.os }}-loom-build-${{ hashFiles('gradle.properties', 'stonecutter.properties.toml', 'gradle/libs.versions.toml', '**/build*.gradle.kts') }}
+          restore-keys: ${{ runner.os }}-loom-build-
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: wrapper
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
+
+      - name: Package development jars
+        run: ./gradlew devBuild --no-daemon --stacktrace --console=plain
+
+      - name: Check jar contents and metadata
+        run: |
+          scripts/check-jar-contents.sh versions/*/build/dev/*.jar
+          python3 scripts/check-jar-metadata.py versions/*/build/dev/*.jar
+
+      - name: Encrypt development jars for the maintainer
+        if: vars.DEV_BUILD_PUBLIC_KEY != ''
+        env:
+          PUBLIC_KEY: ${{ vars.DEV_BUILD_PUBLIC_KEY }}
+        run: |
+          printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/recipient.asc"
+          python3 -m zipfile -c "$RUNNER_TEMP/dev.zip" versions/*/build/dev/*.jar
+          gpg --batch --compress-algo none --recipient-file "$RUNNER_TEMP/recipient.asc" \
+            --output "$RUNNER_TEMP/dev.zip.gpg" --encrypt "$RUNNER_TEMP/dev.zip"
+
+      - name: Upload encrypted development jars
+        if: vars.DEV_BUILD_PUBLIC_KEY != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dev-${{ github.sha }}
+          path: ${{ runner.temp }}/dev.zip.gpg
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
