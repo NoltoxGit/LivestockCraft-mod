@@ -30,7 +30,8 @@ public class FabricClientEntrypoint implements ClientModInitializer {
 	public void onInitializeClient() {
 		LivestockCraft.onInitializeClient();
 		LivestockCraftClient.init();
-		BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.CHICKEN_NEST.get(), ModBlocks.CHICKEN_COOP.get());
+		BlockRenderLayerMap.INSTANCE.putBlocks(
+			RenderType.cutout(), ModBlocks.CHICKEN_NEST.get(), ModBlocks.CHICKEN_COOP.get(), ModBlocks.PIG_TROUGH.get());
 		ModNetworking.setClientHandlers(RodeoClientState::onSync, ClientPlayNetworking::send);
 		ClientPlayNetworking.registerGlobalReceiver(RodeoSyncPayload.TYPE,
 			(payload, context) -> context.client().execute(() -> RodeoClientState.onSync(payload)));

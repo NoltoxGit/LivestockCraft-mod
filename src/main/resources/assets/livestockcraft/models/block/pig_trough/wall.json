@@ -1,76 +1,31 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "#wood",
+    "particle": "minecraft:block/dark_oak_planks",
     "wood": "livestockcraft:block/pig_trough"
   },
   "elements": [
     {
-      "from": [
-        2,
-        2,
-        0
-      ],
-      "to": [
-        14,
-        9,
-        2
-      ],
+      "name": "wall_north",
+      "from": [2, 2, -0.25],
+      "to": [14, 9, 1.75],
       "faces": {
-        "north": {
-          "texture": "#wood",
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ]
-        },
-        "east": {
-          "texture": "#wood",
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ]
-        },
-        "south": {
-          "texture": "#wood",
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ]
-        },
-        "west": {
-          "texture": "#wood",
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ]
-        },
-        "up": {
-          "texture": "#wood",
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ]
-        },
-        "down": {
-          "texture": "#wood",
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ]
-        }
+        "north": { "uv": [3, 0, 6, 1.75], "texture": "#wood" },
+        "east": { "uv": [6, 7.5, 6.5, 9.25], "texture": "#wood" },
+        "south": { "uv": [3, 1.75, 6, 3.5], "texture": "#wood" },
+        "west": { "uv": [8, 3.5, 8.5, 5.25], "texture": "#wood" },
+        "up": { "uv": [6.5, 1.5, 9.5, 2], "texture": "#wood" },
+        "down": { "uv": [6.5, 2, 9.5, 2.5], "texture": "#wood" }
+      }
+    },
+    {
+      "name": "wall_north",
+      "from": [1.64, 1.64, -0.36],
+      "to": [14.36, 9.36, 2.36],
+      "faces": {
+        "north": { "uv": [3, 3.5, 6, 5.25], "texture": "#wood" },
+        "south": { "uv": [3, 5.25, 6, 7], "texture": "#wood" }
       }
     }
   ]

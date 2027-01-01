@@ -1,32 +1,15 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "#wood",
-    "wood": "livestockcraft:block/pig_trough",
+    "particle": "minecraft:block/dark_oak_planks",
     "milk": "livestockcraft:block/pig_trough_milk"
   },
   "elements": [
     {
-      "from": [
-        2,
-        2,
-        2
-      ],
-      "to": [
-        14,
-        8,
-        14
-      ],
+      "from": [2, 2, 2],
+      "to": [14, 8, 14],
       "faces": {
-        "up": {
-          "texture": "#milk",
-          "uv": [
-            2,
-            2,
-            14,
-            14
-          ]
-        }
+        "up": { "texture": "#milk", "uv": [2, 2, 14, 14] }
       }
     }
   ]
