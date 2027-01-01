@@ -244,7 +244,7 @@ paste the entire output into the repository Actions variable `DEV_BUILD_PUBLIC_K
 Keep the private key local. GitHub artifacts in this public repository are readable by
 signed-in users. The source and workflow logs remain public.
 
-With the key configured, a push to `develop` or **Actions → build → Run workflow**
+With the key configured, a push to `develop` or **Actions → dev-build → Run workflow**
 on the selected branch uploads a `dev-<commit SHA>` artifact for three days.
 Extract `dev.zip.gpg` and run `gpg --output dev.zip --decrypt dev.zip.gpg` locally.
 Send only the appropriate jar to each tester. A manual build requires the key.

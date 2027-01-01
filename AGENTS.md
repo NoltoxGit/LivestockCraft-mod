@@ -180,7 +180,7 @@ Each push to `main` or `develop` runs the build, CodeQL, dependency submission a
   - Check configuration: `config/`, `.pre-commit-config.yaml`, `.editorconfig-checker.json`, `scripts/`
   - Dependencies of any kind
 - When unsure, do not skip.
-- The `build` workflow also ignores these files on its own (`paths-ignore` in `.github/workflows/build.yml`), so a docs-only push does not build even without the marker. `[ci skip]` is still required: it also skips CodeQL and the other push workflows. Keep both lists in sync.
+- The `build` and `dev-build` workflows also ignore these files on their own (`paths-ignore` in `.github/workflows/build.yml` and `.github/workflows/dev-build.yml`), so a docs-only push does not build even without the marker. `[ci skip]` is still required: it also skips CodeQL and the other push workflows. Keep both lists in sync.
 - GitHub only reads the message of the **last commit of a push**. If a push contains code commits, the last commit must not carry `[ci skip]`, otherwise the code is not built: push the documentation commit separately, or push it before the code.
 - On `develop` (or any pull request branch), never put `[ci skip]` on the last pushed commit: the required status checks would never report and the pull request could not be merged. Pull requests do not need it: the build job already skips docs-only changes.
 - `[ci skip]` only affects `push` and `pull_request` triggers. The manual `release` workflow is never skipped, and `CHANGELOG.md` is only written by that workflow.
