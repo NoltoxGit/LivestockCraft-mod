@@ -5,6 +5,7 @@ import fr.noltox.livestockcraft.block.EggLayingBlock;
 import fr.noltox.livestockcraft.block.ElectricMeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MilkCanBlock;
+import fr.noltox.livestockcraft.block.PigTroughBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -63,6 +64,16 @@ public final class ModBlocks {
 		() -> new EggLayingBlock.Coop(BlockBehaviour.Properties.of()
 			.mapColor(MapColor.WOOD)
 			.strength(1.0F)
+			.sound(SoundType.WOOD)
+			.noOcclusion())
+	);
+
+	public static final Supplier<Block> PIG_TROUGH = LivestockCraft.xplat().register(
+		BuiltInRegistries.BLOCK,
+		"pig_trough",
+		() -> new PigTroughBlock(BlockBehaviour.Properties.of()
+			.mapColor(MapColor.WOOD)
+			.strength(2.0F)
 			.sound(SoundType.WOOD)
 			.noOcclusion())
 	);

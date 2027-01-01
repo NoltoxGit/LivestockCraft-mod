@@ -1,0 +1,193 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/base",
+        "y": 0
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/milk_1",
+        "y": 0
+      },
+      "when": {
+        "level": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/milk_2",
+        "y": 0
+      },
+      "when": {
+        "level": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/milk_3",
+        "y": 0
+      },
+      "when": {
+        "level": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/wall",
+        "y": 0
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_1",
+        "y": 0
+      },
+      "when": {
+        "level": "1",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_2",
+        "y": 0
+      },
+      "when": {
+        "level": "2",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_3",
+        "y": 0
+      },
+      "when": {
+        "level": "3",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/wall",
+        "y": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_1",
+        "y": 180
+      },
+      "when": {
+        "level": "1",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_2",
+        "y": 180
+      },
+      "when": {
+        "level": "2",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_3",
+        "y": 180
+      },
+      "when": {
+        "level": "3",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/wall",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_1",
+        "y": 270
+      },
+      "when": {
+        "level": "1",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_2",
+        "y": 270
+      },
+      "when": {
+        "level": "2",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_3",
+        "y": 270
+      },
+      "when": {
+        "level": "3",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/wall",
+        "y": 90
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_1",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "level": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_2",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "level": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "livestockcraft:block/pig_trough/extension_3",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "level": "3"
+      }
+    }
+  ]
+}

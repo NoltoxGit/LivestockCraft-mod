@@ -9,6 +9,7 @@ import fr.noltox.livestockcraft.block.ElectricMeatGrinderBlock;
 import fr.noltox.livestockcraft.block.MilkCanBlock;
 import fr.noltox.livestockcraft.block.MilkCanContents;
 import fr.noltox.livestockcraft.block.MilkType;
+import fr.noltox.livestockcraft.block.PigTroughBlock;
 import fr.noltox.livestockcraft.domestication.bovine.BovineDomestication;
 import fr.noltox.livestockcraft.domestication.bovine.BreedPath;
 import fr.noltox.livestockcraft.domestication.bovine.BuiltinPathRegistry;
@@ -195,7 +196,8 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 		protected void addTags(HolderLookup.Provider registries) {
 			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 				.add(ModBlocks.MEAT_GRINDER.get(), ModBlocks.ELECTRIC_MEAT_GRINDER.get(), ModBlocks.MILK_CAN.get());
-			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.CHICKEN_COOP.get());
+			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
+				.add(ModBlocks.CHICKEN_COOP.get(), ModBlocks.PIG_TROUGH.get());
 			getOrCreateTagBuilder(net.minecraft.tags.BlockTags.MINEABLE_WITH_HOE).add(ModBlocks.CHICKEN_NEST.get());
 			getOrCreateTagBuilder(ModTags.COLD_BOVINES_SPAWNABLE_ON)
 				.add(Blocks.SNOW_BLOCK, Blocks.SNOW);
@@ -396,6 +398,7 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			dropSelf(ModBlocks.MEAT_GRINDER.get());
 			dropSelf(ModBlocks.ELECTRIC_MEAT_GRINDER.get());
 			add(ModBlocks.MILK_CAN.get(), milkCan(ModBlocks.MILK_CAN.get()));
+			dropSelf(ModBlocks.PIG_TROUGH.get());
 			dropSelf(ModBlocks.CHICKEN_NEST.get());
 			dropSelf(ModBlocks.CHICKEN_COOP.get());
 		}
@@ -580,7 +583,37 @@ public class FabricDataGeneratorEntrypoint implements DataGeneratorEntrypoint {
 			generator.blockStateOutput.accept(MultiPartGenerator.multiPart(ModBlocks.MILK_CAN.get())
 				.with(Variant.variant().with(VariantProperties.MODEL, milkCanModel)));
 			generator.skipAutoItemBlock(ModBlocks.MILK_CAN.get());
+			pigTroughModels(generator);
 			chickenHousingModels(generator);
+		}
+
+		private static void pigTroughModels(BlockModelGenerators generator) {
+			Block trough = ModBlocks.PIG_TROUGH.get();
+			MultiPartGenerator parts = MultiPartGenerator.multiPart(trough)
+				.with(troughPart("base", Rotation.R0));
+			for (int fill = 1; fill <= PigTroughBlock.CAPACITY; fill++) {
+				parts.with(Condition.condition().term(PigTroughBlock.LEVEL, fill), troughPart("milk_" + fill, Rotation.R0));
+			}
+			for (var side : PigTroughBlock.SIDES.entrySet()) {
+				Rotation rotation = switch (side.getKey()) {
+					case EAST -> Rotation.R90;
+					case SOUTH -> Rotation.R180;
+					case WEST -> Rotation.R270;
+					default -> Rotation.R0;
+				};
+				parts.with(Condition.condition().term(side.getValue(), false), troughPart("wall", rotation));
+				for (int fill = 1; fill <= PigTroughBlock.CAPACITY; fill++) {
+					parts.with(Condition.condition().term(side.getValue(), true).term(PigTroughBlock.LEVEL, fill),
+						troughPart("extension_" + fill, rotation));
+				}
+			}
+			generator.blockStateOutput.accept(parts);
+			generator.skipAutoItemBlock(trough);
+		}
+
+		private static Variant troughPart(String part, Rotation rotation) {
+			return Variant.variant().with(VariantProperties.MODEL, LivestockCraft.id("block/pig_trough/" + part))
+				.with(VariantProperties.Y_ROT, rotation);
 		}
 
 		private static void chickenHousingModels(BlockModelGenerators generator) {

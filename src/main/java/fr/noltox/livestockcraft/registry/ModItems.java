@@ -179,6 +179,10 @@ public final class ModItems {
 		() -> new MilkCanItem(ModBlocks.MILK_CAN.get(), new Item.Properties().stacksTo(1))
 	);
 
+	public static final Supplier<Item> PIG_TROUGH = register("pig_trough",
+		() -> new BlockItem(ModBlocks.PIG_TROUGH.get(), new Item.Properties())
+	);
+
 	public static final Supplier<Item> CHICKEN_NEST = register("chicken_nest",
 		() -> new BlockItem(ModBlocks.CHICKEN_NEST.get(), new Item.Properties())
 	);
@@ -209,6 +213,7 @@ public final class ModItems {
 				output.accept(MEAT_GRINDER.get());
 				output.accept(ELECTRIC_MEAT_GRINDER.get());
 				output.accept(MILK_CAN.get());
+				output.accept(PIG_TROUGH.get());
 				output.accept(TOUGH_BEEF.get());
 				output.accept(COOKED_TOUGH_BEEF.get());
 				output.accept(BEEF_PATTY.get());
