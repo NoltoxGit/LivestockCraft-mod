@@ -12,6 +12,7 @@ import org.gradle.api.tasks.Copy
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.Sync
 import org.gradle.api.tasks.TaskAction
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.apply
@@ -230,6 +231,14 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 	}
 
 	private fun Project.registerBuildAndCollectTask(ctx: Context) {
+		// Use the same playable jar as publishing (including Fabric remapping).
+		tasks.register<Sync>("devBuild") {
+			group = "build"
+			description = "Collect the playable mod jar without sources or the full check lifecycle."
+			from(tasks.named(ctx.extension.jarTask.get()))
+			into(layout.buildDirectory.dir("dev"))
+		}
+
 		tasks.register<Copy>("buildAndCollect") {
 			from(
 				tasks.named(ctx.extension.jarTask.get()),

@@ -229,6 +229,27 @@ Models, animations and textures follow the Blockbench to GeckoLib workflow descr
 [docs/geckolib-workflow.md](docs/geckolib-workflow.md). To make cosmetics, see
 [docs/bovine-accessories.md](docs/bovine-accessories.md).
 
+#### Development builds for selected testers
+
+Run `./gradlew devBuild` for both playable jars or `./gradlew :1.21.1-fabric:devBuild`
+for Fabric alone (replace `fabric` with `neoforge` for NeoForge). Each loader writes to
+`versions/1.21.1-<loader>/build/dev/`. These builds skip sources, tests and the full
+quality checks. Pull requests affecting the build and pushes to `main` run the full build
+and datagen verification. CodeQL runs on pull requests, on `main` and weekly.
+
+Pushes to `develop` package both jars and check their contents and metadata. By default
+the jars stay on the runner. To receive encrypted copies, a maintainer can export one
+encryption-capable OpenPGP **public** key with `gpg --armor --export FINGERPRINT` and
+paste the entire output into the repository Actions variable `DEV_BUILD_PUBLIC_KEY`.
+Keep the private key local. GitHub artifacts in this public repository are readable by
+signed-in users. The source and workflow logs remain public.
+
+With the key configured, a push to `develop` or **Actions → build → Run workflow**
+on the selected branch uploads a `dev-<commit SHA>` artifact for three days.
+Extract `dev.zip.gpg` and run `gpg --output dev.zip --decrypt dev.zip.gpg` locally.
+Send only the appropriate jar to each tester. A manual build requires the key.
+The separate release workflow, including its dry run, creates unencrypted artifacts.
+
 ### 🔖 Versioning and releases
 
 LivestockCraft uses [CalVer](https://calver.org/) `YY.0W.MINOR`, based on the ISO week:

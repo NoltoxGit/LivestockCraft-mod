@@ -8,6 +8,13 @@ name: workflow-lint
 on:
   push:
     branches: [ main, develop ]
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - '**/action.yml'
+      - '**/action.yaml'
+      - '**/zizmor.yml'
+      - '**/actionlint.yaml'
   pull_request:
 
 permissions:
@@ -15,7 +22,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/develop' }}
 
 jobs:
   actionlint:
